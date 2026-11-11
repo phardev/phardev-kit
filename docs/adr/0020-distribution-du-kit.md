@@ -14,7 +14,10 @@ Quatre variantes de la méthode coexistent dans le workspace. Il faut deux types
 - Questions de création : nom, `hosting`, apps (`web`, `api`, `worker`, `mobile`), domaine, preset optionnel `site-public`.
 - **Fichiers kit verrouillés** (`.kit/`, workflows CI de référence, linters, harnais de test, `packages/auth`, socle de `core`) : un check CI les compare à `kit.lock` et échoue en cas de divergence.
 - **Fichiers projet libres** : `AGENTS.local.md`, `docs/`, métier, apps.
-- **Points d'extension** via `kit.config.ts` (budgets perf, rôles, liste blanche publique, seuils).
+- **Points d'extension** via `kit.config.ts` (budgets perf, rôles, liste blanche publique, seuils). Défauts documentés (à brancher dans le template en session 2a) :
+  - `maxFileLines` : **100**
+  - `maxFunctionLines` : **30**
+  - `maxCognitiveComplexity` : **15** (référence audit F-23)
 - **Spécifique ou structurel ?** Un mot du métier → spécifique. « Je le voudrais dès le jour 1 du prochain projet » → structurel.
 - Structurel : skill `kit-proposal` → `docs/kit-proposals/NNN.md` + issue dans `phardev-kit` ; application locale via un point d'extension en attendant.
 - **Récolte kit** chaque vendredi (30 min) ; semver + CHANGELOG.
@@ -32,4 +35,8 @@ Quatre variantes de la méthode coexistent dans le workspace. Il faut deux types
 
 ## Références
 
-Session 1 — matrice de présence et contradictions.
+Session 1 — matrice de présence et contradictions. Harvest `docs/harvest/2026-11.md`. F-23.
+
+## Historique
+
+- **2026-11-11** — harvest 2026-11 : défauts documentés des seuils `kit.config.ts` (100 / 30 / 15).

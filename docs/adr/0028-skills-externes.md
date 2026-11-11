@@ -11,9 +11,15 @@ Les éditeurs publient désormais des skills officiels. Un skill tiers est un ri
 ## Décision
 
 - **Uniquement des éditeurs de confiance** (éditeur officiel de l'outil ou Trail of Bits), copiés dans `.kit/skills/vendor/<éditeur>/` à un commit figé, relus avant ajout, mis à jour lors d'une récolte.
-- Sélection : Vercel (`react-best-practices`, `web-design-guidelines`), Anthropic (`frontend-design`, `skill-creator`), Supabase (`postgres-best-practices`), Better Auth (pack officiel), Expo (sélection), AWS Agent Toolkit (sélection), Currents (`playwright-best-practices`), Trail of Bits (sélection sécurité).
-- Skills Phardev additionnels : `scope-guard`, `recette`, `client-report`, `rgpd`, `incident`.
-- SEO : preset optionnel `site-public` avec un skill SEO Phardev, hors socle.
+- **Skills Matt Pocock (méthode)** : source `github.com/mattpocock/skills` @ `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` → `.kit/skills/pocock/`, intacts. Liste retenue / non retenue : `docs/skills-catalog.md` (à valider en revue).
+- Sélection Vercel (`github.com/vercel-labs/agent-skills`) :
+  - **retenus** : `vercel-react-best-practices`, `web-design-guidelines`, `vercel-composition-patterns` ;
+  - **v1.1 (mobile)** : `vercel-react-native-skills` ;
+  - **exclus** : `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize` (prod sur AWS, ADR-0009), `vercel-deploy-claimable`.
+- Autres vendor : Anthropic (`frontend-design`, `skill-creator`), Supabase (`postgres-best-practices`), Better Auth (pack officiel), Expo (sélection), AWS Agent Toolkit (sélection), Currents (`playwright-best-practices`), Trail of Bits (sélection sécurité).
+- **`caveman`** : skill **Phardev** uniquement (ADR-0027) — aucune version externe (Pocock retiré d'upstream ; JuliusBrussee = éditeur non officiel).
+- Skills Phardev additionnels : `scope-guard`, `recette`, `client-report`, `rgpd`, `incident`, `caveman`.
+- SEO / marketing tiers (ex. `coreyhaines31/marketingskills`, `thisisahsaniqbal/nextjs-seo-audit`) : **hors socle** ; à évaluer pour le preset `site-public` (skill Phardev `seo`).
 - Détail et sources : `docs/skills-catalog.md`.
 
 ## Conséquences
@@ -23,7 +29,12 @@ Les éditeurs publient désormais des skills officiels. Un skill tiers est un ri
 ## Alternatives rejetées
 
 - Installer directement avec `npx skills add` sans figer : rejeté (non reproductible, non relu).
+- Figer `caveman` depuis Pocock ou JuliusBrussee : rejeté (absent / éditeur non officiel).
 
 ## Références
 
-—
+Harvest `docs/harvest/2026-11.md`.
+
+## Historique
+
+- **2026-11-11** — harvest 2026-11 : SHA Pocock `4ae2317…` ; sélection Vercel complétée (+ composition-patterns, RN v1.1, exclusions AWS) ; caveman = Phardev uniquement ; marketing/SEO hors socle.
