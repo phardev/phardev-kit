@@ -77,9 +77,11 @@ export async function withTenant<T>(
   fn: WithTenantFn<T>,
 ): Promise<T> {
   assertTenantContext(orgId, role);
-  return sql.begin(async (tx) => {
+  // postgres.js types `begin` as UnwrapPromiseArray<T>; cast back to T.
+  const result = await sql.begin(async (tx) => {
     await tx`select set_config('app.org_id', ${orgId}, true)`;
     await tx`select set_config('app.role', ${role}, true)`;
     return fn(tx);
   });
+  return result as T;
 }
