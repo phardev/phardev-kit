@@ -6,3 +6,4 @@ Ordre de lecture obligatoire pour tout agent :
 2. `AGENTS.local.md` — règles spécifiques à ce projet
 
 Priorité : décisions du kit (ADR) > `AGENTS.local.md` > skills externes.
+Vocabulaire : `CONTEXT.md` (voir aussi `GLOSSARY.md`).
