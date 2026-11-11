@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /** Stop and remove the disposable db-test container. */
 import { spawnSync } from "node:child_process";
-import { composeFile, repoRoot, resolveTestPassword } from "./db-test-env.mjs";
+import {
+  composeFile,
+  POSTGRES_IMAGE,
+  repoRoot,
+  resolveTestPassword,
+} from "./db-test-env.mjs";
 
 // Compose interpolates POSTGRES_PASSWORD even on down; ensure env is present
 // without printing or persisting the value.
@@ -13,7 +18,7 @@ const result = spawnSync(
   {
     cwd: repoRoot,
     encoding: "utf8",
-    env: process.env,
+    env: { ...process.env, POSTGRES_IMAGE },
   },
 );
 

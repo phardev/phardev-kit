@@ -6,7 +6,12 @@
  */
 import { spawnSync } from "node:child_process";
 import { bootstrapDisposableDb } from "./db-test-bootstrap.mjs";
-import { composeFile, repoRoot, resolveTestPassword } from "./db-test-env.mjs";
+import {
+  composeFile,
+  POSTGRES_IMAGE,
+  repoRoot,
+  resolveTestPassword,
+} from "./db-test-env.mjs";
 
 const password = resolveTestPassword();
 
@@ -16,7 +21,11 @@ const up = spawnSync(
   {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, PHARDEV_DB_TEST_PASSWORD: password },
+    env: {
+      ...process.env,
+      PHARDEV_DB_TEST_PASSWORD: password,
+      POSTGRES_IMAGE,
+    },
   },
 );
 

@@ -13,12 +13,15 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - **Lot 3 (pré-audit)** : `.kit/pre-audit/grille.yaml` (findings audits A/B + OWASP A01–A10), skills Phardev `pre-audit` et `prod-ready`, scripts AWS lecture seule `.kit/scripts/prod-ready/`
 - Anonymisation docs (clients / cabinets d’audit) ; préfixe findings `AXO-*` → `B-*`
-- **Lot 4a (`packages/db`)** : Drizzle + postgres.js, bootstrap SQL (rôles NOLOGIN `migrator` / `app` / `lecture`, 5 schémas, `ALTER DEFAULT PRIVILEGES`), helpers colonnes / classification / `nullable` / RLS / `withTenant` (set_config lié + validation UUID zod + `appRoles` via `kit.config.ts`), linter de schéma (`defineTable` obligatoire, FK, types, classification, RLS FORCE), Postgres jetable Docker (`db:test:up` / `:down`, port 54329) et service CI
+- **Lot 4a (`packages/db`)** : Drizzle + postgres.js, bootstrap SQL (rôles NOLOGIN `migrator` / `app` / `lecture`, 5 schémas, `ALTER DEFAULT PRIVILEGES`), helpers colonnes / classification / `nullable` / RLS / `withTenant` (set_config lié + validation UUID zod + `appRoles` via `kit.config.ts`), linter de schéma (`defineTable` obligatoire, FK, types, classification, RLS FORCE, `pk-uuid-v7`), Postgres jetable Docker (`db:test:up` / `:down`, port 54329) ; vérif FORCE RLS via catalogue Postgres ; `lint:schema` branché dans `turbo` lint
+- Dogfooding skills du kit : `scripts/expose-kit-skills.mjs` + check CI (`check:kit-skills`)
+- `scripts/generate-local.mjs` : outil pour rejouer le job CI `generate` en local (deux combinaisons Copier)
 - Skill Phardev `pr-review` : revue indépendante de PR (remplace Bugbot, ADR-0018)
 
 ### Changed
 
 - ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre fournisseur ; pas de coût supplémentaire)
+- CI kit : mot de passe DB de test généré (`openssl rand`), image Postgres figée (17.7 + digest), plus de service GHA hardcodé
 
 
 ## [0.2.0] — 2026-11-11

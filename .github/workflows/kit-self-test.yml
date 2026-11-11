@@ -19,33 +19,22 @@ concurrency:
 
 env:
   COPIER_VERSION: "9.19.1"
-  # Disposable CI DB only (KIT-0012: set explicitly, never a code default).
-  PHARDEV_DB_TEST_PASSWORD: "phardev-kit-ci-db-test-only"
 
 jobs:
   kit:
     name: kit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ${{ env.PHARDEV_DB_TEST_PASSWORD }}
-          POSTGRES_DB: phardev_kit_test
-        ports:
-          - 54329:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d phardev_kit_test"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+
+      - name: Generate disposable DB password
+        run: |
+          set -euo pipefail
+          echo "PHARDEV_DB_TEST_PASSWORD=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
@@ -61,14 +50,21 @@ jobs:
       - name: Install kit dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Bootstrap disposable Postgres
-        run: node scripts/db-test-bootstrap.mjs
+      - name: Start disposable Postgres (pinned image)
+        run: pnpm db:test:up
 
       - name: Run kit tests
         run: pnpm test
 
       - name: Check template kit.lock is up to date
         run: pnpm run check:kit-lock
+
+      - name: Check kit skills dogfooding copies
+        run: pnpm run check:kit-skills
+
+      - name: Stop disposable Postgres
+        if: always()
+        run: pnpm db:test:down
 
   generate:
     name: generate (${{ matrix.name }})
@@ -135,11 +131,12 @@ jobs:
           test -d "$OUT_DIR/packages/db"
           test -f "$OUT_DIR/packages/db/migrations/0000_bootstrap.sql"
 
-      - name: Install, lint, typecheck, method checks
+      - name: Install, lint (incl. lint:schema), typecheck, method checks
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
           pnpm install
+          # turbo lint → @repo/db lint → eslint + lint:schema (ADR-0005)
           pnpm lint
           pnpm typecheck
           pnpm expose-skills

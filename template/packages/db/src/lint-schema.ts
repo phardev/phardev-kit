@@ -5,6 +5,7 @@ import {
   hasExplicitOnDelete,
   hasForceRls,
   isDefinedTable,
+  isPkUuidV7,
 } from "./meta.ts";
 
 export type LintIssue = {
@@ -60,6 +61,26 @@ export function lintSchema(tables: PgTable[]): LintResult {
 
     const columnNames = new Set(cfg.columns.map((c) => c.name));
     const hasOrgId = columnNames.has("org_id");
+
+    const pkColumns = cfg.columns.filter((c) => c.primary);
+    if (pkColumns.length === 0) {
+      issues.push({
+        rule: "pk-uuid-v7",
+        table: label,
+        message: "table must declare a primary key via pkUuidV7()",
+      });
+    } else {
+      for (const pk of pkColumns) {
+        if (!isPkUuidV7(pk)) {
+          issues.push({
+            rule: "pk-uuid-v7",
+            table: label,
+            column: pk.name,
+            message: "primary key must come from pkUuidV7()",
+          });
+        }
+      }
+    }
 
     if (hasOrgId) {
       if (!columnNames.has("created_at") || !columnNames.has("updated_at")) {
@@ -154,6 +175,11 @@ export function lintSchema(tables: PgTable[]): LintResult {
       if (isIdColumn(col.name)) {
         const fk = fksByColumn.get(col.name);
         if (!fk) {
+          // Exception unique org_id : FK vers organisations en Lot 4c (auth).
+          // À retirer en 4c — ne pas étendre à d'autres colonnes.
+          if (col.name === "org_id") {
+            continue;
+          }
           issues.push({
             rule: "fk-required",
             table: label,

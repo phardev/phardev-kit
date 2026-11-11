@@ -1,8 +1,9 @@
-# Disposable Postgres 17 for kit db self-tests (AGENTS-core rule 2).
+# Disposable Postgres for kit db self-tests (AGENTS-core rule 2).
+# Image pinned: minor + digest (scripts/postgres-image.mjs).
 # Password: PHARDEV_DB_TEST_PASSWORD (required, no default — KIT-0012).
 services:
   db-test:
-    image: postgres:17
+    image: ${POSTGRES_IMAGE:-postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4}
     container_name: phardev-kit-db-test
     ports:
       - "54329:5432"

@@ -1,7 +1,7 @@
 import { timestamp, uuid } from "drizzle-orm/pg-core";
 import { v7 as uuidv7 } from "uuid";
 import { classify } from "./classification.ts";
-import { setNullableReason } from "./meta.ts";
+import { markPkUuidV7, setNullableReason } from "./meta.ts";
 
 /**
  * Registers a non-empty justification for a nullable column (ADR-0005).
@@ -23,12 +23,14 @@ export function nullable(reason: string) {
 
 /** UUID v7 primary key (ADR-0005). */
 export function pkUuidV7(name = "id") {
-  return classify.interne(
+  const column = classify.interne(
     uuid(name)
       .primaryKey()
       .$defaultFn(() => uuidv7())
       .notNull(),
   );
+  markPkUuidV7(column);
+  return column;
 }
 
 /** Tenant key — required on tenant-owned tables (ADR-0005 / ADR-0007). */
