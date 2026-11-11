@@ -28,6 +28,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 - **Découper** un PRD / une spec en issues → skill `to-issues` (pas `to-tickets` seul).
 - **Travailler** une issue → skill `start-issue` (pas `implement-spec` seul).
+- **Relire** une PR → skill `pr-review` (pas `code-review` seul) ; **nouveau chat**, modèle d'un autre fournisseur que celui qui a codé. (KIT-0018)
 
 (KIT-0019, KIT-0027)
 

@@ -115,6 +115,7 @@ const PHARDEV_EXPECTED = [
   "recette",
   "client-report",
   "pre-audit",
+  "pr-review",
   "prod-ready",
 ];
 

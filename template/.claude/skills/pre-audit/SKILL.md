@@ -1,6 +1,6 @@
 ---
 name: pre-audit
-description: "Déroule la grille .kit/pre-audit/grille.yaml à un jalon : rapport criticité / preuve / correction ; zéro critique ou élevé ouvert pour franchir. À utiliser pour « pré-audit », « jalon », « grille PA- ». Ne pas pour recette client (recette), code-review, ni checklist prod AWS (prod-ready). (KIT-0025)"
+description: "Déroule la grille .kit/pre-audit/grille.yaml à un jalon : rapport criticité / preuve / correction ; zéro critique ou élevé ouvert pour franchir. À utiliser pour « pré-audit », « jalon », « grille PA- ». Ne pas pour recette client (recette), revue de PR (pr-review), ni checklist prod AWS (prod-ready). (KIT-0025)"
 ---
 
 # pre-audit
@@ -90,4 +90,4 @@ Liste des règles encore sans décision kit (champ `kit_adr: aucune`) — ou « 
 
 - Recette fonctionnelle client → `recette`
 - Checklist AWS première mise en prod → `prod-ready`
-- Revue de diff → `code-review`
+- Revue de PR → `pr-review` (pas dans le chat qui a codé)
