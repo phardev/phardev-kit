@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "files": {
+    ".kit/rules/AGENTS-core.md": "4b3ad893c5c961ebd76d97103292c65741e3d83b7b2551cccd225447772cc41d",
+    ".kit/scripts/check-kit-lock.mjs": "45aa89c4301afad7e99f7d647a9399af025270dbb9eca7f692617e2f5fa9ed8f",
+    ".github/CODEOWNERS": "d0dc9fc4f8938a99b9d6ace5ccb773650eab04812c4620758bdfb9ad490b7c30"
+  }
+}

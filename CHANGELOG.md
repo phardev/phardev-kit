@@ -1,0 +1,25 @@
+# Changelog
+
+Toutes les versions notables de **phardev-kit** sont documentées ici.
+
+Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
+et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
+
+Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-11-11
+
+### Added
+
+- Template Copier (`copier.yml` + `template/`) avec questions : `project_name`, `hosting` (obligatoire), `apps`, `domain`, `preset_site_public`
+- Squelette projet généré : `AGENTS.md`, `AGENTS.local.md`, `kit.config.ts`, pnpm + Turborepo, Node 24, apps conditionnelles (`web` / `api` / `worker` / `mobile`), `packages/config` (ESLint flat + typescript-eslint) et `packages/core` (stub)
+- Verrouillage kit : `.kit/kit.lock` (version + chemins + sha256), `.kit/scripts/check-kit-lock.mjs` (Node pur), détection des fichiers `.kit/` absents du lock
+- `scripts/build-kit-lock.mjs` (+ `--check`) pour recalculer / valider le lock du template
+- `.github/CODEOWNERS` généré (`.kit/**`, `.copier-answers.yml`, `/.github/CODEOWNERS` → `@Piamias-Victor`)
+- Tests `node:test` du check de verrouillage (copie temporaire)
+- CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
+
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/phardev/phardev-kit/releases/tag/v0.1.0

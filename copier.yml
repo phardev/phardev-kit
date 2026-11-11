@@ -1,0 +1,58 @@
+# phardev-kit — template Copier (ADR-0020)
+# Versions du kit : tags git (v0.1.0, …). Pas de _tasks.
+
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_templates_suffix: .jinja
+# Le fichier answers est rendu depuis template/{{ _copier_conf.answers_file }}.jinja
+
+# Motif factice si l'app est sélectionnée (évite un glob vide côté Copier).
+_exclude:
+  - "{% if 'web' not in apps %}apps/web{% else %}!never-exclude-web!{% endif %}"
+  - "{% if 'api' not in apps %}apps/api{% else %}!never-exclude-api!{% endif %}"
+  - "{% if 'worker' not in apps %}apps/worker{% else %}!never-exclude-worker!{% endif %}"
+  - "{% if 'mobile' not in apps %}apps/mobile{% else %}!never-exclude-mobile!{% endif %}"
+
+project_name:
+  type: str
+  help: Nom du projet (slug kebab-case)
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9-]*$')) %}
+    Le nom doit être un slug kebab-case (ex. medijob, apo-trade).
+    {% endif %}
+
+hosting:
+  type: str
+  help: Mode d'hébergement AWS (ADR-0010) — obligatoire
+  choices:
+    - client
+    - phardev
+
+apps:
+  type: str
+  help: >-
+    Applications à générer (ADR-0003) — web (Next.js), api (Hono),
+    worker (outbox / tâches), mobile (Expo)
+  multiselect: true
+  # Liste de valeurs (pas un dict label) pour que --data 'apps=["web"]' fonctionne en CI.
+  choices:
+    - web
+    - api
+    - worker
+    - mobile
+  default:
+    - web
+  validator: >-
+    {% if not apps %}
+    Sélectionne au moins une application.
+    {% endif %}
+
+domain:
+  type: str
+  help: Domaine principal du projet (placeholder au Lot 0)
+  default: example.local
+
+preset_site_public:
+  type: bool
+  help: Flag preset site-public (hors v1 — aucun app généré)
+  default: false
