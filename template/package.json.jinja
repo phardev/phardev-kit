@@ -1,0 +1,19 @@
+{
+  "name": "{{ project_name }}",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "check-kit-lock": "node .kit/scripts/check-kit-lock.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.27.0",
+    "turbo": "2.5.3",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,16 @@
+/**
+ * Points d'extension du kit (ADR-0020).
+ * Fichier projet : libre d'adapter les seuils / options listés ici.
+ * Ne pas contourner les garde-fous en modifiant `.kit/`.
+ */
+export const kitConfig = {
+  projectName: "{{ project_name }}",
+  hosting: "{{ hosting }}" as "client" | "phardev",
+  apps: {{ apps | tojson }} as Array<"web" | "api" | "worker" | "mobile">,
+  domain: "{{ domain }}",
+  presetSitePublic: {{ preset_site_public | tojson }},
+} as const;
+
+export type KitConfig = typeof kitConfig;
+
+export default kitConfig;
