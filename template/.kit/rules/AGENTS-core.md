@@ -14,8 +14,20 @@ Vocabulaire projet : `GLOSSARY.md`. Vocabulaire kit : `.kit/GLOSSARY-kit.md`. Al
 
 1. Lire l'issue (contexte, critères, hors périmètre, risque).
 2. Lire `GLOSSARY.md` (vocabulaire du projet) **et** `.kit/GLOSSARY-kit.md` (vocabulaire du kit).
-3. Si l'issue touche aux données : lire `docs/data-model.md`.
-4. Lire les ADR cités par l'issue (KIT-NNNN et/ou ADR du projet dans `docs/adr/`).
+3. Lire `AGENTS.local.md` (règles propres au projet).
+4. Si l'issue touche aux données : lire `docs/data-model.md`.
+5. Lire les ADR cités par l'issue (KIT-NNNN et/ou ADR du projet dans `docs/adr/`).
+
+(KIT-0019, KIT-0027)
+
+---
+
+## Skills d'entrée
+
+Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ces deux entrées de cycle, utiliser **toujours** le skill Phardev, jamais le Pocock seul :
+
+- **Découper** un PRD / une spec en issues → skill `to-issues` (pas `to-tickets` seul).
+- **Travailler** une issue → skill `start-issue` (pas `implement-spec` seul).
 
 (KIT-0019, KIT-0027)
 

@@ -9,6 +9,11 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+- Skills Phardev Lot 2c : `caveman`, `scope-guard`, `kit-proposal`, `kit-harvest`, `start-issue`, `to-issues`, `intake`, `data-model`, `recette`, `client-report`
+- Règle AGENTS-core « Skills d'entrée » (`to-issues` / `start-issue` plutôt que Pocock seuls)
+
 ## [0.1.0] — 2026-11-11
 
 ### Added
