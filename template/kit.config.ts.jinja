@@ -14,6 +14,16 @@ export const kitConfig = {
   maxFileLines: 100,
   maxFunctionLines: 30,
   maxCognitiveComplexity: 15,
+
+  /**
+   * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
+   * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
+   * Au démarrage : configureAppRoles(kitConfig.appRoles).
+   *
+   * Exemple commenté d'une matrice plus riche :
+   * // appRoles: ["member", "admin", "auditor", "groupement"],
+   */
+  appRoles: ["member", "admin"] as readonly string[],
 } as const;
 
 export type KitConfig = typeof kitConfig;

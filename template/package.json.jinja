@@ -14,7 +14,8 @@
     "check-skills-exposure": "node .kit/scripts/check-skills-exposure.mjs",
     "check-reference": "node .kit/scripts/check-reference.mjs",
     "check-issue-sections": "node .kit/scripts/check-issue-sections.mjs",
-    "check-method": "pnpm check-kit-lock && pnpm check-skills-exposure && pnpm check-issue-sections && pnpm check-reference"
+    "check-method": "pnpm check-kit-lock && pnpm check-skills-exposure && pnpm check-issue-sections && pnpm check-reference",
+    "lint:schema": "pnpm --filter @repo/db lint:schema"
   },
   "devDependencies": {
     "eslint": "9.27.0",
