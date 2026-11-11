@@ -1,11 +1,15 @@
 ---
 name: client-report
-description: "Point d'avancement hebdomadaire client en français, prose prête à envoyer (fait, en cours, jalons, attentes côté client), depuis GitHub en lecture seule et le rétroplanning. À utiliser pour « point client », « rapport hebdo », « avancement forfait ». Aucun secret, aucune donnée personnelle, aucun détail exploitable d'une faille. Ne pas pour le compte rendu de session agent dans la PR (start-issue / AGENTS-core) ni pour un post-incident (incident)."
+description: "Rédige un point d'avancement hebdomadaire client en français, prose prête à envoyer (fait, en cours, jalons, attentes). Victor relit et envoie — l'agent n'envoie jamais. Sources : GitHub lecture seule + rétroplanning. Aucun secret, aucune donnée personnelle, aucun détail exploitable d'une faille. Ne pas pour le CR de session agent (start-issue / AGENTS-core) ni pour un post-incident (incident)."
 ---
 
 # client-report
 
 Compte rendu **hebdomadaire pour le client**, pas le CR technique de session.
+
+## Rôle de l'agent
+
+L'agent **rédige seulement**. **Victor relit et envoie.** Jamais d'envoi par l'agent (e-mail, Slack, portail client…).
 
 ## Sources (lecture seule)
 

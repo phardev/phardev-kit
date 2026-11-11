@@ -21,6 +21,10 @@ Canal unique pour faire évoluer le kit sans casser le verrouillage. (KIT-0020)
    - alternative locale (`kit.config.ts` en attendant)
 2. Issue dans le repo **`phardev-kit`** pointant vers la fiche.
 
+## Confidentialité (repo kit partagé)
+
+La fiche et l'issue sont **génériques** : pas de nom de client, pas de donnée métier, pas d'extrait de code client. Le repo kit est partagé entre tous les projets.
+
 ## Pendant l'attente
 
 Ne pas modifier `.kit/`. Appliquer localement via un **point d'extension** `kit.config.ts` si possible. (KIT-0020, KIT-0027)

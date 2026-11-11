@@ -113,7 +113,7 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 - **`scope-guard`** : compare chaque demande nouvelle au périmètre figé ; signale (ne refuse jamais) ; classement + référence + ligne d'avenant ; décision Victor.
 - **`start-issue`** : entrée unique pour travailler une issue (pas `implement-spec` seul) ; worktree Cursor ou `feature/<n>-<slug>` ; PR sans merge ; timebox / conditions d'arrêt ; CR standard.
 - **`to-issues`** : wrap de `to-tickets` + risque + « bloquée par » + titres lus depuis `.kit/rules/issue-body-sections.md`.
-- **`recette`** : plan dans `docs/recette/<jalon>.md` ; chaque KO → issue de bug via `to-issues` (KIT-0019).
-- **`client-report`** : point hebdo client en prose FR prête à envoyer ; GitHub lecture seule ; aucun secret / PII / détail de faille.
+- **`recette`** : plan dans `docs/recette/<jalon>.md` sur staging (jamais prod) ; KO → `to-issues` ; KO isolé → issue directe avec titres `issue-body-sections.md`.
+- **`client-report`** : point hebdo client en prose FR ; l'agent rédige seulement, Victor envoie ; GitHub lecture seule ; aucun secret / PII / détail de faille.
 - **`rgpd`** : registre des traitements depuis la classification des colonnes ; préparation de l'AIPD quand le traitement l'exige.
 - **`incident`** : déroule le runbook pendant un incident et rédige le compte rendu post-incident pour le client.

@@ -53,6 +53,12 @@ erDiagram
 Toute colonne : `public` \| `interne` \| `confidentiel` \| `personnel` \| `sensible`.
 Lister ici les colonnes `personnel` / `sensible` et la justification.
 
+## Isolation (KIT-0007)
+
+| Table | Tenant (`org_id`) | Policies RLS par rôle |
+|---|---|---|
+| | oui / non | |
+
 ## Décisions ouvertes
 
 -

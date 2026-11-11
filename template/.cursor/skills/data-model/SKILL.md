@@ -1,6 +1,6 @@
 ---
 name: data-model
-description: "Étape schéma entre PRD et issues (KIT-0005) : produit docs/data-model.md (ERD, invariants, clés, volumes, requêtes) avec les 5 schémas Postgres (app, ref, import, analytics, audit) et les conventions du linter. Appelle domain-modeling pour le vocabulaire (GLOSSARY.md) et les ADR structurants. À utiliser pour « data-model », « modèle de données », « ERD », après PRD avant to-issues. Ne pas pour seulement peaufiner le glossaire sans schéma (domain-modeling seul), ni pour coder Drizzle/migrations."
+description: "Étape schéma entre PRD et issues (KIT-0005) : produit docs/data-model.md (ERD, invariants, clés, volumes, requêtes, isolation org_id/RLS) avec les 5 schémas Postgres et les conventions du linter. Appelle domain-modeling pour le vocabulaire et les ADR. À utiliser pour « data-model », « modèle de données », « ERD », après PRD avant to-issues. Ne pas pour seulement peaufiner le glossaire (domain-modeling seul), ni pour coder Drizzle/migrations."
 ---
 
 # data-model
@@ -24,6 +24,7 @@ Compléter `docs/data-model.md` :
 - vocabulaire aligné sur `GLOSSARY.md`
 - invariants, clés métier, volumes, requêtes principales
 - classification des colonnes (KIT-0008)
+- section **Isolation** (ci-dessous)
 
 ## 5 schémas Postgres
 
@@ -36,6 +37,15 @@ Compléter `docs/data-model.md` :
 | `audit` | journal d'audit (KIT-0008) |
 
 Imports : `import` → validation → `app`, clés métier uniques (réimport idempotent).
+
+## Isolation (KIT-0007)
+
+Documenter dans `docs/data-model.md` :
+
+- tables rattachées à un **tenant** (`org_id`) vs tables globales ;
+- **policies RLS** prévues par rôle (qui voit quoi, au niveau ligne).
+
+Sans cette section remplie, ne pas découper d'issues données (`to-issues` s'arrête).
 
 ## Conventions du linter (rappel)
 

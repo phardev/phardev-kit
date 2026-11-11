@@ -1,15 +1,21 @@
 ---
 name: to-issues
-description: "Découpe un plan/PRD/spec en issues GitHub Phardev : appelle to-tickets, puis ajoute niveau de risque (KIT-0019), graphe « bloquée par », et titres de sections lus depuis .kit/rules/issue-body-sections.md (jamais recopiés dans ce skill). À utiliser pour « découpe en issues », « to-issues », « tickets depuis le PRD ». Ne jamais utiliser to-tickets seul dans un projet kit. Ne pas pour démarrer une issue déjà créée (start-issue) ni pour trier des labels (triage). (KIT-0019)"
+description: "Découpe un plan/PRD/spec en issues GitHub Phardev : appelle to-tickets, puis ajoute niveau de risque (KIT-0019), graphe « bloquée par », et titres de sections lus depuis .kit/rules/issue-body-sections.md (jamais recopiés dans ce skill). Une issue = une PR relisable en < 15 min. Si données touchées et docs/data-model.md vide → stop, data-model d'abord (KIT-0005). À utiliser pour « découpe en issues », « to-issues ». Ne jamais utiliser to-tickets seul. Ne pas pour démarrer une issue (start-issue) ni triage. (KIT-0019)"
 ---
 
 # to-issues
 
 Entrée unique pour découper. Ne pas appeler `to-tickets` seul (voir AGENTS-core « Skills d'entrée »).
 
+## 0. Préconditions
+
+Si les issues prévues **touchent aux données** et que `docs/data-model.md` n'est **pas rempli** → **stop**, passer d'abord par le skill **`data-model`** (KIT-0005).
+
 ## 1. Appeler to-tickets
 
 Appeler le skill Pocock **`to-tickets`** : slices verticales, quiz utilisateur, graphe de blocage.
+
+**Granularité** : une issue = une PR **relisable en moins de 15 minutes**. Sinon → redécouper.
 
 ## 2. Enrichir chaque issue (Phardev)
 
@@ -43,3 +49,4 @@ Pour chaque issue : liste des issues qui la bloquent (ou « aucune »). Formuler
 
 - Démarrer le code d'une issue → `start-issue`
 - Triage de labels → `triage`
+- KO isolé de recette → mode rapide du skill `recette` (sans `to-tickets`)

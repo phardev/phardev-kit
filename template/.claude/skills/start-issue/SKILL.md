@@ -1,11 +1,18 @@
 ---
 name: start-issue
-description: "Démarre le travail sur une issue GitHub : lit l'issue + docs d'AGENTS-core, utilise le worktree Cursor s'il existe sinon branche feature/<num>-<slug>, lance implement-spec, ouvre la PR (ne merge jamais), applique conditions d'arrêt et timebox, finit par le compte rendu standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue (tdd / diagnosing-bugs). Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
+description: "Démarre le travail sur une issue GitHub : vérifie ready-for-agent et les bloqueurs, lit l'issue + docs AGENTS-core, worktree Cursor ou branche feature/<num>-<slug>, lance implement-spec, lint/typecheck/tests locaux, ouvre la PR avec Closes #<n> (ne merge jamais), timebox, CR standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue. Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
 ---
 
 # start-issue
 
 Entrée unique pour exécuter **une** issue. Remplace `issue-to-prompt`. Ne pas appeler `implement-spec` seul (voir AGENTS-core « Skills d'entrée »).
+
+## 0. Préconditions (avant de coder)
+
+Sinon → **stop** et expliquer :
+
+- label **`ready-for-agent`** présent ;
+- aucune issue listée en **« bloquée par »** encore ouverte.
 
 ## 1. Lire
 
@@ -13,8 +20,9 @@ Dans l'ordre (AGENTS-core) :
 
 1. L'issue (contexte, critères, hors périmètre, risque, commentaires).
 2. `GLOSSARY.md` et `.kit/GLOSSARY-kit.md`.
-3. Si données touchées : `docs/data-model.md`.
-4. ADR cités (KIT-NNNN et/ou `docs/adr/`).
+3. `AGENTS.local.md` (règles propres au projet).
+4. Si données touchées : `docs/data-model.md`.
+5. ADR cités (KIT-NNNN et/ou `docs/adr/`).
 
 ## 2. Branche / worktree
 
@@ -34,11 +42,15 @@ Appliquer les **conditions d'arrêt** et la **timebox** d'AGENTS-core (3 tentati
 
 Zone 🔴 non prévue, contradiction glossaire/data-model, matrice, critère ambigu → s'arrêter et demander.
 
-## 5. PR
+## 5. Avant la PR
 
-Ouvrir la PR vers `dev` (brouillon puis ready si besoin). **Ne jamais merger** ni approuver sa propre PR. (KIT-0019)
+En local, sur les fichiers touchés : **lint + typecheck + tests** concernés. Corriger avant d'ouvrir la PR.
 
-## 6. Compte rendu
+## 6. PR
+
+Ouvrir la PR vers `dev` (brouillon puis ready si besoin). Corps / description : **`Closes #<numéro>`**. **Ne jamais merger** ni approuver sa propre PR. (KIT-0019)
+
+## 7. Compte rendu
 
 Dans la PR, en **prose normale** :
 
