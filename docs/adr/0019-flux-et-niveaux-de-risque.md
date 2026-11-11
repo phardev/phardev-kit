@@ -23,6 +23,7 @@ Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `p
 
 - Branches : `feature/*` → PR → `dev` (déploiement auto en staging) ; `dev` → `main` par release (suite complète) → prod après approbation.
 - Labels de triage conservés : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+- Relais inter-sessions : **commentaire** sur l'issue ou la PR. Pas de dossier `docs/handoffs/`.
 
 ## Conséquences
 
@@ -31,7 +32,12 @@ Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `p
 ## Alternatives rejetées
 
 - Fichiers `docs/prompts/pending|done` : abandonnés.
+- Dossier `docs/handoffs/` : abandonné (doublon de corpus ; le relais vit sur GitHub).
 
 ## Références
 
-Session 1 — contradictions doc ↔ réel.
+Session 1 — contradictions doc ↔ réel. Harvest `docs/harvest/2026-11.md`.
+
+## Historique
+
+- **2026-11-11** — harvest 2026-11 : abandon explicite de `docs/handoffs/` au profit des commentaires GitHub.

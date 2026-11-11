@@ -104,9 +104,10 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 **Dépend de** : Lot 1
 - `.kit/rules/AGENTS-core.md` (ADR-0027), `AGENTS.md` racine, `AGENTS.local.md` vide commenté.
 - Squelette `docs/` : `CONTEXT.md`, `adr/`, `prd/`, `data-model.md`, `integrations/`, `runbooks/`, `reference/`, `kit-proposals/`, `agents/triage-labels.md`.
-- Skills Pocock copiés à un commit figé dans `.kit/skills/pocock/`.
+- Alias glossaire : `GLOSSARY.md` d'une ligne → `CONTEXT.md` (skills Pocock intacts, ADR-0027).
+- Skills Pocock copiés à un commit figé (`4ae2317ddb22b046e26455e4f9c9b3aaaf62212d`) dans `.kit/skills/pocock/` — sélection « Retenus » du catalogue.
 - Exposition automatique des skills dans `.cursor/skills/` et `.claude/skills/`.
-- Skills Phardev du cycle : `intake`, `data-model`, `adr`, `to-issues` (avec risque + dépendances), `issue-to-prompt`, `security-baseline`, `integration`, `ui-patterns`, `kit-proposal`, `kit-harvest`, `scope-guard`, `recette`, `client-report`.
+- Skills Phardev du cycle : `caveman`, `intake`, `data-model`, `adr`, `to-issues` (avec risque + dépendances), `issue-to-prompt`, `security-baseline`, `integration`, `ui-patterns`, `kit-proposal`, `kit-harvest`, `scope-guard`, `recette`, `client-report`.
 - Modèles d'issue et de PR (compte rendu de session standard).
 
 **Critères**
@@ -230,7 +231,7 @@ mon-projet/
 ## 9. Questions ouvertes
 
 1. Sous quelle identité GitHub les agents Cursor ouvrent-ils leurs PR ? (Lot 0 — bloque CODEOWNERS)
-2. Liste exacte des skills Pocock utilisés aujourd'hui à figer (Lot 2).
+2. Liste exacte des skills Pocock à figer (Lot 2) : proposition dans `docs/harvest/2026-11.md` §4.2 et sélection « Retenus » / « Non retenus » dans `docs/skills-catalog.md` §1 — **à valider en revue**.
 3. Quel fournisseur pour le modèle relecteur externe, et via quel outil (Lot 7 / ADR-0018) ?
 4. AIPD Medijob : à confirmer avec l'avocat de Medijob (skill `rgpd`).
 

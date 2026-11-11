@@ -12,6 +12,9 @@ Skills éparpillés entre `.claude/`, `.agents/` et `.cursor/` ; deux outils (Cu
 
 - Format neutre : `AGENTS.md` → `.kit/rules/AGENTS-core.md` → `AGENTS.local.md`. Skills dans `.kit/skills/`, exposés automatiquement dans `.cursor/skills/` et `.claude/skills/`.
 - Skills Matt Pocock intacts dans `.kit/skills/pocock/`, version figée ; adaptations = skills Phardev complémentaires.
+- Alias glossaire : le template génère un `GLOSSARY.md` d'une ligne qui renvoie vers `CONTEXT.md`, pour que les skills Pocock (qui lisent `GLOSSARY.md` upstream) restent **intacts**.
+- Communication concise : skill Phardev **`caveman`** (Lot 2) — ni version Pocock (retirée d'upstream), ni JuliusBrussee (éditeur non officiel, ADR-0028). Niveaux `lite` (défaut) et `full` uniquement ; concis seulement dans le chat ; **prose normale obligatoire** pour comptes rendus de session et descriptions de PR, ADR/PRD/docs, contenu client, erreurs citées, et toute étape touchant une base, un déploiement, un secret ou une action irréversible ; le code n'est jamais affecté ; adapté au français.
+- Relais inter-sessions : **commentaire** sur l'issue ou la PR ; pas de dossier `docs/handoffs/` (ADR-0019).
 - **Règles non négociables** (AGENTS-core) :
   - ne jamais lancer le serveur local (sauf strict besoin de test, arrêté juste après) ;
   - migrations / écritures uniquement sur bases jetables ; staging / prod jamais ;
@@ -21,7 +24,22 @@ Skills éparpillés entre `.claude/`, `.agents/` et `.cursor/` ; deux outils (Cu
   - ne jamais modifier `.kit/` ni `docs/reference/` → `kit-proposal` ;
   - pas de nouvelle dépendance sans justification ;
   - s'arrêter et demander : contradiction avec data-model / CONTEXT, changement de matrice, critère ambigu, zone 🔴 non prévue ;
-  - compte rendu de fin de session standard.
+  - **timebox** : après 3 tentatives échouées sur la **même erreur** ou 1h30 sur une issue → stop, push, expliquer le blocage dans la PR ;
+  - compte rendu de fin de session standard (dans la PR).
+- Étapes de la méthode (référentiel pour le catalogue de skills) :
+
+| Étape | Rôle |
+|---|---|
+| démarrage | setup repo, intake, config skills |
+| conception | grill, domaine, spec, prototype, modèle |
+| découpage | tickets, triage, dépendances |
+| dev | TDD, implémentation, diagnostic |
+| revue | code-review, PR |
+| jalon | recette, pré-audit |
+| prod | mise en prod, incident, runbook |
+| kit | kit-proposal, récolte |
+| tout le projet | garde-fous transverses (scope, relais) |
+
 - Ordre de priorité : décisions du kit (ADR) > AGENTS.local > skills externes.
 - Catalogue complet : `docs/skills-catalog.md` (ADR-0028).
 
@@ -35,4 +53,8 @@ Skills éparpillés entre `.claude/`, `.agents/` et `.cursor/` ; deux outils (Cu
 
 ## Références
 
-A06-2021-03.
+A06-2021-03. Harvest `docs/harvest/2026-11.md`.
+
+## Historique
+
+- **2026-11-11** — harvest 2026-11 : timebox ; alias `GLOSSARY.md` → `CONTEXT.md` ; caveman Phardev ; handoffs = commentaire issue/PR ; tableau des étapes de la méthode.

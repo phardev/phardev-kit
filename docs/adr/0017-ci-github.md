@@ -15,6 +15,7 @@ Sur GitHub Free, les rulesets ne s'appliquent qu'aux dépôts publics. Audit : a
 - Environnements protégés `staging` et `prod` avec approbation de Victor.
 - Actions épinglées par SHA complet.
 - Renovate (dépendances + mises à jour du kit), gitleaks, osv-scanner, Semgrep.
+- **CI de PR** (composition de référence) : lint, typecheck, tests d'intégration / smoke selon preset, **knip** (code mort et dépendances inutilisées — BE-11, A06-2021-03), check kit.lock, calcul du niveau de risque (ADR-0019). Détail Lot 7.
 - `CODEOWNERS` pour les chemins 🔴 (ADR-0019).
 - Les agents ont **une identité GitHub distincte** de Victor (compte bot ou GitHub App) pour qu'il puisse approuver leurs PR.
 
@@ -28,4 +29,8 @@ Sur GitHub Free, les rulesets ne s'appliquent qu'aux dépôts publics. Audit : a
 
 ## Références
 
-F-19, BE-22, BE-28, F-04, F-20, BE-05, BE-15, A06-2021-01, A08-2021-01.
+F-19, BE-22, BE-28, F-04, F-20, BE-05, BE-15, BE-11, A06-2021-01, A06-2021-03, A08-2021-01. Harvest `docs/harvest/2026-11.md`.
+
+## Historique
+
+- **2026-11-11** — harvest 2026-11 : knip explicitement dans la composition de la CI de PR (BE-11, A06-2021-03).
