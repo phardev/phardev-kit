@@ -192,24 +192,25 @@ INSERT INTO analytics.probe_analytics (id)
     assert.match(denied.error, /permission denied|must be owner/i);
   }
 
+  // Unique aliases required: postgres.js row objects collapse duplicate column names.
   const privs = await psqlSuper(`
 SET SESSION AUTHORIZATION ${LOGIN.app};
 SELECT
-  has_table_privilege('app.probe_app', 'SELECT')::text,
-  has_table_privilege('app.probe_app', 'INSERT')::text,
-  has_table_privilege('app.probe_app', 'UPDATE')::text,
-  has_table_privilege('app.probe_app', 'DELETE')::text,
-  has_table_privilege('app.probe_app', 'TRUNCATE')::text,
-  has_table_privilege('ref.probe_ref', 'SELECT')::text,
-  has_table_privilege('ref.probe_ref', 'INSERT')::text,
-  has_table_privilege('ref.probe_ref', 'UPDATE')::text,
-  has_table_privilege('ref.probe_ref', 'DELETE')::text,
-  has_table_privilege('audit.probe_audit', 'SELECT')::text,
-  has_table_privilege('audit.probe_audit', 'INSERT')::text,
-  has_table_privilege('audit.probe_audit', 'UPDATE')::text,
-  has_table_privilege('audit.probe_audit', 'DELETE')::text,
-  has_table_privilege('analytics.probe_analytics', 'SELECT')::text,
-  has_table_privilege('analytics.probe_analytics', 'INSERT')::text;
+  has_table_privilege('app.probe_app', 'SELECT')::text AS app_sel,
+  has_table_privilege('app.probe_app', 'INSERT')::text AS app_ins,
+  has_table_privilege('app.probe_app', 'UPDATE')::text AS app_upd,
+  has_table_privilege('app.probe_app', 'DELETE')::text AS app_del,
+  has_table_privilege('app.probe_app', 'TRUNCATE')::text AS app_trunc,
+  has_table_privilege('ref.probe_ref', 'SELECT')::text AS ref_sel,
+  has_table_privilege('ref.probe_ref', 'INSERT')::text AS ref_ins,
+  has_table_privilege('ref.probe_ref', 'UPDATE')::text AS ref_upd,
+  has_table_privilege('ref.probe_ref', 'DELETE')::text AS ref_del,
+  has_table_privilege('audit.probe_audit', 'SELECT')::text AS audit_sel,
+  has_table_privilege('audit.probe_audit', 'INSERT')::text AS audit_ins,
+  has_table_privilege('audit.probe_audit', 'UPDATE')::text AS audit_upd,
+  has_table_privilege('audit.probe_audit', 'DELETE')::text AS audit_del,
+  has_table_privilege('analytics.probe_analytics', 'SELECT')::text AS an_sel,
+  has_table_privilege('analytics.probe_analytics', 'INSERT')::text AS an_ins;
 `);
   const normalized = privs
     .split("|")
