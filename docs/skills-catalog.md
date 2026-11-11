@@ -11,16 +11,16 @@ Règles (ADR-0027, ADR-0028) :
 
 Source : `github.com/mattpocock/skills` @ `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` → `.kit/skills/pocock/` (intacts).
 
-Liste proposée ci-dessous — **à valider ou corriger en revue** (harvest 2026-11 §4.2 ; PRD §9 Q2).
+Liste retenue ci-dessous (relecture Lot 2 session 2b).
 
 ### Retenus
 
-Un skill par rôle d'étape ; en cas de doublon, un seul conservé.
+Un skill par rôle d'étape ; en cas de doublon, un seul conservé — sauf `grilling`, requis comme dépendance de `grill-with-docs`, `triage` et `improve-codebase-architecture`.
 
 | Skill | Étape (ADR-0027) | Pourquoi celui-ci |
 |---|---|---|
-| `setup-matt-pocock-skills` | démarrage | Configure tracker, triage labels, domain docs |
-| `grill-with-docs` | conception | Grill qui produit CONTEXT/ADR (vs `grill-me` / `grilling`) |
+| `grill-with-docs` | conception | Grill qui produit GLOSSARY/ADR (orchestre `grilling` + `domain-modeling`) |
+| `grilling` | conception | Moteur de grill par rounds (dépendance de `grill-with-docs`, `triage`, `improve-codebase-architecture`) |
 | `domain-modeling` | conception | Langage ubiquitaire / modèle |
 | `to-spec` | conception | Spec / PRD depuis la conversation (ex-`to-prd`) |
 | `prototype` | conception | Prototype jetable avant engagement |
@@ -33,20 +33,20 @@ Un skill par rôle d'étape ; en cas de doublon, un seul conservé.
 | `code-review` | revue | Revue avant merge |
 | `pr` | revue | Ouverture / hygiène de PR |
 | `improve-codebase-architecture` | revue | Opportunités d'approfondissement |
-| `handoff` | tout le projet | Relais session → **commentaire** issue/PR (pas `docs/handoffs/`, ADR-0019) |
 
-Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : —
+Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **2026-11-11**
 
 ### Non retenus (disponibles upstream @ `4ae2317`)
 
 | Skill | Raison |
 |---|---|
-| `grill-me` | Doublon de `grill-with-docs` sans production de docs |
-| `grilling` | Doublon de la famille grill |
+| `setup-matt-pocock-skills` | Le kit fournit déjà `docs/agents/*` + `AGENTS.md` ; `disable-model-invocation` ignoré par Cursor → risque de réécriture de fichiers gérés par le kit |
+| `handoff` | Relais = commentaire issue/PR (KIT-0019) ; sortie `/tmp` non partageable |
+| `grill-me` | Doublon de `grill-with-docs` / `grilling` sans production de docs |
 | `implement` | Doublon de `implement-spec` (moins aligné issue/spec) |
 | `ask-matt` | Méta-aide ; pas une étape du cycle projet |
 | `wayfinder` | Orientation ad hoc ; pas une étape |
-| `wizard` | Bootstrap interactif ; redondant avec setup + intake Phardev |
+| `wizard` | Bootstrap interactif ; redondant avec intake Phardev |
 | `research` | Hors cycle forfait client v1 |
 | `retro` | Hors cycle v1 |
 | `to-questionnaire` | Hors parcours PRD → tickets |

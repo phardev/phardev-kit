@@ -3,7 +3,7 @@
  * Synchronise les artefacts kit embarqués, puis recalcule `template/.kit/kit.lock`.
  *
  * - Copie `docs/adr/*` → `template/.kit/adr/`
- * - Copie `CONTEXT.md` → `template/.kit/CONTEXT-kit.md`
+ * - Copie `CONTEXT.md` (racine kit) → `template/.kit/GLOSSARY-kit.md`
  * - Empreintes sha256 des fichiers verrouillés
  *
  * Usage:
@@ -33,7 +33,7 @@ const lockPath = join(templateRoot, ".kit", "kit.lock");
 const adrSrc = join(repoRoot, "docs", "adr");
 const adrDst = join(templateRoot, ".kit", "adr");
 const contextSrc = join(repoRoot, "CONTEXT.md");
-const contextDst = join(templateRoot, ".kit", "CONTEXT-kit.md");
+const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
 const KIT_VERSION = "0.1.0";
@@ -51,7 +51,7 @@ export const LOCKED_PREFIXES = [
 ];
 
 export const LOCKED_FILES = [
-  ".kit/CONTEXT-kit.md",
+  ".kit/GLOSSARY-kit.md",
   ".github/CODEOWNERS",
   ".github/pull_request_template.md",
 ];
@@ -125,11 +125,11 @@ export function diffEmbeddedKitDocs() {
 
   if (!existsSync(contextSrc)) {
     msgs.push("CONTEXT.md manquant à la racine du kit");
-  } else if (!existsSync(contextDst)) {
-    msgs.push(".kit/CONTEXT-kit.md manquant — lance: node scripts/build-kit-lock.mjs");
-  } else if (!filesEqual(contextSrc, contextDst)) {
+  } else if (!existsSync(glossaryKitDst)) {
+    msgs.push(".kit/GLOSSARY-kit.md manquant — lance: node scripts/build-kit-lock.mjs");
+  } else if (!filesEqual(contextSrc, glossaryKitDst)) {
     msgs.push(
-      ".kit/CONTEXT-kit.md périmé par rapport à CONTEXT.md — lance: node scripts/build-kit-lock.mjs",
+      ".kit/GLOSSARY-kit.md périmé par rapport à CONTEXT.md — lance: node scripts/build-kit-lock.mjs",
     );
   }
 
@@ -170,7 +170,7 @@ export function syncEmbeddedKitDocs() {
   }
   mkdirSync(adrDst, { recursive: true });
   cpSync(adrSrc, adrDst, { recursive: true });
-  cpSync(contextSrc, contextDst);
+  cpSync(contextSrc, glossaryKitDst);
 }
 
 /**

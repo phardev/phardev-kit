@@ -1,7 +1,7 @@
 # Data model
 
 Étape obligatoire entre le PRD et les issues (KIT-0005).
-Vocabulaire aligné sur `CONTEXT.md`. Chaque choix structurant → ADR projet dans `docs/adr/`.
+Vocabulaire aligné sur `GLOSSARY.md`. Chaque choix structurant → ADR projet dans `docs/adr/`.
 
 ## ERD
 
