@@ -1,0 +1,20 @@
+# Disposable Postgres 17 for kit db self-tests (AGENTS-core rule 2).
+# Password: PHARDEV_DB_TEST_PASSWORD (required, no default — KIT-0012).
+services:
+  db-test:
+    image: postgres:17
+    container_name: phardev-kit-db-test
+    ports:
+      - "54329:5432"
+    environment:
+      POSTGRES_USER: postgres
+      # Value injected by db:test:up via resolveTestPassword() (env or ephemeral crypto).
+      POSTGRES_PASSWORD: ${PHARDEV_DB_TEST_PASSWORD}
+      POSTGRES_DB: phardev_kit_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d phardev_kit_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+    tmpfs:
+      - /var/lib/postgresql/data
