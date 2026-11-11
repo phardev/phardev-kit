@@ -1,0 +1,211 @@
+/**
+ * Découverte et comparaison des skills (KIT-0027).
+ * Sources kit : `.kit/skills/{pocock,phardev,vendor/<éditeur>}/<skill>/`
+ * Sources projet : `skills/local/<skill>/`
+ * Exposition : `.cursor/skills/<skill>/` et `.claude/skills/<skill>/`
+ */
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join, relative, resolve } from "node:path";
+
+export const EXPOSE_TARGETS = [".cursor/skills", ".claude/skills"];
+
+/**
+ * @param {string} dir
+ * @returns {boolean}
+ */
+function isDir(dir) {
+  return existsSync(dir) && statSync(dir).isDirectory();
+}
+
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
+export function listImmediateSubdirs(dir) {
+  if (!isDir(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+}
+
+/**
+ * @param {string} projectRoot
+ * @returns {{ kit: Map<string, string>, local: Map<string, string>, errors: string[] }}
+ */
+export function collectSkillSources(projectRoot) {
+  /** @type {Map<string, string>} */
+  const kit = new Map();
+  /** @type {Map<string, string>} */
+  const local = new Map();
+  /** @type {string[]} */
+  const errors = [];
+
+  /**
+   * @param {Map<string, string>} into
+   * @param {string} name
+   * @param {string} abs
+   * @param {string} origin
+   */
+  function add(into, name, abs, origin) {
+    if (into.has(name)) {
+      errors.push(
+        `skill en double dans ${origin}: "${name}" (${into.get(name)} et ${abs})`,
+      );
+      return;
+    }
+    into.set(name, abs);
+  }
+
+  const skillsRoot = join(projectRoot, ".kit", "skills");
+  for (const bucket of ["pocock", "phardev"]) {
+    const bucketDir = join(skillsRoot, bucket);
+    for (const name of listImmediateSubdirs(bucketDir)) {
+      add(kit, name, join(bucketDir, name), `.kit/skills/${bucket}`);
+    }
+  }
+
+  const vendorRoot = join(skillsRoot, "vendor");
+  for (const editor of listImmediateSubdirs(vendorRoot)) {
+    const editorDir = join(vendorRoot, editor);
+    for (const name of listImmediateSubdirs(editorDir)) {
+      add(kit, name, join(editorDir, name), `.kit/skills/vendor/${editor}`);
+    }
+  }
+
+  const localRoot = join(projectRoot, "skills", "local");
+  for (const name of listImmediateSubdirs(localRoot)) {
+    add(local, name, join(localRoot, name), "skills/local");
+  }
+
+  for (const name of local.keys()) {
+    if (kit.has(name)) {
+      errors.push(
+        `skill local "${name}" entre en conflit avec un skill du kit (${kit.get(name)}) — renomme le skill local`,
+      );
+    }
+  }
+
+  return { kit, local, errors };
+}
+
+/**
+ * @param {string} projectRoot
+ * @returns {Map<string, string>} name → abs source
+ */
+export function allSourcesOrThrow(projectRoot) {
+  const { kit, local, errors } = collectSkillSources(projectRoot);
+  if (errors.length > 0) {
+    const err = new Error(errors.join("\n"));
+    err.name = "SkillSourceError";
+    throw err;
+  }
+  /** @type {Map<string, string>} */
+  const all = new Map([...kit, ...local]);
+  return all;
+}
+
+/**
+ * Liste récursive des fichiers relatifs à `root`.
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function listFilesRecursive(root) {
+  /** @type {string[]} */
+  const out = [];
+  if (!isDir(root)) return out;
+
+  /** @param {string} dir */
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(abs);
+        continue;
+      }
+      if (entry.isFile()) {
+        out.push(relative(root, abs).split("\\").join("/"));
+      }
+    }
+  }
+  walk(root);
+  return out.sort();
+}
+
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {string[]} messages de divergence
+ */
+export function diffDirectories(a, b) {
+  /** @type {string[]} */
+  const msgs = [];
+  const filesA = new Set(listFilesRecursive(a));
+  const filesB = new Set(listFilesRecursive(b));
+
+  for (const f of filesA) {
+    if (!filesB.has(f)) {
+      msgs.push(`manquant dans la copie: ${f}`);
+      continue;
+    }
+    const ca = readFileSync(join(a, f));
+    const cb = readFileSync(join(b, f));
+    if (!ca.equals(cb)) {
+      msgs.push(`contenu différent: ${f}`);
+    }
+  }
+  for (const f of filesB) {
+    if (!filesA.has(f)) {
+      msgs.push(`fichier en trop dans la copie: ${f}`);
+    }
+  }
+  return msgs;
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {Map<string, string>} sources
+ */
+export function exposeSkills(projectRoot, sources) {
+  for (const target of EXPOSE_TARGETS) {
+    const targetDir = join(projectRoot, target);
+    if (existsSync(targetDir)) {
+      rmSync(targetDir, { recursive: true, force: true });
+    }
+    mkdirSync(targetDir, { recursive: true });
+
+    for (const [name, src] of sources) {
+      cpSync(src, join(targetDir, name), { recursive: true });
+    }
+
+    if (sources.size === 0) {
+      writeFileSync(join(targetDir, ".gitkeep"), "", "utf8");
+    }
+  }
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {string} exposeRel  e.g. .cursor/skills
+ * @returns {string[]} skill names (dirs only)
+ */
+export function listExposedSkillNames(projectRoot, exposeRel) {
+  return listImmediateSubdirs(join(projectRoot, exposeRel));
+}
+
+/**
+ * @param {string} projectRoot
+ * @returns {string} absolute path
+ */
+export function resolveProjectRoot(projectRoot) {
+  return resolve(projectRoot);
+}

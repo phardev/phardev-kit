@@ -1,34 +1,59 @@
 #!/usr/bin/env node
 /**
- * Recalcule `template/.kit/kit.lock` depuis les fichiers verrouillés du template.
+ * Synchronise les artefacts kit embarqués, puis recalcule `template/.kit/kit.lock`.
+ *
+ * - Copie `docs/adr/*` → `template/.kit/adr/`
+ * - Copie `CONTEXT.md` → `template/.kit/CONTEXT-kit.md`
+ * - Empreintes sha256 des fichiers verrouillés
  *
  * Usage:
- *   node scripts/build-kit-lock.mjs          # écrit le lock
- *   node scripts/build-kit-lock.mjs --check  # échoue si le lock n'est pas à jour
+ *   node scripts/build-kit-lock.mjs          # sync + écrit le lock
+ *   node scripts/build-kit-lock.mjs --check  # échoue si sync ou lock périmés
  *
  * Node pur — aucune dépendance npm.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const templateRoot = join(repoRoot, "template");
 const lockPath = join(templateRoot, ".kit", "kit.lock");
+const adrSrc = join(repoRoot, "docs", "adr");
+const adrDst = join(templateRoot, ".kit", "adr");
+const contextSrc = join(repoRoot, "CONTEXT.md");
+const contextDst = join(templateRoot, ".kit", "CONTEXT-kit.md");
 
-/** Version du kit embarquée dans le lock (alignée sur le tag v0.1.0 à l'Étape 5). */
+/** Version du kit embarquée dans le lock. */
 const KIT_VERSION = "0.1.0";
 
 /**
- * Chemins verrouillés, relatifs à la racine du projet généré (= racine de `template/`).
- * Source de vérité pour le contenu de kit.lock.
+ * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
+ * Tout fichier sous `.kit/` hors `kit.lock` doit être couvert (détecté par check-kit-lock).
  */
-export const LOCKED_PATHS = [
-  ".kit/rules/AGENTS-core.md",
-  ".kit/scripts/check-kit-lock.mjs",
+export const LOCKED_PREFIXES = [
+  ".kit/rules/",
+  ".kit/scripts/",
+  ".kit/adr/",
+  ".kit/skills/",
+  ".github/ISSUE_TEMPLATE/",
+];
+
+export const LOCKED_FILES = [
+  ".kit/CONTEXT-kit.md",
   ".github/CODEOWNERS",
+  ".github/pull_request_template.md",
 ];
 
 /**
@@ -40,13 +65,125 @@ function sha256(content) {
 }
 
 /**
+ * @param {string} dir
+ * @param {string} base
+ * @returns {string[]}
+ */
+function listFiles(dir, base) {
+  /** @type {string[]} */
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const abs = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listFiles(abs, base));
+      continue;
+    }
+    if (entry.isFile()) {
+      out.push(relative(base, abs).split("\\").join("/"));
+    }
+  }
+  return out;
+}
+
+/**
+ * @returns {string[]}
+ */
+export function listLockedPaths() {
+  /** @type {string[]} */
+  const paths = [];
+  for (const prefix of LOCKED_PREFIXES) {
+    const abs = join(templateRoot, prefix);
+    if (prefix.endsWith("/")) {
+      paths.push(...listFiles(abs, templateRoot));
+    } else if (existsSync(abs) && statSync(abs).isFile()) {
+      paths.push(prefix);
+    }
+  }
+  for (const f of LOCKED_FILES) {
+    paths.push(f);
+  }
+  return [...new Set(paths)].sort();
+}
+
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean}
+ */
+function filesEqual(a, b) {
+  if (!existsSync(a) || !existsSync(b)) return false;
+  return readFileSync(a).equals(readFileSync(b));
+}
+
+/**
+ * @returns {string[]} messages d'écart
+ */
+export function diffEmbeddedKitDocs() {
+  /** @type {string[]} */
+  const msgs = [];
+
+  if (!existsSync(contextSrc)) {
+    msgs.push("CONTEXT.md manquant à la racine du kit");
+  } else if (!existsSync(contextDst)) {
+    msgs.push(".kit/CONTEXT-kit.md manquant — lance: node scripts/build-kit-lock.mjs");
+  } else if (!filesEqual(contextSrc, contextDst)) {
+    msgs.push(
+      ".kit/CONTEXT-kit.md périmé par rapport à CONTEXT.md — lance: node scripts/build-kit-lock.mjs",
+    );
+  }
+
+  if (!existsSync(adrSrc) || !statSync(adrSrc).isDirectory()) {
+    msgs.push("docs/adr/ manquant dans le kit");
+    return msgs;
+  }
+
+  const srcFiles = listFiles(adrSrc, adrSrc).sort();
+  const dstFiles = existsSync(adrDst) ? listFiles(adrDst, adrDst).sort() : [];
+
+  for (const f of srcFiles) {
+    if (!dstFiles.includes(f)) {
+      msgs.push(`.kit/adr/${f} manquant — lance: node scripts/build-kit-lock.mjs`);
+      continue;
+    }
+    if (!filesEqual(join(adrSrc, f), join(adrDst, f))) {
+      msgs.push(
+        `.kit/adr/${f} périmé par rapport à docs/adr/${f} — lance: node scripts/build-kit-lock.mjs`,
+      );
+    }
+  }
+  for (const f of dstFiles) {
+    if (!srcFiles.includes(f)) {
+      msgs.push(
+        `.kit/adr/${f} présent mais absent de docs/adr/ — lance: node scripts/build-kit-lock.mjs`,
+      );
+    }
+  }
+
+  return msgs;
+}
+
+export function syncEmbeddedKitDocs() {
+  mkdirSync(join(templateRoot, ".kit"), { recursive: true });
+  if (existsSync(adrDst)) {
+    rmSync(adrDst, { recursive: true, force: true });
+  }
+  mkdirSync(adrDst, { recursive: true });
+  cpSync(adrSrc, adrDst, { recursive: true });
+  cpSync(contextSrc, contextDst);
+}
+
+/**
  * @returns {{ version: string, files: Record<string, string> }}
  */
-function buildLock() {
+export function buildLock() {
   /** @type {Record<string, string>} */
   const files = {};
-  for (const rel of LOCKED_PATHS) {
+  for (const rel of listLockedPaths()) {
     const abs = join(templateRoot, rel);
+    if (!existsSync(abs)) {
+      throw new Error(`fichier verrouillé manquant: ${rel}`);
+    }
     files[rel] = sha256(readFileSync(abs));
   }
   return { version: KIT_VERSION, files };
@@ -62,10 +199,16 @@ function serialize(lock) {
 
 function main() {
   const checkOnly = process.argv.includes("--check");
-  const next = buildLock();
-  const nextRaw = serialize(next);
 
   if (checkOnly) {
+    const syncDiffs = diffEmbeddedKitDocs();
+    if (syncDiffs.length > 0) {
+      for (const m of syncDiffs) console.error(m);
+      process.exit(1);
+    }
+
+    const next = buildLock();
+    const nextRaw = serialize(next);
     let currentRaw;
     try {
       currentRaw = readFileSync(lockPath, "utf8");
@@ -87,8 +230,12 @@ function main() {
     return;
   }
 
-  writeFileSync(lockPath, nextRaw, "utf8");
-  console.log(`Écrit ${lockPath} (v${next.version}, ${LOCKED_PATHS.length} fichiers)`);
+  syncEmbeddedKitDocs();
+  const next = buildLock();
+  writeFileSync(lockPath, serialize(next), "utf8");
+  console.log(
+    `Écrit ${lockPath} (v${next.version}, ${Object.keys(next.files).length} fichiers)`,
+  );
 }
 
 main();

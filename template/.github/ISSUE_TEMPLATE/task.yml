@@ -1,0 +1,79 @@
+name: Tâche
+description: Issue de travail (KIT-0019) — champs obligatoires
+title: "[area] "
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Titres de sections synchronisés avec `.kit/rules/issue-body-sections.md` (source unique pour `to-issues`).
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Pourquoi cette issue, lien avec le PRD / la référence.
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation testables
+      description: Liste de critères vérifiables (tests ou checklist).
+      placeholder: |
+        - [ ] …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Domaine touché (label area:* à poser aussi sur l'issue).
+      options:
+        - area:core
+        - area:db
+        - area:auth
+        - area:api
+        - area:web
+        - area:mobile
+        - area:worker
+        - area:integrations
+        - area:infra
+        - area:ci
+        - area:docs
+        - area:ui
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permissions touchées
+      description: Permissions / actions core concernées, ou « aucune ».
+      placeholder: aucune
+    validations:
+      required: true
+  - type: textarea
+    id: tables
+    attributes:
+      label: Tables touchées
+      description: Tables / schémas concernés, ou « aucune ».
+      placeholder: aucune
+    validations:
+      required: true
+  - type: textarea
+    id: hors-perimetre
+    attributes:
+      label: Hors périmètre
+      description: Ce que cette issue ne fait volontairement pas.
+    validations:
+      required: true
+  - type: dropdown
+    id: risque
+    attributes:
+      label: Niveau de risque
+      description: Indication initiale ; le niveau réel est recalculé depuis les fichiers modifiés (KIT-0019).
+      options:
+        - "🟢 faible"
+        - "🟡 normal"
+        - "🔴 sensible"
+    validations:
+      required: true

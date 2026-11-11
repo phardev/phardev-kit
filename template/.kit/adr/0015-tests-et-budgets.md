@@ -1,0 +1,41 @@
+# ADR-0015 — Stratégie de tests et budgets de temps
+
+- **Statut** : Accepté
+- **Date** : 2026-11-11
+- **Décideur** : Victor Piamias
+
+## Contexte
+
+Les suites Playwright atteignaient 45 minutes (création de base, seed, e2e).
+
+## Décision
+
+**Budgets :**
+
+| Boucle | Durée |
+|---|---|
+| TDD (Vitest watch, tests touchés) | < 5 s |
+| Pre-push (typecheck + lint des fichiers modifiés) | < 1 min |
+| CI de PR | cible 3–5 min, **échec au-delà de 10 min** |
+| Suite complète | la nuit et avant merge vers `main`, en sharding |
+
+**Moyens :**
+- La matrice d'accès est testée en intégration sur les handlers (ADR-0007), pas en e2e.
+- Playwright réservé aux parcours critiques (~20–40), session par rôle réutilisée (`storageState`), données créées par API ou en base, jamais via l'UI.
+- Base de test : migrate + seed **une fois** dans une base modèle, puis `CREATE DATABASE … TEMPLATE` par worker ; transactions annulées en intégration ; Postgres en RAM, `fsync` et `synchronous_commit` désactivés.
+- e2e sur `next build && next start`, jamais sur `next dev`.
+- Sur PR : intégration complète + e2e `@smoke` + `--only-changed`.
+- Outils : Vitest, Playwright, Maestro pour le mobile (ADR-0026).
+
+## Conséquences
+
+- La CI tourne en arrière-plan ; l'agent passe à l'issue suivante.
+- Le dépassement de budget est une erreur : la dérive se voit immédiatement.
+
+## Alternatives rejetées
+
+—
+
+## Références
+
+BE-19, BE-21 (0 % de tests, CI sans tests).
