@@ -74,38 +74,46 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 
 **Hors socle (éditeurs non officiels, ADR-0028)** — à évaluer pour le preset `site-public` : `coreyhaines31/marketingskills` (`copywriting`, `cro`, `marketing-psychology`), `thisisahsaniqbal/nextjs-seo-audit` (ou skill Phardev `seo`).
 
-## 3. Skills Phardev (à écrire)
+## 3. Skills Phardev
 
-| Skill | Étape | ADR | Lot | Version |
-|---|---|---|---|---|
-| `caveman` | tout le projet | 0027 | 2 | v1.0 |
-| `intake` (mode référence) | démarrage | 0024 | 2 | v1.0 |
-| `data-model` | conception | 0005 | 2 | v1.0 |
-| `adr` | conception | — | 2 | v1.0 |
-| `to-issues` (risque + dépendances) | découpage | 0019 | 2 | v1.0 |
-| `issue-to-prompt` | découpage | 0019 | 2 | v1.0 |
-| `security-baseline` | dev | 0006, 0007, 0008 | 2 | v1.0 |
-| `integration` | dev | 0022 | 2 | v1.0 |
-| `ui-patterns` | dev | 0021 | 2 | v1.0 |
-| `perf-check` | revue | 0016 | 5 | v1.0 |
-| `pre-audit` | jalon | 0025 | 3 | v1.0 |
-| `prod-ready` | prod | 0023 | 3 | v1.0 |
-| `runbook` | prod | 0023 | 8 | v1.0 |
-| `kit-proposal` | kit | 0020 | 2 | v1.0 |
-| `kit-harvest` | kit | 0020 | 2 | v1.0 |
-| `scope-guard` | tout le projet | 0024 | 2 | v1.0 |
-| `recette` | jalon | — | 2 | v1.0 |
-| `client-report` | hebdo | — | 2 | v1.0 |
-| `rgpd` | conception / prod | 0008 | 4 | v1.0 |
-| `incident` | prod | 0023 | 8 | v1.0 |
-| `mobile-guide` | dev | 0026 | — | v1.1 |
-| `seo` (preset `site-public`) | dev | — | — | plus tard |
+| Skill | Étape | ADR | Lot | Version | Statut |
+|---|---|---|---|---|---|
+| `caveman` | tout le projet | 0027 | 2 | v1.0 | écrit (2c) |
+| `intake` (mode référence) | démarrage | 0024 | 2 | v1.0 | écrit (2c) |
+| `data-model` | conception | 0005 | 2 | v1.0 | écrit (2c) |
+| `to-issues` (risque + dépendances) | découpage | 0019 | 2 | v1.0 | écrit (2c) |
+| `start-issue` | découpage / dev | 0019, 0027 | 2 | v1.0 | écrit (2c) — remplace `issue-to-prompt` |
+| `kit-proposal` | kit | 0020 | 2 | v1.0 | écrit (2c) |
+| `kit-harvest` | kit | 0020 | 2 | v1.0 | écrit (2c) |
+| `scope-guard` | tout le projet | 0024 | 2 | v1.0 | écrit (2c) |
+| `recette` | jalon | — | 2 | v1.0 | écrit (2c) |
+| `client-report` | hebdo | — | 2 | v1.0 | écrit (2c) |
+| `security-baseline` | dev | 0006, 0007, 0008 | 4 | v1.0 | avec le code (Lot 4) |
+| `integration` | dev | 0022 | 6 | v1.0 | avec le code (Lot 6) |
+| `ui-patterns` | dev | 0021 | 9 | v1.0 | avec le code (Lot 9) |
+| `perf-check` | revue | 0016 | 5 | v1.0 | à écrire |
+| `pre-audit` | jalon | 0025 | 3 | v1.0 | à écrire |
+| `prod-ready` | prod | 0023 | 3 | v1.0 | à écrire |
+| `runbook` | prod | 0023 | 8 | v1.0 | à écrire |
+| `rgpd` | conception / prod | 0008 | 4 | v1.0 | à écrire |
+| `incident` | prod | 0023 | 8 | v1.0 | à écrire |
+| `mobile-guide` | dev | 0026 | — | v1.1 | plus tard |
+| `seo` (preset `site-public`) | dev | — | — | plus tard | plus tard |
+
+### Retirés du catalogue Phardev
+
+| Skill | Raison |
+|---|---|
+| `adr` | Les ADR et le glossaire sont produits par le skill Pocock `domain-modeling` (appelé notamment depuis `data-model` et `grill-with-docs`). |
+| `issue-to-prompt` | Remplacé par `start-issue` (lit l'issue + docs AGENTS-core, worktree/branche, `implement-spec`, CR standard). |
 
 ### Rôle des skills métier / communication
 
-- **`caveman`** : niveaux `lite` (défaut) / `full` ; concis en chat seulement ; prose normale pour CR/PR, docs, client, erreurs citées, bases / déploiement / secrets / irréversible ; code intact ; français (ADR-0027).
-- **`scope-guard`** : compare chaque demande nouvelle au périmètre figé (référence d'intake) ; signale « hors périmètre → avenant ».
-- **`recette`** : génère le plan de recette depuis les critères d'acceptation des issues, puis le prompt de correction des tests en KO.
-- **`client-report`** : point d'avancement hebdomadaire pour le client (fait, en cours, jalons, attentes côté client), tiré de GitHub et du rétroplanning.
+- **`caveman`** : activation explicite seulement ; niveaux `lite` (défaut) / `full` ; concis en chat seulement ; prose normale pour CR/PR, docs, client, erreurs citées, bases / déploiement / secrets / irréversible ; code intact ; français (ADR-0027).
+- **`scope-guard`** : compare chaque demande nouvelle au périmètre figé ; signale (ne refuse jamais) ; classement + référence + ligne d'avenant ; décision Victor.
+- **`start-issue`** : entrée unique pour travailler une issue (pas `implement-spec` seul) ; worktree Cursor ou `feature/<n>-<slug>` ; PR sans merge ; timebox / conditions d'arrêt ; CR standard.
+- **`to-issues`** : wrap de `to-tickets` + risque + « bloquée par » + titres lus depuis `.kit/rules/issue-body-sections.md`.
+- **`recette`** : plan dans `docs/recette/<jalon>.md` ; chaque KO → issue de bug via `to-issues` (KIT-0019).
+- **`client-report`** : point hebdo client en prose FR prête à envoyer ; GitHub lecture seule ; aucun secret / PII / détail de faille.
 - **`rgpd`** : registre des traitements depuis la classification des colonnes ; préparation de l'AIPD quand le traitement l'exige.
 - **`incident`** : déroule le runbook pendant un incident et rédige le compte rendu post-incident pour le client.

@@ -21,6 +21,17 @@ Vocabulaire projet : `GLOSSARY.md`. Vocabulaire kit : `.kit/GLOSSARY-kit.md`. Al
 
 ---
 
+## Skills d'entrée
+
+Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ces deux entrées de cycle, utiliser **toujours** le skill Phardev, jamais le Pocock seul :
+
+- **Découper** un PRD / une spec en issues → skill `to-issues` (pas `to-tickets` seul).
+- **Travailler** une issue → skill `start-issue` (pas `implement-spec` seul).
+
+(KIT-0019, KIT-0027)
+
+---
+
 ## Non négociables
 
 1. **Serveur local** — Ne jamais lancer le serveur local, sauf besoin strict de test : autre port, arrêté immédiatement après. (KIT-0027)
