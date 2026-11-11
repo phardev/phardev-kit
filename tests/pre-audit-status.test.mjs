@@ -5,65 +5,132 @@ import { test } from "node:test";
 import {
   countsAsConforme,
   isOpenBlocking,
-  resolveAutoCiStatus,
-  summarizeAutoCiStatuses,
+  milestoneVerdict,
+  resolveStatus,
+  summarizeStatuses,
 } from "./helpers/pre-audit-status.mjs";
 import { parseGrilleYaml } from "./helpers/parse-grille.mjs";
 import { templateRoot } from "./helpers/kit-lock-fixture.mjs";
 
 test("auto-ci : trois statuts distincts", () => {
   assert.equal(
-    resolveAutoCiStatus({ checkExists: true, checkPasses: true }),
+    resolveStatus({ mode: "auto-ci", checkExists: true, checkPasses: true }),
     "conforme",
   );
   assert.equal(
-    resolveAutoCiStatus({ checkExists: true, checkPasses: false }),
+    resolveStatus({ mode: "auto-ci", checkExists: true, checkPasses: false }),
     "non conforme",
   );
   assert.equal(
-    resolveAutoCiStatus({ checkExists: false, plannedLot: "7" }),
+    resolveStatus({ mode: "auto-ci", checkExists: false, plannedLot: "7" }),
     "non vérifié — check prévu au Lot 7",
   );
 });
 
-test("une règle non vérifiée n'est jamais comptée comme conforme", () => {
-  const unverified = resolveAutoCiStatus({
-    checkExists: false,
-    plannedLot: "7",
-  });
-  assert.equal(countsAsConforme(unverified), false);
-  assert.equal(isOpenBlocking(unverified), true);
-
-  const mixed = summarizeAutoCiStatuses([
-    resolveAutoCiStatus({ checkExists: true, checkPasses: true }),
-    resolveAutoCiStatus({ checkExists: true, checkPasses: true }),
-    resolveAutoCiStatus({ checkExists: false, plannedLot: "4" }),
-    resolveAutoCiStatus({ checkExists: false, plannedLot: "7" }),
-    resolveAutoCiStatus({ checkExists: true, checkPasses: false }),
-  ]);
-
-  assert.equal(mixed.conforme, 2);
-  assert.equal(mixed.nonConforme, 1);
-  assert.equal(mixed.nonVerifie, 2);
+test("revue-modele : conforme/non conforme seulement si revue externe faite", () => {
   assert.equal(
-    mixed.conforme + mixed.nonConforme + mixed.nonVerifie,
-    5,
+    resolveStatus({ mode: "revue-modele", externalReviewDone: false }),
+    "non vérifié — revue externe non faite",
   );
-  // Non vérifiées ≠ conformes
-  assert.ok(mixed.nonVerifie > 0);
-  assert.ok(!countsAsConforme("non vérifié — check prévu au Lot 7"));
+  assert.equal(
+    resolveStatus({
+      mode: "revue-modele",
+      externalReviewDone: true,
+      externalReviewPasses: true,
+    }),
+    "conforme",
+  );
+  assert.equal(
+    resolveStatus({
+      mode: "revue-modele",
+      externalReviewDone: true,
+      externalReviewPasses: false,
+    }),
+    "non conforme",
+  );
 });
 
-test("rapport : le nombre de non vérifiées est affiché (synthèse)", () => {
+test("humain : conforme/non conforme seulement avec preuve Victor", () => {
+  assert.equal(
+    resolveStatus({ mode: "humain", humanProofProvided: false }),
+    "non vérifié — preuve humaine manquante",
+  );
+  assert.equal(
+    resolveStatus({
+      mode: "humain",
+      humanProofProvided: true,
+      humanProofPasses: true,
+    }),
+    "conforme",
+  );
+  assert.equal(
+    resolveStatus({
+      mode: "humain",
+      humanProofProvided: true,
+      humanProofPasses: false,
+    }),
+    "non conforme",
+  );
+});
+
+test("une règle non vérifiée n'est jamais comptée comme conforme", () => {
+  const statuses = [
+    resolveStatus({ mode: "auto-ci", checkExists: false, plannedLot: "7" }),
+    resolveStatus({ mode: "revue-modele", externalReviewDone: false }),
+    resolveStatus({ mode: "humain", humanProofProvided: false }),
+  ];
+  for (const s of statuses) {
+    assert.equal(countsAsConforme(s), false);
+    assert.equal(isOpenBlocking(s), true);
+    assert.ok(s.startsWith("non vérifié"));
+  }
+  const mixed = summarizeStatuses([
+    resolveStatus({ mode: "auto-ci", checkExists: true, checkPasses: true }),
+    ...statuses,
+    resolveStatus({ mode: "auto-ci", checkExists: true, checkPasses: false }),
+  ]);
+  assert.equal(mixed.conforme, 1);
+  assert.equal(mixed.nonConforme, 1);
+  assert.equal(mixed.nonVerifie, 3);
+});
+
+test("règle humain critique sans preuve → verdict FAIL", () => {
+  const status = resolveStatus({
+    mode: "humain",
+    humanProofProvided: false,
+  });
+  assert.equal(status, "non vérifié — preuve humaine manquante");
+  assert.equal(
+    milestoneVerdict([{ criticite: "critique", status }]),
+    "FAIL",
+  );
+  // Contrôle : avec preuve OK → PASS
+  assert.equal(
+    milestoneVerdict([
+      {
+        criticite: "critique",
+        status: resolveStatus({
+          mode: "humain",
+          humanProofProvided: true,
+          humanProofPasses: true,
+        }),
+      },
+    ]),
+    "PASS",
+  );
+});
+
+test("skill : revue externe obligatoire + non vérifiées dans le rapport", () => {
   const skill = readFileSync(
     join(templateRoot, ".kit", "skills", "phardev", "pre-audit", "SKILL.md"),
     "utf8",
   );
-  assert.match(skill, /Non vérifiées \(check prévu plus tard\) : N/);
-  assert.match(
-    skill,
-    /non vérifié — check prévu au Lot N/,
-  );
+  assert.match(skill, /autre fournisseur que celui qui a codé/);
+  assert.match(skill, /\(\*\*obligatoire\*\*, KIT-0025\)/);
+  assert.doesNotMatch(skill, /si possible/);
+  assert.match(skill, /Non vérifiées : N/);
+  assert.match(skill, /non vérifié — revue externe non faite/);
+  assert.match(skill, /non vérifié — preuve humaine manquante/);
   assert.match(
     skill,
     /n'est \*\*jamais\*\* comptée comme \*\*conforme\*\*/,
@@ -80,7 +147,8 @@ test("PA-SEC-08 : check Lot 7, kit_adr aucune, non vérifié tant que shellcheck
   assert.equal(r.verification.mode, "auto-ci");
   assert.match(r.verification.check, /shellcheck.*Lot 7/i);
 
-  const status = resolveAutoCiStatus({
+  const status = resolveStatus({
+    mode: "auto-ci",
     checkExists: false,
     plannedLot: "7",
   });

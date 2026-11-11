@@ -15,18 +15,17 @@ Avant de déclarer un **jalon** franchi, ou sur demande « pré-audit ».
 
 1. Lire **toute** la grille `.kit/pre-audit/grille.yaml`.
 2. Pour chaque règle `PA-*` :
-   - selon `verification.mode` :
-     - `auto-ci` — appliquer le **statut auto-ci** (ci-dessous) ;
-     - `revue-modele` — revue en posture d'auditeur (modèle d'un autre fournisseur si possible) ;
-     - `humain` — laisser à Victor (preuve manuelle).
-   - consigner **criticité**, **preuve** (commande, extrait de log CI, capture, ADR), **correction** (issue ou correctif).
+   - selon `verification.mode`, attribuer **exactement un** des trois **statuts** (section suivante) ;
+   - consigner **criticité**, **preuve**, **correction** (issue ou correctif).
 3. Les règles avec `retenu: multi-tenant` restent dans le rapport même si `criticite: moyen`.
 4. **Ne jamais** copier un PDF d'audit ni un extrait brut de rapport client dans le repo.
 5. Produire le rapport dans la **PR** du jalon (ou commentaire d'issue), format ci-dessous.
 
-## Statuts pour une règle `auto-ci`
+## Statuts (tous les modes)
 
-Exactement l'un des trois :
+Exactement l'un des trois : **conforme** | **non conforme** | **non vérifié — …**
+
+### `auto-ci`
 
 | Statut | Quand |
 |---|---|
@@ -34,16 +33,35 @@ Exactement l'un des trois :
 | **non conforme** | le check **existe** **et** il **échoue** |
 | **non vérifié — check prévu au Lot N** | le check **n'existe pas encore** (texte `check` de la grille : lot à venir) |
 
-Règles :
+### `revue-modele`
+
+Revue par un **modèle d'un autre fournisseur que celui qui a codé** (**obligatoire**, KIT-0025).
+
+| Statut | Quand |
+|---|---|
+| **conforme** | revue externe faite **et** verdict OK |
+| **non conforme** | revue externe faite **et** finding / écart |
+| **non vérifié — revue externe non faite** | pas de revue par un modèle d'un autre fournisseur que celui qui a codé |
+
+### `humain`
+
+| Statut | Quand |
+|---|---|
+| **conforme** | preuve fournie **par Victor** **et** OK |
+| **non conforme** | preuve fournie **par Victor** **et** écart |
+| **non vérifié — preuve humaine manquante** | aucune preuve fournie par Victor |
+
+### Règles communes
 
 - Une règle **non vérifiée** n'est **jamais** comptée comme **conforme**.
-- Une règle **non conforme** compte comme **ouverte** (bloque le jalon si `critique` / `eleve`).
-- Une règle **non vérifiée** sur `critique` / `eleve` **bloque** aussi le jalon (pas de passage en aveugle).
+- Une règle **non conforme** ou **non vérifiée** compte comme **ouverte**.
+- Critique ou élevé **ouvert** (non conforme **ou** non vérifié) → **jalon bloqué**.
 - Le rapport affiche obligatoirement le **nombre de règles non vérifiées**.
 
 ## Seuil de passage
 
-- **Zéro** règle `critique` ou `eleve` **ouverte** (non conforme **ou** non vérifiée) → jalon franchissable.
+- **Zéro** règle `critique` ou `eleve` **ouverte** → jalon franchissable (verdict **PASS**).
+- Sinon verdict **FAIL**.
 - Moyens / faibles (et multi-tenant moyens ouverts) → issues datées, non bloquantes pour le jalon sauf décision contraire de Victor.
 
 ## Sortie (obligatoire)
@@ -55,14 +73,14 @@ Règles :
 - Critiques ouverts : N
 - Élevés ouverts : N
 - Moyens ouverts (dont multi-tenant) : N
-- Non vérifiées (check prévu plus tard) : N
+- Non vérifiées : N
 - Conformes : N
 - Verdict : PASS | FAIL
 
 ### Règles
-| Id | Criticité | Statut | Preuve | Correction |
-|---|---|---|---|---|
-| PA-… | critique\|eleve\|moyen | conforme \| non conforme \| non vérifié — check prévu au Lot N | … | issue #… / — |
+| Id | Mode | Criticité | Statut | Preuve | Correction |
+|---|---|---|---|---|---|
+| PA-… | auto-ci\|revue-modele\|humain | critique\|eleve\|moyen | conforme \| non conforme \| non vérifié — … | … | issue #… / — |
 
 ### kit_adr: aucune
 Liste des règles encore sans décision kit (champ `kit_adr: aucune`) — ou « aucune ».
