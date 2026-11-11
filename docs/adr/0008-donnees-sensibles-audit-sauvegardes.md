@@ -1,0 +1,31 @@
+# ADR-0008 — Classification des données, chiffrement, journal d'audit, sauvegardes
+
+- **Statut** : Accepté
+- **Date** : 2026-11-11
+- **Décideur** : Victor Piamias
+
+## Contexte
+
+Medijob manipule NIR, IBAN / mandats SEPA, contrats, heures et paie ; ApoTrade des ventes et accords confidentiels. ApoData : secret 2FA en clair, erreurs complètes dans les logs, rétention d'une journée.
+
+## Décision
+
+- **Chaque colonne a une classe** dans le schéma Drizzle : `public | interne | confidentiel | personnel | sensible`. La CI échoue si une colonne n'a pas de classe.
+- `sensible` : chiffrement au niveau du champ via AWS KMS (clé du compte du propriétaire) ; chaque lecture est journalisée. Recherche éventuelle via une empreinte dédiée.
+- `personnel` et `sensible` : masqués automatiquement dans les logs (redaction pino générée depuis le schéma) ; inclus dans l'export et la suppression RGPD générés.
+- **Journal d'audit** `audit.audit_log` en ajout seul (le rôle `app` n'a ni UPDATE ni DELETE) : actions de `core`, événements d'auth, lectures de données sensibles. Copie nocturne sur S3 Object Lock.
+- **Sauvegardes** : RDS avec restauration à un instant précis, rétention ≥ 14 jours, **test de restauration scripté mensuel** avec compte rendu.
+- Documentation RGPD générée depuis la classification : données personnelles par table, rétention par classe, brouillon de registre des traitements (skill `rgpd`).
+
+## Conséquences
+
+- Les colonnes chiffrées ne sont ni triables ni recherchables directement.
+- Coût KMS : environ 1 $ par clé et par mois, plus l'usage.
+
+## Alternatives rejetées
+
+—
+
+## Références
+
+BDD-31, BDD-34, BDD-35, BDD-36, F-21, F-35, A09-2021, rétention RDS 1 jour (§6.3).

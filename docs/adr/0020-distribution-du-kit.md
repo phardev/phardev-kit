@@ -1,0 +1,35 @@
+# ADR-0020 — Distribution et évolution du kit
+
+- **Statut** : Accepté
+- **Date** : 2026-11-11
+- **Décideur** : Victor Piamias
+
+## Contexte
+
+Quatre variantes de la méthode coexistent dans le workspace. Il faut deux types d'évolution : spécifique au projet ou structurelle (profite aux suivants).
+
+## Décision
+
+- **Copier** (open source, gratuit) : `copier copy` pour créer un projet, `copier update` pour le mettre à jour (fusion 3 voies, conflits en PR).
+- Questions de création : nom, `hosting`, apps (`web`, `api`, `worker`, `mobile`), domaine, preset optionnel `site-public`.
+- **Fichiers kit verrouillés** (`.kit/`, workflows CI de référence, linters, harnais de test, `packages/auth`, socle de `core`) : un check CI les compare à `kit.lock` et échoue en cas de divergence.
+- **Fichiers projet libres** : `AGENTS.local.md`, `docs/`, métier, apps.
+- **Points d'extension** via `kit.config.ts` (budgets perf, rôles, liste blanche publique, seuils).
+- **Spécifique ou structurel ?** Un mot du métier → spécifique. « Je le voudrais dès le jour 1 du prochain projet » → structurel.
+- Structurel : skill `kit-proposal` → `docs/kit-proposals/NNN.md` + issue dans `phardev-kit` ; application locale via un point d'extension en attendant.
+- **Récolte kit** chaque vendredi (30 min) ; semver + CHANGELOG.
+- Renovate ouvre automatiquement la PR `copier update` dans chaque projet actif.
+- **Le kit se teste lui-même** : sa CI génère un projet test sur plusieurs combinaisons et lui fait passer toute la CI ; pas de publication en cas d'échec.
+
+## Conséquences
+
+- Plus de dérive entre projets.
+- Frustrant quand on est pressé : compensé par les points d'extension.
+
+## Alternatives rejetées
+
+- Copier-coller manuel ou git subtree : rejetés (pas de mise à jour propre).
+
+## Références
+
+Session 1 — matrice de présence et contradictions.

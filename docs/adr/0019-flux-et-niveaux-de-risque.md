@@ -1,0 +1,37 @@
+# ADR-0019 — Flux de travail et niveaux de risque
+
+- **Statut** : Accepté
+- **Date** : 2026-11-11
+- **Décideur** : Victor Piamias
+
+## Contexte
+
+Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `pending/` / `done/` ont produit des doubles corpus.
+
+## Décision
+
+- **1 issue = 1 worktree = 1 PR.** L'issue GitHub est la seule source de vérité ; le prompt est généré depuis l'issue (skill `issue-to-prompt`).
+- Modèle d'issue : contexte, critères d'acceptation testables, `area:*`, permissions touchées, tables touchées, hors périmètre, niveau de risque.
+- Découpage avec graphe de dépendances (« bloquée par ») → 3 à 4 agents en parallèle.
+- **Niveau de risque calculé à partir des fichiers modifiés**, pas déclaré par l'agent :
+
+| Niveau | Exemples | Traitement |
+|---|---|---|
+| 🟢 faible | UI, textes, styles, composants sans logique | CI verte + Bugbot sans bloquant → merge auto vers `dev` |
+| 🟡 normal | logique `core`, écran avec données | CI + Bugbot + revue d'intention par Victor |
+| 🔴 sensible | auth, permissions, RLS, schéma / migrations, paiements, données sensibles, intégrations | Bugbot effort élevé + revue détaillée obligatoire (CODEOWNERS) |
+
+- Branches : `feature/*` → PR → `dev` (déploiement auto en staging) ; `dev` → `main` par release (suite complète) → prod après approbation.
+- Labels de triage conservés : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+
+## Conséquences
+
+- Du code 🟢 arrive en staging sans lecture humaine ; filet : CI, Bugbot, recette, release approuvée.
+
+## Alternatives rejetées
+
+- Fichiers `docs/prompts/pending|done` : abandonnés.
+
+## Références
+
+Session 1 — contradictions doc ↔ réel.
