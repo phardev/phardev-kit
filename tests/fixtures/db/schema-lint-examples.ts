@@ -53,14 +53,22 @@ export const docsOk = requireForceRls(
   ).enableRLS(),
 );
 
+/** org_id without FK — allowed until Lot 4c (temporary fk-required exception). */
 export const missingFk = defineTable("missing_fk", {
   id: pkUuidV7(),
   org_id: orgId(),
   ...timestamps(),
 });
 
+/** Non-org *_id without FK — must still fail fk-required. */
+export const missingFkOtherId = defineTable("missing_fk_other", {
+  id: pkUuidV7(),
+  other_id: classify.interne(uuid("other_id").notNull()),
+});
+
 export const fkNoOnDelete = defineTable("fk_no_delete", {
   id: pkUuidV7(),
+  // FK present without ON DELETE — still checked even for org_id
   org_id: classify.interne(
     uuid("org_id").notNull().references(() => orgsOk.id as never),
   ),
@@ -69,6 +77,12 @@ export const fkNoOnDelete = defineTable("fk_no_delete", {
 
 export const missingClass = defineTable("missing_class", {
   id: uuid("id").primaryKey().notNull(),
+});
+
+/** defineTable with a non-pkUuidV7 primary key. */
+export const pkNotUuidV7 = defineTable("pk_not_v7", {
+  id: classify.interne(uuid("id").primaryKey().notNull()),
+  label: classify.interne(text("label").notNull()),
 });
 
 export const nullableUnjustified = defineTable("nullable_bad", {

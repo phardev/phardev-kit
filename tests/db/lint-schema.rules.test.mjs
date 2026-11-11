@@ -28,14 +28,41 @@ test("rule defineTable-required: fail and ok", () => {
 });
 
 test("rule fk-required: fail and ok", () => {
-  assert.ok(rulesOf([fx.missingFk]).includes("fk-required"));
+  assert.ok(rulesOf([fx.missingFkOtherId]).includes("fk-required"));
   assert.equal(lintSchema([fx.orgsOk, fx.docsOk]).ok, true);
+});
+
+test("fk-required: org_id exception is unique (à retirer en 4c)", () => {
+  // Temporary exception for org_id until organisations table lands in Lot 4c.
+  assert.equal(
+    lintSchema([fx.missingFk]).issues.some((i) => i.rule === "fk-required"),
+    false,
+  );
+  const other = lintSchema([fx.missingFkOtherId]).issues.filter(
+    (i) => i.rule === "fk-required",
+  );
+  assert.ok(other.some((i) => i.column === "other_id"));
+  assert.equal(
+    other.some((i) => i.column === "org_id"),
+    false,
+  );
 });
 
 test("rule fk-on-delete: fail and ok", () => {
   assert.ok(rulesOf([fx.fkNoOnDelete]).includes("fk-on-delete"));
   assert.equal(
     lintSchema([fx.orgsOk, fx.docsOk]).issues.some((i) => i.rule === "fk-on-delete"),
+    false,
+  );
+});
+
+test("rule pk-uuid-v7: fail and ok", () => {
+  assert.ok(rulesOf([fx.pkNotUuidV7]).includes("pk-uuid-v7"));
+  assert.ok(rulesOf([fx.missingClass]).includes("pk-uuid-v7"));
+  assert.equal(
+    lintSchema([fx.orgsOk, fx.docsOk, fx.refOk]).issues.some(
+      (i) => i.rule === "pk-uuid-v7",
+    ),
     false,
   );
 });

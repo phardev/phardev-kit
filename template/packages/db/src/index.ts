@@ -13,6 +13,12 @@ export {
   transferColumnMeta,
 } from "./define-table.ts";
 export {
+  evaluateTenantRlsCatalog,
+  TENANT_RLS_CATALOG_SQL,
+  type TenantRlsCatalogIssue,
+  type TenantRlsCatalogResult,
+} from "./assert-tenant-rls-catalog.ts";
+export {
   formatLintIssues,
   lintSchema,
   type LintIssue,
@@ -23,7 +29,9 @@ export {
   getNullableReason,
   hasForceRls,
   isDefinedTable,
+  isPkUuidV7,
   markForceRls,
+  markPkUuidV7,
   type DataClass,
 } from "./meta.ts";
 export {

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { POSTGRES_IMAGE } from "./postgres-image.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(__dirname, "..");
@@ -9,6 +10,7 @@ export const bootstrapSql = resolve(
   repoRoot,
   "template/packages/db/migrations/0000_bootstrap.sql",
 );
+export { POSTGRES_IMAGE };
 
 export const DB_HOST = "127.0.0.1";
 export const DB_PORT = "54329";

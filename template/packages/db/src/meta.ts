@@ -13,6 +13,8 @@ const nullableReasonByColumn = new WeakMap<object, string>();
 const explicitOnDeleteByColumn = new WeakMap<object, boolean>();
 /** Tables that must emit FORCE ROW LEVEL SECURITY (Drizzle has no forceRLS API yet). */
 const forceRlsTables = new WeakSet<object>();
+/** Columns created via pkUuidV7() (ADR-0005). */
+const pkUuidV7Columns = new WeakSet<object>();
 /** Tables created via defineTable / defineSchemaTable. */
 const definedViaHelper = new WeakSet<object>();
 
@@ -50,6 +52,15 @@ export function markForceRls(table: object): void {
 
 export function hasForceRls(table: object): boolean {
   return forceRlsTables.has(table);
+}
+
+/** Mark a column as produced by pkUuidV7() for the schema linter. */
+export function markPkUuidV7(column: object): void {
+  pkUuidV7Columns.add(column);
+}
+
+export function isPkUuidV7(column: object): boolean {
+  return pkUuidV7Columns.has(column);
 }
 
 /** @internal */

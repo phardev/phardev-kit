@@ -10,8 +10,11 @@
   "scripts": {
     "build:kit-lock": "node scripts/build-kit-lock.mjs",
     "check:kit-lock": "node scripts/build-kit-lock.mjs --check",
+    "expose:kit-skills": "node scripts/expose-kit-skills.mjs",
+    "check:kit-skills": "node scripts/check-kit-skills-exposure.mjs",
     "db:test:up": "node scripts/db-test-up.mjs",
     "db:test:down": "node scripts/db-test-down.mjs",
+    "generate:local": "node scripts/generate-local.mjs",
     "test": "node --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/**/*.test.mjs'",
     "test:db": "node --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/db/**/*.test.mjs'"
   },

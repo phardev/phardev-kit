@@ -8,7 +8,9 @@ import {
 import {
   getClassification,
   getNullableReason,
+  isPkUuidV7,
   markDefinedTable,
+  markPkUuidV7,
   setClassification,
   setExplicitOnDelete,
   setNullableReason,
@@ -41,6 +43,7 @@ export function transferColumnMeta(
     if (dataClass) setClassification(col, dataClass);
     const reason = getNullableReason(builder);
     if (reason) setNullableReason(col, reason);
+    if (isPkUuidV7(builder)) markPkUuidV7(col);
 
     const fkConfigs = (builder as { foreignKeyConfigs?: BuilderFk[] })
       .foreignKeyConfigs;

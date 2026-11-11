@@ -11,6 +11,7 @@ import {
 import {
   getClassification,
   getNullableReason,
+  isPkUuidV7,
 } from "../../template/packages/db/src/meta.ts";
 import {
   forceRlsSql,
@@ -39,6 +40,8 @@ test("pkUuidV7, orgId, timestamps are classified interne", () => {
   assert.equal(getClassification(org), "interne");
   assert.equal(getClassification(createdAt), "interne");
   assert.equal(getClassification(updatedAt), "interne");
+  assert.equal(isPkUuidV7(id), true);
+  assert.equal(isPkUuidV7(org), false);
   // smoke: builders are drizzle columns
   assert.equal(typeof id, "object");
   assert.equal(typeof uuid("x"), "object");
