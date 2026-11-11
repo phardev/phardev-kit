@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Medijob manipule NIR, IBAN / mandats SEPA, contrats, heures et paie ; ApoTrade des ventes et accords confidentiels. ApoData : secret 2FA en clair, erreurs complètes dans les logs, rétention d'une journée.
+Le projet client B (mobile + API) manipule NIR, IBAN / mandats SEPA, contrats, heures et paie ; le projet client A (plateforme commerciale multi-tenant) des ventes et accords confidentiels. projet audité antérieur : secret 2FA en clair, erreurs complètes dans les logs, rétention d'une journée.
 
 ## Décision
 
@@ -29,3 +29,7 @@ Medijob manipule NIR, IBAN / mandats SEPA, contrats, heures et paie ; ApoTrade d
 ## Références
 
 BDD-31, BDD-34, BDD-35, BDD-36, F-21, F-35, A09-2021, rétention RDS 1 jour (§6.3).
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

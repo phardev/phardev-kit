@@ -9,6 +9,11 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+- **Lot 3 (pré-audit)** : `.kit/pre-audit/grille.yaml` (findings audits A/B + OWASP A01–A10), skills Phardev `pre-audit` et `prod-ready`, scripts AWS lecture seule `.kit/scripts/prod-ready/`
+- Anonymisation docs (clients / cabinets d’audit) ; préfixe findings `AXO-*` → `B-*`
+
 ## [0.2.0] — 2026-11-11
 
 ### Added

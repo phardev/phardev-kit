@@ -30,4 +30,8 @@ Victor développe parfois pour un client, parfois pour lui. Audit : compte admin
 
 ## Références
 
-Compte admin sans MFA (§6.1), Lambda avec identifiants en clair, domaine `api-apo.phardev.fr` chez un tiers.
+Compte admin sans MFA (§6.1), Lambda avec identifiants en clair, domaine `api.client.example.com` chez un tiers.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

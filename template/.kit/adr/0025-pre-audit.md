@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Apothical a fait auditer ApoData par Antoine IT et Axopen et fera auditer ApoTrade.
+Un client multi-tenant a fait auditer le projet audité antérieur par l’audit externe A et l’audit externe B et fera auditer le projet client A (plateforme commerciale multi-tenant).
 
 ## Décision
 
@@ -15,7 +15,7 @@ Apothical a fait auditer ApoData par Antoine IT et Axopen et fera auditer ApoTra
 - **À chaque PR** : gitleaks, osv-scanner, Semgrep (règles OWASP), lint, headers / CSP.
 - **Chaque nuit** : OWASP ZAP sur staging, Prowler sur le compte staging.
 - **À chaque jalon** : SonarQube Community, objectif maintenabilité > 80/100.
-- **Rituel de jalon** : grille complète ; revue par un modèle d'un autre fournisseur en posture d'auditeur ; rapport au format Antoine IT (criticité, preuves, corrections) ; **zéro critique / élevé ouvert** pour franchir le jalon ; moyens et faibles en issues datées.
+- **Rituel de jalon** : grille complète ; revue par un modèle d'un autre fournisseur en posture d'auditeur ; rapport au format « criticité / preuve / correction » (audit externe A) ; **zéro critique / élevé ouvert** pour franchir le jalon ; moyens et faibles en issues datées.
 - Les rapports de pré-audit sont partageables avec le client.
 
 ## Conséquences
@@ -28,4 +28,8 @@ Apothical a fait auditer ApoData par Antoine IT et Axopen et fera auditer ApoTra
 
 ## Références
 
-Rapports Antoine IT (22/06/2026) et Axopen (18/05/2026).
+Rapports de l’audit externe A (22/06/2026) et audit externe B (18/05/2026).
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

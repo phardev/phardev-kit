@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Medijob a besoin d'une API mobile, d'une IP fixe (Tempo), de webhooks et de tâches planifiées ; ApoTrade peut démarrer en Next.js seul. Dans ApoData, un contrôle présent sur un chemin et absent sur un autre a ouvert /admin sans authentification (F-01).
+Le projet client B (mobile + API) a besoin d'une API mobile, d'une IP fixe (Tempo), de webhooks et de tâches planifiées ; le projet client A (plateforme commerciale multi-tenant) peut démarrer en Next.js seul. Dans le projet audité antérieur, un contrôle présent sur un chemin et absent sur un autre a ouvert /admin sans authentification (F-01).
 
 ## Décision
 
@@ -35,4 +35,8 @@ apps/mobile     Expo (si besoin)
 
 ## Références
 
-F-01, A01-2021-01 (Axopen).
+F-01, A01-2021-01 (audit externe B).
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

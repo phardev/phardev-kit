@@ -47,6 +47,7 @@ export const LOCKED_PREFIXES = [
   ".kit/scripts/",
   ".kit/adr/",
   ".kit/skills/",
+  ".kit/pre-audit/",
   ".github/ISSUE_TEMPLATE/",
 ];
 

@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Medijob : Tempo (pas de webhooks, ID inconnu = doublon, pas de PDF, IP fixe), Youtrust, GoCardless, Armado, Brevo, push. ApoTrade : BCB, matrices, ventes. Axopen : documentation des échanges inexistante.
+Projet client B (mobile + API) : Tempo (pas de webhooks, ID inconnu = doublon, pas de PDF, IP fixe), Youtrust, GoCardless, Armado, Brevo, push. Projet client A (plateforme commerciale multi-tenant) : BCB, matrices, ventes. L’audit externe B : documentation des échanges inexistante.
 
 ## Décision
 
@@ -30,3 +30,7 @@ Medijob : Tempo (pas de webhooks, ID inconnu = doublon, pas de PDF, IP fixe), Yo
 ## Références
 
 AXO §2.3 Prise en main, BE-04, BE-10, BE-17, BE-27.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

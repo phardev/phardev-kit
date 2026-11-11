@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Aujourd'hui coexistent un gros monorepo (`phardev-monorepo`, 8 apps) et des repos séparés (opeaz, medijob, site corse…). Les projets clients peuvent faire l'objet d'une licence exclusive ou d'une cession de code (ApoTrade), et seront audités.
+Aujourd'hui coexistent un gros monorepo (`phardev-monorepo`, 8 apps) et des repos séparés (projet-legacy, projet-mobile, projet-vitrine…). Les projets clients peuvent faire l'objet d'une licence exclusive ou d'une cession de code (projet client A), et seront audités.
 
 ## Décision
 
@@ -28,3 +28,7 @@ Aujourd'hui coexistent un gros monorepo (`phardev-monorepo`, 8 apps) et des repo
 ## Références
 
 Session 1 — inventaire du workspace `ia/`.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
