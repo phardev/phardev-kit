@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { repoRoot, templateRoot } from "./helpers/kit-lock-fixture.mjs";
 
-test("CONTEXT-kit.md périmé → build-kit-lock --check échoue", () => {
-  const dst = join(templateRoot, ".kit", "CONTEXT-kit.md");
+test("GLOSSARY-kit.md périmé → build-kit-lock --check échoue", () => {
+  const dst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
   const original = readFileSync(dst);
   try {
     appendFileSync(dst, "\n<!-- stale -->\n");
@@ -18,7 +18,7 @@ test("CONTEXT-kit.md périmé → build-kit-lock --check échoue", () => {
     assert.notEqual(result.status, 0);
     assert.match(
       `${result.stdout}${result.stderr}`,
-      /CONTEXT-kit|périmé/,
+      /GLOSSARY-kit|périmé/,
     );
   } finally {
     writeFileSync(dst, original);

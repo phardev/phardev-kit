@@ -109,7 +109,7 @@ jobs:
           test -f "$OUT_DIR/package.json"
           test -f "$OUT_DIR/.copier-answers.yml"
           test -f "$OUT_DIR/.github/CODEOWNERS"
-          test -f "$OUT_DIR/.kit/CONTEXT-kit.md"
+          test -f "$OUT_DIR/.kit/GLOSSARY-kit.md"
           test -d "$OUT_DIR/.kit/adr"
           test -f "$OUT_DIR/.github/ISSUE_TEMPLATE/task.yml"
           test -f "$OUT_DIR/.kit/rules/issue-body-sections.md"
