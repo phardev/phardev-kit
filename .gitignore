@@ -1,0 +1,4 @@
+# Local tooling / caches
+actionlint
+.pnpm-store/
+node_modules/

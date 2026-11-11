@@ -1,5 +1,5 @@
 /**
- * Points d'extension du kit (ADR-0020).
+ * Points d'extension du kit (KIT-0020).
  * Fichier projet : libre d'adapter les seuils / options listés ici.
  * Ne pas contourner les garde-fous en modifiant `.kit/`.
  */
@@ -9,6 +9,11 @@ export const kitConfig = {
   apps: {{ apps | tojson }} as Array<"web" | "api" | "worker" | "mobile">,
   domain: "{{ domain }}",
   presetSitePublic: {{ preset_site_public | tojson }},
+
+  /** Seuils taille / complexité (KIT-0020 ; F-23). Baisser = affaiblir un garde-fou. */
+  maxFileLines: 100,
+  maxFunctionLines: 30,
+  maxCognitiveComplexity: 15,
 } as const;
 
 export type KitConfig = typeof kitConfig;

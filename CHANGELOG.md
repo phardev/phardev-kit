@@ -9,6 +9,22 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-11-11
+
+### Added
+
+- **Lot 1 (récolte)** : inventaire skills/process (`docs/harvest/2026-11.md`), application §5 (ADR / PRD / catalogue) ; base Pocock figée proposée `@4ae2317`
+- **Lot 2a (méthode)** : structure méthode dans le template — ADR embarqués, `AGENTS-core`, templates issue/PR, scripts kit (`expose-skills`, `check-skills-exposure`, `check-reference`, …), sync `CONTEXT.md` → `.kit/GLOSSARY-kit.md`
+- **Lot 2b** : 14 skills Matt Pocock intacts sous `.kit/skills/pocock/` (freeze `mattpocock/skills@4ae2317`), exposition Cursor/Claude
+- **Lot 2c** : 10 skills Phardev (`caveman`, `scope-guard`, `kit-proposal`, `kit-harvest`, `start-issue`, `to-issues`, `intake`, `data-model`, `recette`, `client-report`)
+- Règle AGENTS-core « Skills d'entrée » (`to-issues` / `start-issue` plutôt que Pocock seuls)
+- Exposition des skills (`.cursor/skills/`, `.claude/skills/`) + checks d'exposition
+- `check-reference.mjs` pour la conformité des docs de référence
+
+### Changed
+
+- Inversion glossaire : `GLOSSARY.md` = vocabulaire projet (écrit par Pocock) ; `CONTEXT.md` = alias ; kit embarqué `.kit/GLOSSARY-kit.md`
+
 ## [0.1.0] — 2026-11-11
 
 ### Added
@@ -21,5 +37,6 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/phardev/phardev-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phardev/phardev-kit/releases/tag/v0.1.0

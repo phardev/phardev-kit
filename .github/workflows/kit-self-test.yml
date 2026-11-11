@@ -1,4 +1,4 @@
-# Self-test du kit (ADR-0020) : tests kit + génération Copier sur 2 combinaisons.
+# Self-test du kit (KIT-0020) : tests kit + génération Copier sur 2 combinaisons.
 name: Kit self-test
 
 on:
@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
@@ -68,6 +70,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
@@ -105,16 +109,30 @@ jobs:
           test -f "$OUT_DIR/package.json"
           test -f "$OUT_DIR/.copier-answers.yml"
           test -f "$OUT_DIR/.github/CODEOWNERS"
+          test -f "$OUT_DIR/.kit/GLOSSARY-kit.md"
+          test -d "$OUT_DIR/.kit/adr"
+          test -f "$OUT_DIR/.github/ISSUE_TEMPLATE/task.yml"
+          test -f "$OUT_DIR/.kit/rules/issue-body-sections.md"
 
-      - name: Install, lint, typecheck, check-kit-lock
+      - name: Install, lint, typecheck, method checks
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
-          # Pas de lockfile dans le template Lot 0 (apps conditionnelles).
           pnpm install
           pnpm lint
           pnpm typecheck
+          pnpm expose-skills
           pnpm check-kit-lock
+          pnpm check-skills-exposure
+          pnpm check-issue-sections
+          # check-reference needs a git base inside the generated project
+          git init
+          git config user.email "ci@phardev.local"
+          git config user.name "phardev-kit-ci"
+          git checkout -b base
+          git add -A
+          git commit -m "generated base"
+          KIT_REFERENCE_BASE=base pnpm check-reference
 
       - name: Negative — modifying .kit fails lock check
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
@@ -131,3 +149,41 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$out" | grep -q 'fais une kit-proposal'
+          # restore for following negatives
+          git checkout -- .kit/rules/AGENTS-core.md
+
+      - name: Negative — skills exposure orphan fails
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cursor/skills/orphan-skill
+          echo "# orphan" > .cursor/skills/orphan-skill/SKILL.md
+          set +e
+          out="$(pnpm check-skills-exposure 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -eq 0 ]; then
+            echo "expected check-skills-exposure to fail for orphan skill" >&2
+            exit 1
+          fi
+          printf '%s\n' "$out" | grep -Eq 'aucune source|orphan-skill'
+          rm -rf .cursor/skills/orphan-skill
+          pnpm expose-skills
+
+      - name: Negative — check-reference rejects undated add
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          echo "<html></html>" > docs/reference/truc.html
+          set +e
+          out="$(KIT_REFERENCE_BASE=base pnpm check-reference 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -eq 0 ]; then
+            echo "expected check-reference to fail for undated add" >&2
+            exit 1
+          fi
+          printf '%s\n' "$out" | grep -q 'hors dossier daté'
+          rm -f docs/reference/truc.html
