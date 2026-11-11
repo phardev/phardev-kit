@@ -31,4 +31,8 @@ Catégorie la plus lourde de l'audit : pas de monitoring, pas de CloudTrail, acc
 
 ## Références
 
-§6.1 à §6.3 (Antoine IT), accès direct prod (§5.4), pg_cron non fonctionnel.
+§6.1 à §6.3 (audit externe A), accès direct prod (§5.4), pg_cron non fonctionnel.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

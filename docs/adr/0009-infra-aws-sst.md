@@ -27,4 +27,8 @@ Choix de tout héberger en prod sur AWS. Il faut pouvoir redéployer la même st
 
 ## Références
 
-§6 (infra AWS) de l'audit Antoine IT.
+§6 (infra AWS) de l’audit externe A.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

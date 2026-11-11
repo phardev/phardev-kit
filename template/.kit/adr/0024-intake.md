@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Medijob part d'un prototype HTML cliquable + 119 décisions ; ApoTrade d'une démo React utilisée comme référence (repartir de zéro).
+Le projet client B (mobile + API) part d'un prototype HTML cliquable + 119 décisions ; le projet client A (plateforme commerciale multi-tenant) d'une démo React utilisée comme référence (repartir de zéro).
 
 ## Décision
 
@@ -26,8 +26,12 @@ Medijob part d'un prototype HTML cliquable + 119 décisions ; ApoTrade d'une dé
 
 ## Alternatives rejetées
 
-- Reprendre la démo ApoTrade comme base : rejeté (audits à venir, socle non conforme).
+- Reprendre la démo du projet client A (plateforme commerciale multi-tenant) comme base : rejeté (audits à venir, socle non conforme).
 
 ## Références
 
 —
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

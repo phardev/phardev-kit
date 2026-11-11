@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Neon n'est plus souhaité ; la prod est sur AWS. Les audits demandent RLS et rôles minimaux ; Axopen critique le QueryBuilder maison.
+Neon n'est plus souhaité ; la prod est sur AWS. Les audits demandent RLS et rôles minimaux ; audit externe B critique le QueryBuilder maison.
 
 ## Décision
 
@@ -26,4 +26,8 @@ Neon n'est plus souhaité ; la prod est sur AWS. Les audits demandent RLS et rô
 
 ## Références
 
-BDD-29, BDD-32, AXO-RISK-TOOMANY-TECH.
+BDD-29, BDD-32, B-RISK-TOOMANY-TECH.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

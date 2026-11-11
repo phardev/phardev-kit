@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Le schéma d'ApoData a été construit au fil des features. Axopen : « le schéma n'est pas du tout adapté au calcul d'indicateurs ». Antoine IT : FK manquantes, doublons via ON CONFLICT mal défini, colonnes nullables, SmallInt dépassé, double système d'utilisateurs, 30 index inutiles sur 37, tables de test et de backup en prod, token de reset en clair.
+Le schéma du projet audité antérieur a été construit au fil des features. L’audit externe B : « le schéma n'est pas du tout adapté au calcul d'indicateurs ». L’audit externe A : FK manquantes, doublons via ON CONFLICT mal défini, colonnes nullables, SmallInt dépassé, double système d'utilisateurs, 30 index inutiles sur 37, tables de test et de backup en prod, token de reset en clair.
 
 ## Décision
 
@@ -44,9 +44,13 @@ Imports : `import` → validation Zod → `app`, avec clés métier uniques (ré
 
 ## Alternatives rejetées
 
-- Schéma construit au fil des issues : rejeté (cause directe des findings d'ApoData).
+- Schéma construit au fil des issues : rejeté (cause directe des findings du projet audité antérieur).
 - Redshift d'emblée : non, uniquement si le modèle en étoile sur Postgres ne suffit pas (mesuré, ADR).
 
 ## Références
 
 AXO synthèse 3.2.3, BDD-33 à BDD-39, BE-14, doublons `data_inventorysnapshot`.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

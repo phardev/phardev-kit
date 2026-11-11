@@ -12,12 +12,12 @@
 
 Victor développe seul, avec des agents Cursor, des projets clients au forfait qui seront audités. La méthode actuelle (skills Matt Pocock, PRD → grill → issues → TDD) fonctionne pour la vitesse, mais :
 
-- les invariants transverses (sécurité, isolation multi-tenant, perf, exploitation) ne sont portés par aucun mécanisme : les audits d'ApoData (Antoine IT 22/06/2026, Axopen 18/05/2026) ont relevé des failles critiques **issues de process, pas de talent** ;
+- les invariants transverses (sécurité, isolation multi-tenant, perf, exploitation) ne sont portés par aucun mécanisme : les audits du projet audité antérieur (audit externe A 22/06/2026, audit externe B 18/05/2026) ont relevé des failles critiques **issues de process, pas de talent** ;
 - la méthode existe en 4 variantes divergentes selon les repos ;
 - les tests e2e montent à 45 minutes ;
 - toutes les PR demandent la même attention à Victor, qui est le goulot.
 
-Deux projets démarrent : **Medijob** (1er décembre 2026, mobile + cockpit + API, intégrations Tempo / Youtrust / GoCardless) et **ApoTrade** (1er janvier 2027, refonte d'Opeaz pour Apothical, sera ré-audité).
+Deux projets démarrent : **projet client B (mobile + API)** (1er décembre 2026, mobile + cockpit + API, intégrations Tempo / Youtrust / GoCardless) et **projet client A (plateforme commerciale multi-tenant)** (1er janvier 2027, refonte d'projet-legacy pour un client multi-tenant, sera ré-audité).
 
 ## 2. Objectif
 
@@ -57,16 +57,16 @@ Le kit v1.0 est publié quand un **projet test généré depuis le kit** (multi-
 - Skills externes figés (ADR-0028)
 - Projet test + validation des 4 critères
 
-### v1.1 — pendant le setup Medijob (S1–S2)
+### v1.1 — pendant le setup du projet client B (mobile + API) (S1–S2)
 
 - Preset `mobile` (Expo / EAS / Maestro), skill `mobile-guide`
 - Registre UI web + mobile complet, patterns d'écrans
 - Récolte des premières `kit-proposals`
 
-### v1.2 — avant ApoTrade (1er janvier 2027)
+### v1.2 — avant le projet client A (plateforme commerciale multi-tenant) (1er janvier 2027)
 
-- Récolte Medijob
-- Intake mode référence appliqué à la démo ApoTrade
+- Récolte du projet client B (mobile + API)
+- Intake mode référence appliqué à la démo du projet client A (plateforme commerciale multi-tenant)
 - Composants one-button issus de la démo
 
 ### Hors périmètre v1
@@ -95,7 +95,7 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 
 ### Lot 1 — Récolte de l'existant · 🟢
 **Dépend de** : Lot 0
-- Lire `opeaz/AGENTS.md`, `phardev-monorepo/AGENTS.md` et `docs/agents/`, `phardev-starter/.claude/skills/`, `site corse/.agents/skills/`, `opeaz/.cursor/skills/`.
+- Lire `projet-legacy/AGENTS.md`, `phardev-monorepo/AGENTS.md` et `docs/agents/`, `phardev-starter/.claude/skills/`, `projet-vitrine/.agents/skills/`, `projet-legacy/.cursor/skills/`.
 - Produire `docs/harvest/2026-11.md` : ce qu'on garde, ce qu'on jette, les contradictions à ne pas reproduire.
 
 **Critères** : chaque règle d'AGENTS-core (Lot 2) cite sa source ou l'ADR qui la justifie.
@@ -117,7 +117,7 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 ### Lot 3 — Grille de pré-audit · 🟡
 **Dépend de** : Lot 0
 - `.kit/pre-audit/grille.yaml` : chaque finding des deux rapports + OWASP A01–A10 → règle `PA-<domaine>-NN`, origine, mode de vérification (🤖 / 🔍 / 👤), commande ou check associé.
-- Skill `pre-audit` : déroule la grille, produit un rapport au format Antoine IT.
+- Skill `pre-audit` : déroule la grille, produit un rapport au format « criticité / preuve / correction » (audit externe A).
 - Skill `prod-ready` : checklist ADR-0023, avec scripts de vérification AWS.
 
 **Critères** : 100 % des findings critiques et élevés des deux rapports ont une règle ; ≥ 60 % des règles sont en 🤖.
@@ -233,7 +233,7 @@ mon-projet/
 1. Sous quelle identité GitHub les agents Cursor ouvrent-ils leurs PR ? (Lot 0 — bloque CODEOWNERS)
 2. Liste exacte des skills Pocock à figer (Lot 2) : proposition dans `docs/harvest/2026-11.md` §4.2 et sélection « Retenus » / « Non retenus » dans `docs/skills-catalog.md` §1 — **à valider en revue**.
 3. Quel fournisseur pour le modèle relecteur externe, et via quel outil (Lot 7 / ADR-0018) ?
-4. AIPD Medijob : à confirmer avec l'avocat de Medijob (skill `rgpd`).
+4. AIPD du projet client B (mobile + API) : à confirmer avec l'avocat du projet client B (mobile + API) (skill `rgpd`).
 
 ## 10. Risques
 

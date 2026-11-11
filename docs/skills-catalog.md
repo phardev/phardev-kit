@@ -92,8 +92,8 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 | `integration` | dev | 0022 | 6 | v1.0 | avec le code (Lot 6) |
 | `ui-patterns` | dev | 0021 | 9 | v1.0 | avec le code (Lot 9) |
 | `perf-check` | revue | 0016 | 5 | v1.0 | à écrire |
-| `pre-audit` | jalon | 0025 | 3 | v1.0 | à écrire |
-| `prod-ready` | prod | 0023 | 3 | v1.0 | à écrire |
+| `pre-audit` | jalon | 0025 | 3 | v1.0 | écrit (Lot 3) |
+| `prod-ready` | prod | 0023 | 3 | v1.0 | écrit (Lot 3) — scripts AWS testés Lot 8 |
 | `runbook` | prod | 0023 | 8 | v1.0 | à écrire |
 | `rgpd` | conception / prod | 0008 | 4 | v1.0 | à écrire |
 | `incident` | prod | 0023 | 8 | v1.0 | à écrire |
