@@ -55,17 +55,19 @@ function ensureTemplatePackageJson() {
 export function ensureWebDeps() {
   ensureTemplatePackageJson();
   const nextLink = join(templateRoot, "node_modules/next");
-  const nextPkg = join(nextLink, "package.json");
   // Reject kit-root symlinks — Turbopack root is template/ (hermetic).
-  if (existsSync(nextPkg)) {
+  if (existsSync(nextLink)) {
     const resolved = spawnSync("readlink", [nextLink], { encoding: "utf8" });
     const target = (resolved.stdout || "").trim();
-    if (target && !target.startsWith(".pnpm/") && !target.startsWith("node_modules/")) {
+    if (
+      target &&
+      !target.startsWith(".pnpm/") &&
+      !target.startsWith("node_modules/")
+    ) {
       rmSync(nextLink, { force: true });
-    } else {
-      return;
     }
   }
+  // Always install — picks up new workspace packages (e.g. @repo/ui).
   const result = spawnSync("pnpm", ["install"], {
     cwd: templateRoot,
     encoding: "utf8",

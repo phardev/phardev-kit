@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Phardev",
@@ -19,7 +20,9 @@ export default async function RootLayout({
 
   return (
     <html lang="fr">
-      <body data-nonce={nonce}>{children}</body>
+      <body data-nonce={nonce} className="min-h-dvh bg-bg text-fg antialiased">
+        {children}
+      </body>
     </html>
   );
 }

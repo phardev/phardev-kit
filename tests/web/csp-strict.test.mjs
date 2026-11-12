@@ -13,9 +13,11 @@ test("CSP script-src uses nonce + strict-dynamic without unsafe-*", () => {
   const csp = buildCspHeader("test-nonce-value");
   assert.match(csp, /script-src 'self' 'nonce-test-nonce-value' 'strict-dynamic'/);
   assert.match(csp, /style-src 'self' 'nonce-test-nonce-value'/);
+  assert.match(csp, /style-src-attr 'unsafe-inline'/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-eval/);
+  assert.doesNotMatch(csp, /style-src(?!-attr)[^;]*unsafe-inline/);
   assertStrictScriptCsp(csp);
 });
 
