@@ -4,7 +4,7 @@ Kit de méthode et de socle technique Phardev. Source de vérité versionnée (s
 
 Vocabulaire : [`CONTEXT.md`](./CONTEXT.md). Décisions : [`docs/adr/`](./docs/adr/). PRD : [`docs/prd/PRD-phardev-kit-v1.md`](./docs/prd/PRD-phardev-kit-v1.md).
 
-**Versions** : tags git sur la branche `main` (`v0.1.0`, `v0.2.0`, …). Toujours pointer un tag pour créer ou mettre à jour un projet.
+**Versions** : tags git sur la branche `main` (`v0.1.0`, `v0.2.0`, `v0.3.0`, …). Toujours pointer un tag pour créer ou mettre à jour un projet.
 
 ## Créer un projet
 
@@ -16,7 +16,7 @@ Prérequis : Python 3 + Copier `9.19.1` (ou compatible), Node 24, pnpm `9.15.9`.
 
 ```bash
 copier copy gh:phardev/phardev-kit ./mon-projet \
-  --vcs-ref v0.1.0 \
+  --vcs-ref v0.3.0 \
   --defaults \
   --data "project_name=mon-projet" \
   --data "hosting=client" \
@@ -35,7 +35,7 @@ pnpm check-kit-lock
 
 ```bash
 copier copy gh:phardev/phardev-kit ./mon-projet \
-  --vcs-ref v0.1.0 \
+  --vcs-ref v0.3.0 \
   --defaults \
   --data "project_name=mon-projet" \
   --data "hosting=phardev" \
@@ -65,9 +65,9 @@ Questions Copier :
 Dans le dépôt du projet (qui contient `.copier-answers.yml`) :
 
 ```bash
-copier update --vcs-ref v0.1.0
+copier update --vcs-ref v0.3.0
 # ou vers une version plus récente, ex. :
-# copier update --vcs-ref v0.2.0
+# copier update --vcs-ref v0.4.0
 ```
 
 - Les conflits de fusion 3 voies sont attendus sur les fichiers projet ; les résoudre dans une PR.
