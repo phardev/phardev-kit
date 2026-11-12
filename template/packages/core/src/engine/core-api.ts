@@ -1,6 +1,7 @@
 import type { Sql } from "@repo/db";
 import type { z } from "zod";
 import type { RunMatrixOptions } from "./matrix.ts";
+import type { paginationSchema } from "./pagination.ts";
 import type { PermissionsTable } from "./permissions.ts";
 import type {
   ActionContext,
@@ -56,4 +57,9 @@ export type CoreApi<
   }) => PublicAction<z.infer<TOutput>>;
 
   runMatrix: (options: RunMatrixOptions) => Promise<void>;
+
+  /** Pagination Zod schema using this core's defaultPageSize / maxPageSize. */
+  paginationSchema: (
+    opts?: Parameters<typeof paginationSchema>[0],
+  ) => ReturnType<typeof paginationSchema>;
 };

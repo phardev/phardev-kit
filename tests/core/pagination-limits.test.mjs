@@ -33,6 +33,20 @@ test("paginationSchema applies default and rejects above max", () => {
   );
 });
 
+test("createCore paginationSchema uses CoreLimits defaultPageSize / maxPageSize", () => {
+  const core = createCore({
+    db: /** @type {any} */ (mockDbNever()),
+    roles,
+    permissions,
+    publicActions: /** @type {const} */ ([]),
+    limits: { defaultPageSize: 20, maxPageSize: 50 },
+  });
+  const schema = core.paginationSchema();
+  assert.equal(schema.parse({}).limit, 20);
+  assert.throws(() => schema.parse({ limit: 100 }));
+  assert.equal(schema.parse({ limit: 50 }).limit, 50);
+});
+
 test("oversized input is rejected before permission / db", async () => {
   const core = createCore({
     db: /** @type {any} */ (mockDbNever()),

@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.27.0",
+    "@types/node": "22.15.29",
     "drizzle-orm": "0.45.4",
     "eslint": "9.27.0",
     "globals": "17.14.0",
