@@ -8,6 +8,10 @@ import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import {
   LOGIN,
+  authRateLimitLockoutSql,
+  authSchemaSql,
+  authTablesSql,
+  authTwoFactorSql,
   bootstrapSql,
   connectionUrl,
   resolveTestPassword,
@@ -42,11 +46,21 @@ export async function bootstrapDisposableDb() {
   await waitReady();
   const sql = postgres(connectionUrl("postgres"), { max: 1 });
   try {
-    // Trusted migration file from the kit template (not user input).
+    // Trusted migration files from the kit template (not user input).
     await sql.unsafe(readFileSync(bootstrapSql, "utf8"));
+    await sql.unsafe(readFileSync(authSchemaSql, "utf8"));
+    await sql.unsafe(readFileSync(authTablesSql, "utf8"));
+    await sql.unsafe(readFileSync(authTwoFactorSql, "utf8"));
+    await sql.unsafe(readFileSync(authRateLimitLockoutSql, "utf8"));
 
+    const carrierByLogin = {
+      kit_migrator: "migrator",
+      kit_app: "app",
+      kit_lecture: "lecture",
+      kit_auth: "auth_svc",
+    };
     const pwd = quoteLiteral(password);
-    for (const [carrier, login] of Object.entries(LOGIN)) {
+    for (const [login, carrier] of Object.entries(carrierByLogin)) {
       // LOGIN users exist only on this disposable instance (never in template).
       await sql.unsafe(`
 DO $do$

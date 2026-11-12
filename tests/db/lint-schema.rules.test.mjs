@@ -32,19 +32,17 @@ test("rule fk-required: fail and ok", () => {
   assert.equal(lintSchema([fx.orgsOk, fx.docsOk]).ok, true);
 });
 
-test("fk-required: org_id exception is unique (à retirer en 4c)", () => {
-  // Temporary exception for org_id until organisations table lands in Lot 4c.
-  assert.equal(
-    lintSchema([fx.missingFk]).issues.some((i) => i.rule === "fk-required"),
-    false,
+test("fk-required: org_id has no exception (FK to auth.organization)", () => {
+  assert.ok(
+    lintSchema([fx.missingFk]).issues.some(
+      (i) => i.rule === "fk-required" && i.column === "org_id",
+    ),
   );
-  const other = lintSchema([fx.missingFkOtherId]).issues.filter(
-    (i) => i.rule === "fk-required",
-  );
-  assert.ok(other.some((i) => i.column === "other_id"));
+  const helper = lintSchema([fx.orgIdHelperOk]);
   assert.equal(
-    other.some((i) => i.column === "org_id"),
+    helper.issues.some((i) => i.rule === "fk-required"),
     false,
+    JSON.stringify(helper.issues),
   );
 });
 

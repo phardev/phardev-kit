@@ -176,25 +176,36 @@ export async function psqlSuper(sqlText) {
   return formatSelectRows(rows);
 }
 
+/** @typedef {"migrator"|"app"|"lecture"|"auth"} Carrier */
+
+/** @type {Record<Carrier, string>} */
+const ROLE_FOR = {
+  migrator: "migrator",
+  app: "app",
+  lecture: "lecture",
+  auth: "auth_svc",
+};
+
 /**
- * @param {"migrator"|"app"|"lecture"} carrier
+ * @param {Carrier} carrier
  * @param {string} sqlText
  */
 export async function psqlAs(carrier, sqlText) {
   const login = LOGIN[carrier];
-  if (!login) throw new Error(`unknown carrier: ${carrier}`);
+  const role = ROLE_FOR[carrier];
+  if (!login || !role) throw new Error(`unknown carrier: ${carrier}`);
   if (dockerDbRunning()) {
     return psqlSuperDocker(`
 SET SESSION AUTHORIZATION ${login};
-SET ROLE ${carrier};
+SET ROLE ${role};
 ${sqlText}
 `);
   }
-  return tcpAsLogin(login, carrier, sqlText);
+  return tcpAsLogin(login, role, sqlText);
 }
 
 /**
- * @param {"migrator"|"app"|"lecture"} carrier
+ * @param {Carrier} carrier
  * @param {string} sqlText
  */
 export async function tryPsqlAs(carrier, sqlText) {
@@ -220,6 +231,7 @@ export async function syncLoginPasswords() {
 ALTER ROLE ${LOGIN.migrator} WITH PASSWORD ${lit};
 ALTER ROLE ${LOGIN.app} WITH PASSWORD ${lit};
 ALTER ROLE ${LOGIN.lecture} WITH PASSWORD ${lit};
+ALTER ROLE ${LOGIN.auth} WITH PASSWORD ${lit};
 `);
   return password;
 }

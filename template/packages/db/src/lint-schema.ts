@@ -175,11 +175,6 @@ export function lintSchema(tables: PgTable[]): LintResult {
       if (isIdColumn(col.name)) {
         const fk = fksByColumn.get(col.name);
         if (!fk) {
-          // Exception unique org_id : FK vers organisations en Lot 4c (auth).
-          // À retirer en 4c — ne pas étendre à d'autres colonnes.
-          if (col.name === "org_id") {
-            continue;
-          }
           issues.push({
             rule: "fk-required",
             table: label,

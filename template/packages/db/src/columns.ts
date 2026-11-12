@@ -2,6 +2,7 @@ import { timestamp, uuid } from "drizzle-orm/pg-core";
 import { v7 as uuidv7 } from "uuid";
 import { classify } from "./classification.ts";
 import { markPkUuidV7, setNullableReason } from "./meta.ts";
+import { organization } from "./schemas/auth-organization.ts";
 
 /**
  * Registers a non-empty justification for a nullable column (ADR-0005).
@@ -33,9 +34,13 @@ export function pkUuidV7(name = "id") {
   return column;
 }
 
-/** Tenant key — required on tenant-owned tables (ADR-0005 / ADR-0007). */
+/** Tenant key — FK to auth.organization (ADR-0005 / Lot 4c). */
 export function orgId(name = "org_id") {
-  return classify.interne(uuid(name).notNull());
+  return classify.interne(
+    uuid(name)
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+  );
 }
 
 /** created_at / updated_at as timestamptz (ADR-0005). */

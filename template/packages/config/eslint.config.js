@@ -26,7 +26,11 @@ export default tseslint.config(
   },
   {
     files: ["**/*.{ts,tsx}"],
-    ignores: ["**/packages/auth/**", "**/engine/test-session.ts"],
+    ignores: [
+      "**/packages/auth/**",
+      "**/mint-session.ts",
+      "**/engine/test-session.ts",
+    ],
     rules: {
       "no-restricted-syntax": [
         "error",
