@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Phardev",
-  description: "Kit web porte d'entrée",
+  description: "Porte d'entrée web du kit Phardev",
 };
 
 export const dynamic = "force-dynamic";

@@ -57,3 +57,26 @@ test("F-01: protected /demo without session refused when comfort redirects off",
   if (location) assert.doesNotMatch(location, /\/login/);
   assert.equal(res.status, 401);
 });
+
+test("two successive responses use distinct CSP nonces", async () => {
+  assert.ok(server);
+  const a = await fetch(`${server.baseUrl}/login`);
+  const b = await fetch(`${server.baseUrl}/login`);
+  const cspA = a.headers.get("content-security-policy") ?? "";
+  const cspB = b.headers.get("content-security-policy") ?? "";
+  const nonceA = cspA.match(/'nonce-([^']+)'/)?.[1];
+  const nonceB = cspB.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(nonceA, "first response nonce");
+  assert.ok(nonceB, "second response nonce");
+  assert.notEqual(nonceA, nonceB);
+});
+
+test("Better Auth route outside allowlist returns 404", async () => {
+  assert.ok(server);
+  const res = await fetch(`${server.baseUrl}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(res.status, 404);
+});

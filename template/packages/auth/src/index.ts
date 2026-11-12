@@ -37,6 +37,11 @@ export {
   toWebAuthHandlers,
   type WebAuthHandlers,
 } from "./to-web-handlers.ts";
+export {
+  isAllowedWebAuthPath,
+  webAuthRelativePath,
+  WEB_AUTH_EXACT_PATHS,
+} from "./web-auth-paths.ts";
 export type {
   AuthEvent,
   AuthEventSink,

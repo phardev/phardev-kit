@@ -24,13 +24,18 @@ test("loadWebEnv rejects missing secrets (no defaults)", () => {
   );
 });
 
-test("loadWebEnv accepts complete env", () => {
-  const env = loadWebEnv(validEnv());
+test("loadWebEnv accepts complete env and uses WEB_APP_URL as BA baseURL", () => {
+  const env = loadWebEnv({
+    ...validEnv(),
+    BETTER_AUTH_URL: "https://ignored.example",
+  });
   assert.equal(env.WEB_APP_URL, "https://app.test.local");
+  assert.equal(env.BETTER_AUTH_URL, "https://app.test.local");
   assert.ok(env.BETTER_AUTH_SECRET.length >= 32);
 });
 
 test("comfort redirects default on; WEB_COMFORT_REDIRECTS=0 disables", () => {
+  // Comfort setting (not a secret) — default ON when unset (KIT-0012 = secrets).
   assert.equal(comfortRedirectsEnabled({}), true);
   assert.equal(comfortRedirectsEnabled({ WEB_COMFORT_REDIRECTS: "0" }), false);
 });

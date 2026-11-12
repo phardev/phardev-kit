@@ -1,8 +1,8 @@
 export default function LoginPage() {
   return (
     <main>
-      <h1>Login</h1>
-      <p>Public page — Better Auth mounts at /api/auth/*.</p>
+      <h1>Connexion</h1>
+      <p>Page publique — Better Auth est monté sur /api/auth/*.</p>
     </main>
   );
 }

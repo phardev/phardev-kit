@@ -6,11 +6,16 @@ import { loadWebEnv } from "../env.ts";
 
 let facade: AppAuthFacade | null = null;
 
-/** Lazy Better Auth facade — env validated on first use / instrumentation. */
+/** Lazy Better Auth facade — WEB_APP_URL is Better Auth baseURL. */
 export function getAuth(): AppAuthFacade {
   if (!facade) {
-    loadWebEnv();
-    facade = createAppAuth();
+    const web = loadWebEnv();
+    facade = createAppAuth({
+      env: {
+        ...process.env,
+        BETTER_AUTH_URL: web.WEB_APP_URL,
+      },
+    });
   }
   return facade;
 }

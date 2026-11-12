@@ -6,8 +6,8 @@ import { requireSession } from "../../../server/require-session.ts";
 export const dynamic = "force-dynamic";
 
 /**
- * Example protected page — real gate is requireSession here (and in actions).
- * With WEB_COMFORT_REDIRECTS=0, missing session → unauthorized (not proxy redirect).
+ * Exemple de page protégée — la garde réelle est requireSession (et les actions).
+ * Avec WEB_COMFORT_REDIRECTS=0, sans session → non autorisé (pas le proxy).
  */
 export default async function DemoPage() {
   try {
@@ -20,7 +20,7 @@ export default async function DemoPage() {
 
   return (
     <main>
-      <h1>Demo</h1>
+      <h1>Démo</h1>
       <p data-testid="demo-result">{JSON.stringify(result)}</p>
     </main>
   );
