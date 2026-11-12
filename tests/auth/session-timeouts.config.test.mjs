@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import {
-  createAuth,
   DEFAULT_SESSION_IDLE_SECONDS,
   DEFAULT_SESSION_MAX_AGE_SECONDS,
 } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   resolveTestPassword,
@@ -19,7 +18,7 @@ let facade = null;
 
 before(async () => {
   await syncLoginPasswords();
-  facade = createAuth({ env: authTestEnv() });
+  facade = createTestAuth({ env: authTestEnv() });
 });
 
 after(async () => {

@@ -3,6 +3,7 @@ export { refSchema } from "./schemas/ref.ts";
 export { importSchema } from "./schemas/import.ts";
 export { analyticsSchema } from "./schemas/analytics.ts";
 export { auditSchema } from "./schemas/audit.ts";
+export { auditLog } from "./schemas/audit-log.ts";
 export { authSchema } from "./schemas/auth.ts";
 export { organization } from "./schemas/auth-organization.ts";
 export { user as authUser } from "./schemas/auth-user.ts";

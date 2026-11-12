@@ -5,8 +5,10 @@ Les secrets TOTP au repos sont chiffrés avec `BETTER_AUTH_SECRET`
 rend **illisibles** les secrets TOTP existants : les utilisateurs 2FA
 doivent se réenrôler.
 
-Les codes de secours utilisent `AUTH_FIELD_ENCRYPTION_KEY` (clé distincte) :
-leur rotation est une procédure séparée.
+Les codes de secours utilisent `AUTH_FIELD_ENCRYPTION_KEY` (clé maîtresse
+KeyProvider : **32 octets aléatoires en base64**, sans dérivation) :
+leur rotation est une procédure séparée (ré-chiffrement enveloppe + id de
+version de clé).
 
 ## Prérequis
 

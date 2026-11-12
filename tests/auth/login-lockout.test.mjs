@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { hashPassword } from "better-auth/crypto";
-import { createAuth } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   psqlAs,
@@ -26,7 +25,7 @@ const events = [];
 before(async () => {
   await syncLoginPasswords();
   const env = authTestEnv();
-  facade = createAuth({
+  facade = createTestAuth({
     env,
     kit: { maxLoginFailures: MAX, lockoutDurationSeconds: 900 },
     events: { emit: async (e) => { events.push(e); } },

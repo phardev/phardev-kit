@@ -21,6 +21,7 @@ import {
   requireForceRls,
   tenantIsolationPolicy,
 } from "../../../template/packages/db/src/rls.ts";
+import { organization } from "../../../template/packages/db/src/schemas/auth-organization.ts";
 
 /** Raw pgTable — must fail defineTable-required. */
 export const rawPgTable = pgTable("raw_pg", {
@@ -162,3 +163,32 @@ export const refOk = defineTable("ref_codes", {
   sort: classify.interne(integer("sort").notNull()),
   ...timestamps(),
 });
+
+/** Tenant via FK to auth.organization under alternate column name — missing RLS. */
+export const tenantByOrganizationIdNoRls = defineTable("tenant_by_org_col", {
+  id: pkUuidV7(),
+  organization_id: classify.interne(
+    uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+  ),
+  ...timestamps(),
+});
+
+/** Tenant via organization_id FK — fully compliant. */
+export const tenantByOrganizationIdOk = requireForceRls(
+  defineTable(
+    "tenant_by_org_ok",
+    {
+      id: pkUuidV7(),
+      organization_id: classify.interne(
+        uuid("organization_id")
+          .notNull()
+          .references(() => organization.id, { onDelete: "restrict" }),
+      ),
+      title: classify.interne(text("title").notNull()),
+      ...timestamps(),
+    },
+    () => [tenantIsolationPolicy()],
+  ).enableRLS(),
+);

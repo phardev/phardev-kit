@@ -7,7 +7,7 @@ import { authRateLimitOptions } from "./rate-limit-options.ts";
 export function emailPasswordOpts(
   kit: AuthKitConfig,
   email: EmailSender | undefined,
-  events: AuthEventSink | undefined,
+  events: AuthEventSink,
 ) {
   return {
     enabled: true as const,
@@ -24,7 +24,7 @@ export function emailPasswordOpts(
       url: string;
     }) => {
       await email?.send({ to: user.email, subject: "Reset password", text: url });
-      await events?.emit({
+      await events.emit({
         type: "password_reset_requested",
         email: user.email,
       });
@@ -55,7 +55,7 @@ export function coreAuthOptions(
   env: AuthEnv,
   kit: AuthKitConfig,
   email: EmailSender | undefined,
-  events?: AuthEventSink | undefined,
+  events: AuthEventSink,
 ) {
   return {
     appName: "phardev",

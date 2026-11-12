@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { hashPassword, symmetricEncrypt } from "better-auth/crypto";
-import { createAuth, encryptField } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import {
+  encryptBackupCodes,
+} from "../../template/packages/auth/src/index.ts";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import { headersWithCookies } from "../helpers/auth-cookies.mjs";
 import {
   closeDbHelpers,
@@ -32,15 +34,16 @@ let env = null;
 before(async () => {
   await syncLoginPasswords();
   env = authTestEnv();
-  facade = createAuth({ env });
+  facade = createTestAuth({ env });
   const pwdHash = await hashPassword(PASSWORD);
   const encTotp = await symmetricEncrypt({
     key: env.BETTER_AUTH_SECRET,
     data: TOTP_SECRET,
   });
-  const encBackup = encryptField(
+  const encBackup = await encryptBackupCodes(
     env.AUTH_FIELD_ENCRYPTION_KEY,
     JSON.stringify([BACKUP]),
+    USER,
   );
   await psqlAs(
     "auth",
@@ -120,9 +123,12 @@ test("F-02: backup code also unlocks VerifiedSession", async () => {
     "auth",
     `
 DELETE FROM auth.session WHERE user_id = '${USER}';
-UPDATE auth.two_factor SET backup_codes = '${encryptField(
-      env.AUTH_FIELD_ENCRYPTION_KEY,
-      JSON.stringify([BACKUP, "ccccc-ddddd"]),
+UPDATE auth.two_factor SET backup_codes = '${(
+      await encryptBackupCodes(
+        env.AUTH_FIELD_ENCRYPTION_KEY,
+        JSON.stringify([BACKUP, "ccccc-ddddd"]),
+        USER,
+      )
     ).replaceAll("'", "''")}' WHERE id = '${TF}';
 `,
   );

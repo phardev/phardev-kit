@@ -10,8 +10,23 @@ export {
   type AuthKitConfig,
 } from "./auth-config.ts";
 export { createAuth, type AuthFacade, type CreateAuthOptions } from "./create-auth.ts";
-export { decryptField, encryptField } from "./field-crypto.ts";
+export {
+  authEventResult,
+  createAuditAuthEventSink,
+  type AuditAuthEventSinkOptions,
+} from "./audit-event-sink.ts";
+export {
+  DEFAULT_LOCAL_KEY_ID,
+  backupCodeStore,
+  backupCodesRef,
+  decryptBackupCodes,
+  encryptBackupCodes,
+  localKeyProviderFromMasterKey,
+  runWithBackupUserId,
+} from "./field-crypto.ts";
+export { enterBackupUserId } from "./backup-user-context.ts";
 export { loadAuthEnv, type AuthEnv } from "./env.ts";
+export { subjectFingerprint } from "./subject-fingerprint.ts";
 export type {
   AuthEvent,
   AuthEventSink,

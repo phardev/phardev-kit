@@ -1,3 +1,4 @@
+import { requiredCoreDeps } from "../helpers/core-test.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -59,6 +60,7 @@ before(async () => {
   sql = createDb(connectionUrl(LOGIN.app), { max: 4, prepare: true });
 
   const core = createCore({
+    ...requiredCoreDeps(),
     db: sql,
     roles,
     permissions,

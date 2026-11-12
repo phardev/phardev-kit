@@ -15,6 +15,7 @@ import {
   setExplicitOnDelete,
   setNullableReason,
 } from "./meta.ts";
+import { registerTable } from "./table-registry.ts";
 
 type ColumnBuilders = Record<string, object>;
 
@@ -76,6 +77,7 @@ export function defineTable<T extends ColumnBuilders>(
   ) as PgTable;
   transferColumnMeta(columns, table);
   markDefinedTable(table);
+  registerTable(table);
   return table;
 }
 
@@ -96,5 +98,6 @@ export function defineSchemaTable<T extends ColumnBuilders>(
   ) as PgTable;
   transferColumnMeta(columns, table);
   markDefinedTable(table);
+  registerTable(table);
   return table;
 }

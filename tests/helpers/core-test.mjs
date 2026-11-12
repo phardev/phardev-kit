@@ -1,6 +1,10 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resetAppRolesForTests } from "../../template/packages/db/src/roles.ts";
+import {
+  recordingAudit,
+  testKeyProvider,
+} from "./sinks-test.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = join(__dirname, "../..");
@@ -31,4 +35,12 @@ export function mockDbOk() {
 
 export function resetCoreTestRoles() {
   resetAppRolesForTests();
+}
+
+/** Required createCore deps for tests (explicit sinks — not library defaults). */
+export function requiredCoreDeps() {
+  return {
+    audit: recordingAudit(),
+    keyProvider: testKeyProvider(),
+  };
 }

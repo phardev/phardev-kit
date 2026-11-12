@@ -26,7 +26,7 @@ type HookCtx = {
 type Deps = {
   authDb: AuthDb;
   kit: AuthKitConfig;
-  events?: AuthEventSink | undefined;
+  events: AuthEventSink;
 };
 
 function bodyEmail(ctx: { body?: unknown }): string | undefined {
@@ -48,7 +48,7 @@ export async function onSignInAfter(deps: Deps, ctx: HookCtx) {
   if (!email) return;
   if (ctx.context.newSession) {
     await clearLoginFailures(deps.authDb, email);
-    await deps.events?.emit({
+    await deps.events.emit({
       type: "login_success",
       userId: ctx.context.newSession.user.id,
     });
@@ -60,8 +60,8 @@ export async function onSignInAfter(deps: Deps, ctx: HookCtx) {
   }
   if (!isAPIError(ctx.context.returned)) return;
   const locked = await recordLoginFailure(deps.authDb, email, deps.kit);
-  await deps.events?.emit({ type: "login_failure", email });
-  if (locked) await deps.events?.emit({ type: "login_lockout", email });
+  await deps.events.emit({ type: "login_failure", email });
+  if (locked) await deps.events.emit({ type: "login_lockout", email });
 }
 
 export async function onTwoFactorAfter(deps: Deps, ctx: HookCtx) {
@@ -73,11 +73,11 @@ export async function onTwoFactorAfter(deps: Deps, ctx: HookCtx) {
     bundle.user.id,
     bundle.session.id,
   );
-  await deps.events?.emit({
+  await deps.events.emit({
     type: "two_factor_success",
     userId: bundle.user.id,
   });
-  await deps.events?.emit({
+  await deps.events.emit({
     type: "login_success",
     userId: bundle.user.id,
   });

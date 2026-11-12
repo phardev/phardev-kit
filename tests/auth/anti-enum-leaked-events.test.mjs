@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { hashPassword } from "better-auth/crypto";
-import { createAuth } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   psqlAs,
@@ -28,7 +27,7 @@ const leaked = new Set(["PasswordLeak99!!"]);
 before(async () => {
   await syncLoginPasswords();
   const env = authTestEnv();
-  facade = createAuth({
+  facade = createTestAuth({
     env,
     kit: { allowPublicSignUp: true },
     email: { send: async (m) => { mails.push(m); } },

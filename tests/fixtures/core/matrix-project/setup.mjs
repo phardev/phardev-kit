@@ -1,3 +1,4 @@
+import { requiredCoreDeps } from "../../../helpers/core-test.mjs";
 /**
  * Fixture core instance for matrix / actions-dir glob tests.
  */
@@ -17,6 +18,7 @@ const mockDb = {
 };
 
 export const core = createCore({
+    ...requiredCoreDeps(),
   db: /** @type {any} */ (mockDb),
   roles,
   permissions,

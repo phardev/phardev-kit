@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import {
   LOGIN,
+  auditLogSql,
   authRateLimitLockoutSql,
   authSchemaSql,
   authSession2faSql,
@@ -54,6 +55,7 @@ export async function bootstrapDisposableDb() {
     await sql.unsafe(readFileSync(authTwoFactorSql, "utf8"));
     await sql.unsafe(readFileSync(authRateLimitLockoutSql, "utf8"));
     await sql.unsafe(readFileSync(authSession2faSql, "utf8"));
+    await sql.unsafe(readFileSync(auditLogSql, "utf8"));
 
     const carrierByLogin = {
       kit_migrator: "migrator",
