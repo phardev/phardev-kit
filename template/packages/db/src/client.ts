@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { z } from "zod";
+import { requireDatabaseUrl } from "./require-database-url.ts";
 import { getAppRoles, isAppRole } from "./roles.ts";
 
 /**
@@ -50,17 +51,20 @@ export function assertTenantContext(orgId: string, role: string): void {
 
 /**
  * Create a postgres.js client. Never log the connection string (may contain secrets).
+ * Validates DATABASE_URL here (connect time) — never at module import (KIT-0012).
+ * Pass an explicit URL, or omit to read `process.env.DATABASE_URL` (no empty default).
  */
 export function createDb(
-  connectionString: string,
+  connectionString?: string,
   options: CreateDbOptions = {},
 ): Sql {
-  if (!connectionString) {
-    throw new Error("createDb: connectionString is required");
-  }
+  const url =
+    connectionString !== undefined
+      ? requireDatabaseUrl({ DATABASE_URL: connectionString })
+      : requireDatabaseUrl();
   const max = options.max ?? DEFAULT_MAX;
   const prepare = options.prepare ?? DEFAULT_PREPARE;
-  return postgres(connectionString, { max, prepare });
+  return postgres(url, { max, prepare });
 }
 
 export type WithTenantFn<T> = (tx: postgres.TransactionSql) => Promise<T>;

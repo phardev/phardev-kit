@@ -48,6 +48,7 @@ export {
   tenantIsolationPolicy,
   tenantOrgSql,
 } from "./rls.ts";
+export { requireDatabaseUrl } from "./require-database-url.ts";
 export {
   analyticsSchema,
   appSchema,
