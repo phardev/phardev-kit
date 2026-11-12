@@ -92,8 +92,9 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 | `integration` | dev | 0022 | 6 | v1.0 | avec le code (Lot 6) |
 | `ui-patterns` | dev | 0021 | 9 | v1.0 | avec le code (Lot 9) |
 | `perf-check` | revue | 0016 | 5 | v1.0 | à écrire |
-| `pre-audit` | jalon | 0025 | 3 | v1.0 | à écrire |
-| `prod-ready` | prod | 0023 | 3 | v1.0 | à écrire |
+| `pre-audit` | jalon | 0025 | 3 | v1.0 | écrit (Lot 3) |
+| `pr-review` | revue | 0018, 0019 | — | v1.0 | écrit — remplace Bugbot |
+| `prod-ready` | prod | 0023 | 3 | v1.0 | écrit (Lot 3) — scripts AWS testés Lot 8 |
 | `runbook` | prod | 0023 | 8 | v1.0 | à écrire |
 | `rgpd` | conception / prod | 0008 | 4 | v1.0 | à écrire |
 | `incident` | prod | 0023 | 8 | v1.0 | à écrire |
@@ -112,6 +113,7 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 - **`caveman`** : activation explicite seulement ; niveaux `lite` (défaut) / `full` ; concis en chat seulement ; prose normale pour CR/PR, docs, client, erreurs citées, bases / déploiement / secrets / irréversible ; code intact ; français (ADR-0027).
 - **`scope-guard`** : compare chaque demande nouvelle au périmètre figé ; signale (ne refuse jamais) ; classement + référence + ligne d'avenant ; décision Victor.
 - **`start-issue`** : entrée unique pour travailler une issue (pas `implement-spec` seul) ; worktree Cursor ou `feature/<n>-<slug>` ; PR sans merge ; timebox / conditions d'arrêt ; CR standard.
+- **`pr-review`** : revue indépendante d'une PR (nouveau chat, autre fournisseur) ; wrap Pocock `code-review` + vérifs Phardev ; seule écriture = commentaire PR ; remplace Bugbot (ADR-0018).
 - **`to-issues`** : wrap de `to-tickets` + risque + « bloquée par » + titres lus depuis `.kit/rules/issue-body-sections.md`.
 - **`recette`** : plan dans `docs/recette/<jalon>.md` sur staging (jamais prod) ; KO → `to-issues` ; KO isolé → issue directe avec titres `issue-body-sections.md`.
 - **`client-report`** : point hebdo client en prose FR ; l'agent rédige seulement, Victor envoie ; GitHub lecture seule ; aucun secret / PII / détail de faille.

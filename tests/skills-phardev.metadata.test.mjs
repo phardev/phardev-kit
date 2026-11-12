@@ -114,6 +114,9 @@ const PHARDEV_EXPECTED = [
   "data-model",
   "recette",
   "client-report",
+  "pre-audit",
+  "pr-review",
+  "prod-ready",
 ];
 
 test("chaque skill Phardev Lot 2c a name + description non vides", () => {

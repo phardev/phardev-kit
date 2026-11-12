@@ -36,7 +36,7 @@ const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "0.2.0";
+const KIT_VERSION = "0.3.0";
 
 /**
  * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
@@ -47,7 +47,10 @@ export const LOCKED_PREFIXES = [
   ".kit/scripts/",
   ".kit/adr/",
   ".kit/skills/",
+  ".kit/pre-audit/",
   ".github/ISSUE_TEMPLATE/",
+  // Lot 4b — socle core (ADR-0020) ; project/** reste libre
+  "packages/core/src/engine/",
 ];
 
 export const LOCKED_FILES = [

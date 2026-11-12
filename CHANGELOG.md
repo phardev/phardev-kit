@@ -9,6 +9,31 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-12
+
+### Added
+
+- **Lot 3 (pré-audit)** : `.kit/pre-audit/grille.yaml` (findings audits A/B + OWASP A01–A10), skills Phardev `pre-audit` et `prod-ready`, scripts AWS lecture seule `.kit/scripts/prod-ready/`
+- Anonymisation docs (clients / cabinets d’audit) ; préfixe findings `AXO-*` → `B-*`
+- **Lot 4a (`packages/db`)** : Drizzle + postgres.js, bootstrap SQL (rôles NOLOGIN `migrator` / `app` / `lecture`, 5 schémas, `ALTER DEFAULT PRIVILEGES`), helpers colonnes / classification / `nullable` / RLS / `withTenant` (set_config lié + validation UUID zod + `appRoles` via `kit.config.ts`), linter de schéma (`defineTable` obligatoire, FK, types, classification, RLS FORCE, `pk-uuid-v7`), Postgres jetable Docker (`db:test:up` / `:down`, port 54329) ; vérif FORCE RLS via catalogue Postgres ; `lint:schema` branché dans `turbo` lint
+- **Lot 4b (`packages/core`)** : `createCore` typé (`defineAction` / `definePublicAction`, `VerifiedSession` brandée, `runMatrix` + glob `project/actions/**`), erreurs `ValidationError` / `ForbiddenError` / `NotFoundError`, whitelist publique vérifiée au premier `run()` (mémorisée), `paginationSchema` + limite taille input (KIT-0016), lint interdiction `@repo/db` depuis `apps/*` et casts `VerifiedSession` hors mint
+- `@types/node` dans `@repo/config` (types Node pour le monorepo généré ; justifié par `node:fs` / matrix-load)
+- **Lot 4c (`packages/auth`)** : Better Auth **1.7.21** encapsulé (`createAuth` / `getVerifiedSession`), schéma Postgres `auth` + rôle `auth_svc`, organisation = cible FK `org_id`, 2FA (F-02) + codes de secours chiffrés, rate limit DB, lockout login kit (`login_lockout`), anti-énumération, `LeakedPasswordChecker` / `AuthEventSink` / `EmailSender`, runbook rotation `BETTER_AUTH_SECRET`
+- **Lot 4d (protection des données, KIT-0008 partiel)** : `KeyProvider` (Local + AwsKms fake), chiffrement enveloppe colonnes `sensible` (AAD, cache DEK, rotation), codes de secours via KeyProvider, `audit.audit_log` ajout seul + écritures auto (`defineAction`, auth, lectures sensibles), logger pino + redaction classification, linter tenant par FK organisations (Closes #24) ; KMS réel / Object Lock / restore → Lot 8
+- Skill Phardev `pr-review` : revue indépendante de PR (remplace Bugbot, ADR-0018)
+- Dogfooding skills du kit : `scripts/expose-kit-skills.mjs` + check CI (`check:kit-skills`)
+- `scripts/generate-local.mjs` : outil pour rejouer le job CI `generate` en local (deux combinaisons Copier)
+
+### Changed
+
+- ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre fournisseur ; pas de coût supplémentaire)
+- CI kit : mot de passe DB de test généré (`openssl rand`), image Postgres figée (17.7 + digest), plus de service GHA hardcodé
+- `kit.lock` verrouille aussi `packages/core/src/engine/**` (socle core, ADR-0020) ; `project/**` reste libre
+
+### Fixed
+
+- Corrections de revue Lots 3–4 : FORCE RLS catalogue, `DATABASE_URL` obligatoire au démarrage (pas de défaut vide), aliases uniques tests DB, 2FA au niveau session / trust device off, durcissement audit / crypto sensible / `AuthEventSink`
+
 ## [0.2.0] — 2026-11-11
 
 ### Added
@@ -37,6 +62,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/phardev/phardev-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/phardev/phardev-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phardev/phardev-kit/releases/tag/v0.1.0

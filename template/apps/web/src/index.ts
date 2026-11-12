@@ -1,4 +1,4 @@
-import { coreReady } from "@repo/core";
+import { createCore } from "@repo/core";
 
-/** Porte d'entrée web (Next.js au Lot 4+) — stub Lot 0. */
-export const webReady = coreReady;
+/** Porte d'entrée web (Next.js au Lot 4+) — stub jusqu'aux apps réelles. */
+export const webReady = typeof createCore === "function";

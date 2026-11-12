@@ -14,6 +14,39 @@ export const kitConfig = {
   maxFileLines: 100,
   maxFunctionLines: 30,
   maxCognitiveComplexity: 15,
+
+  /**
+   * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
+   * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
+   * Au démarrage : configureAppRoles(kitConfig.appRoles).
+   *
+   * Exemple commenté d'une matrice plus riche :
+   * // appRoles: ["member", "admin", "auditor", "groupement"],
+   */
+  appRoles: ["member", "admin"] as readonly string[],
+
+  /**
+   * Auth (Lot 4c, ADR-0006). Secrets stay in env — never here.
+   */
+  auth: {
+    /** Closed by default — join org via invitation. */
+    allowPublicSignUp: false,
+    sessionMaxAgeSeconds: 60 * 60 * 8,
+    sessionIdleTimeoutSeconds: 60 * 30,
+    rolesRequiring2fa: ["admin"] as readonly string[],
+    /** Trust-device cookie — off by default for rolesRequiring2fa. */
+    allowTrustedDevice: false,
+    mapOrgRole: {
+      owner: "admin",
+      admin: "admin",
+      member: "member",
+    } as Readonly<Record<string, string>>,
+    maxLoginFailures: 5,
+    lockoutDurationSeconds: 900,
+    verificationExpiresSeconds: 60 * 30,
+    invitationExpiresSeconds: 60 * 60 * 48,
+    twoFactorMaxFailedAttempts: 10,
+  },
 } as const;
 
 export type KitConfig = typeof kitConfig;

@@ -6,7 +6,7 @@
 
 ## Contexte
 
-ApoData « souffre de lenteurs importantes » ; une requête jusqu'à 11 minutes ; CPU à 99 % ; 30 index inutiles ; aucun ANALYZE.
+Le projet audité antérieur « souffre de lenteurs importantes » ; une requête jusqu'à 11 minutes ; CPU à 99 % ; 30 index inutiles ; aucun ANALYZE.
 
 ## Décision
 
@@ -26,8 +26,12 @@ ApoData « souffre de lenteurs importantes » ; une requête jusqu'à 11 minutes
 
 ## Alternatives rejetées
 
-- Optimiser après coup : rejeté (situation d'ApoData).
+- Optimiser après coup : rejeté (situation du projet audité antérieur).
 
 ## Références
 
-AXO-PERF-01, AXO-RISK-PERFORMANCE, AXO-RISK-TOOMANY-TECH, §5.4 (Antoine IT), F-61.
+B-PERF-01, B-RISK-PERFORMANCE, B-RISK-TOOMANY-TECH, §5.4 (audit externe A), F-61.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

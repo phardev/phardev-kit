@@ -19,7 +19,7 @@
 | [0015](0015-tests-et-budgets.md) | Stratégie de tests et budgets de temps |
 | [0016](0016-performance.md) | Performance et scalabilité mesurées |
 | [0017](0017-ci-github.md) | CI : GitHub Team, rulesets, chaîne d'approvisionnement |
-| [0018](0018-revue-independante.md) | Revue indépendante : Bugbot + modèle externe |
+| [0018](0018-revue-independante.md) | Revue indépendante : skill pr-review + pré-audit |
 | [0019](0019-flux-et-niveaux-de-risque.md) | Flux de travail et niveaux de risque |
 | [0020](0020-distribution-du-kit.md) | Distribution et évolution du kit |
 | [0021](0021-design-system-registre-ui.md) | Design system et registre UI |

@@ -1,0 +1,35 @@
+export {
+  defaultAuthKitConfig,
+  DEFAULT_INVITATION_EXPIRES_SECONDS,
+  DEFAULT_LOCKOUT_SECONDS,
+  DEFAULT_MAX_LOGIN_FAILURES,
+  DEFAULT_SESSION_IDLE_SECONDS,
+  DEFAULT_SESSION_MAX_AGE_SECONDS,
+  DEFAULT_TWO_FACTOR_MAX_FAILED,
+  DEFAULT_VERIFICATION_EXPIRES_SECONDS,
+  type AuthKitConfig,
+} from "./auth-config.ts";
+export { createAuth, type AuthFacade, type CreateAuthOptions } from "./create-auth.ts";
+export {
+  authEventResult,
+  createAuditAuthEventSink,
+  type AuditAuthEventSinkOptions,
+} from "./audit-event-sink.ts";
+export {
+  DEFAULT_LOCAL_KEY_ID,
+  backupCodeStore,
+  backupCodesRef,
+  decryptBackupCodes,
+  encryptBackupCodes,
+  localKeyProviderFromMasterKey,
+  runWithBackupUserId,
+} from "./field-crypto.ts";
+export { enterBackupUserId } from "./backup-user-context.ts";
+export { loadAuthEnv, type AuthEnv } from "./env.ts";
+export { subjectFingerprint } from "./subject-fingerprint.ts";
+export type {
+  AuthEvent,
+  AuthEventSink,
+  EmailSender,
+  LeakedPasswordChecker,
+} from "./ports.ts";

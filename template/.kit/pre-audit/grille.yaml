@@ -1,0 +1,874 @@
+# Grille de pré-audit du kit (KIT-0025)
+# Origine des règles : audit externe A (sécurité / infra / base),
+# audit externe B (qualité / perf), OWASP A01–A10.
+# Identifiants de finding : conserver F-*, BDD-*, BE-*, AWS-*, B-*, A0n:2021.
+# Ne jamais y coller d'extrait de rapport client.
+#
+# verification.mode :
+#   auto-ci      — vérifiable en CI (🤖)
+#   revue-modele — revue par un modèle en posture d'auditeur (🔍)
+#   humain       — vérification humaine (👤)
+#
+# kit_adr : KIT-NNNN qui traite la règle, ou « aucune ».
+
+version: 1
+rules:
+  - id: PA-AUTH-01
+    title: "Garde d'authentification non exécutée — routes sensibles accessibles sans session"
+    origin:
+      source: audit-externe-A
+      finding: F-01
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "tests-auth-middleware + smoke Playwright (lot 4/5)"
+    kit_adr:
+      - KIT-0003
+      - KIT-0006
+  - id: PA-AUTH-02
+    title: "Contournement 2FA via mutation de session côté client"
+    origin:
+      source: audit-externe-A
+      finding: F-02
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "test-regression session.update twoFactor (lot 4)"
+    kit_adr:
+      - KIT-0006
+  - id: PA-AUTH-03
+    title: "Mot de passe conservé en state UI pendant le flux 2FA"
+    origin:
+      source: audit-externe-A
+      finding: F-07
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0006
+  - id: PA-AUTH-04
+    title: "Secret TOTP d'enrollment non stocké côté serveur"
+    origin:
+      source: audit-externe-A
+      finding: F-38
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "tests-auth-2fa-enrollment (lot 4)"
+    kit_adr:
+      - KIT-0006
+  - id: PA-AUTH-05
+    title: "Secret TOTP 2FA stocké en clair en base"
+    origin:
+      source: audit-externe-A
+      finding: BDD-31
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "linter-schema classification + chiffrement sensible (lot 4)"
+    kit_adr:
+      - KIT-0006
+      - KIT-0008
+  - id: PA-AUTH-06
+    title: "Double système d'authentification incohérent"
+    origin:
+      source: audit-externe-A
+      finding: BDD-33
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0006
+  - id: PA-AUTH-07
+    title: "Absence de rate limiting sur forgot-password + énumération de comptes"
+    origin:
+      source: audit-externe-A
+      finding: F-05
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "tests-rate-limit auth (lot 4) + KIT-0014"
+    kit_adr:
+      - KIT-0014
+      - KIT-0006
+  - id: PA-AUTH-08
+    title: "Rate limiting global désactivé (admin sans limite)"
+    origin:
+      source: audit-externe-A
+      finding: BE-02
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "check-rate-limit-enabled (lot 4)"
+    kit_adr:
+      - KIT-0014
+  - id: PA-AUTHZ-01
+    title: "Absence de RLS sur tables multi-tenant"
+    origin:
+      source: audit-externe-A
+      finding: BDD-32
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "test-isolation-2-tenants rôle app (lot 4)"
+    kit_adr:
+      - KIT-0007
+      - KIT-0004
+  - id: PA-AUTHZ-02
+    title: "Accès aux données d'autres utilisateurs (fuite cross-tenant)"
+    origin:
+      source: audit-externe-A
+      finding: F-42
+    criticite: moyen
+    retenu: multi-tenant
+    verification:
+      mode: auto-ci
+      check: "matrice-actions + tests isolation (lot 4/5)"
+    kit_adr:
+      - KIT-0007
+  - id: PA-AUTHZ-03
+    title: "Clés de cache partagées entre tenants"
+    origin:
+      source: audit-externe-A
+      finding: F-46
+    criticite: moyen
+    retenu: multi-tenant
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0007
+  - id: PA-AUTHZ-04
+    title: "Données sensibles lisibles dans le JWT côté client"
+    origin:
+      source: audit-externe-A
+      finding: F-41
+    criticite: moyen
+    retenu: multi-tenant
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0006
+      - KIT-0008
+  - id: PA-AUTHZ-05
+    title: "Suivi et alerte des échecs de contrôle d'accès"
+    origin:
+      source: audit-externe-B
+      finding: A01-2021-05
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "alertes Sentry/CloudWatch auth failures (lot 8)"
+    kit_adr:
+      - KIT-0013
+  - id: PA-AUTHZ-06
+    title: "Limitation de fréquence sur les contrôles d'accès"
+    origin:
+      source: audit-externe-B
+      finding: A01-2021-06
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "rate-limit endpoints authz (lot 4)"
+    kit_adr:
+      - KIT-0014
+  - id: PA-AUTHZ-07
+    title: "Authentification via brique standard éprouvée"
+    origin:
+      source: audit-externe-B
+      finding: A01-2021-09
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "packages/auth Better Auth présent (lot 4)"
+    kit_adr:
+      - KIT-0006
+  - id: PA-SEC-01
+    title: "Requêtes SQL via unsafe / interpolation de tris"
+    origin:
+      source: audit-externe-A
+      finding: F-03
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep no-sql-unsafe + Drizzle only (lot 4)"
+    kit_adr:
+      - KIT-0004
+  - id: PA-SEC-02
+    title: "Paramètre de direction de tri non validé interpolé en SQL"
+    origin:
+      source: audit-externe-A
+      finding: F-37
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep order-by-whitelist (lot 4)"
+    kit_adr:
+      - KIT-0004
+  - id: PA-SEC-03
+    title: "Dépendances framework web avec CVE actives"
+    origin:
+      source: audit-externe-A
+      finding: F-04
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "osv-scanner PR (existant ADR-0025)"
+    kit_adr:
+      - KIT-0017
+      - KIT-0025
+  - id: PA-SEC-04
+    title: "CVE injection CRLF dans lib d'email"
+    origin:
+      source: audit-externe-A
+      finding: F-08
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "osv-scanner PR"
+    kit_adr:
+      - KIT-0017
+      - KIT-0025
+  - id: PA-SEC-05
+    title: "CVE transitive XML dans export tableur"
+    origin:
+      source: audit-externe-A
+      finding: F-09
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "osv-scanner PR"
+    kit_adr:
+      - KIT-0017
+      - KIT-0025
+  - id: PA-SEC-06
+    title: "CVE dans bibliothèques cryptographiques"
+    origin:
+      source: audit-externe-A
+      finding: BE-05
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "osv-scanner / pip-audit (lot 6 si python)"
+    kit_adr:
+      - KIT-0017
+      - KIT-0025
+  - id: PA-SEC-07
+    title: "CSP avec unsafe-inline / unsafe-eval"
+    origin:
+      source: audit-externe-A
+      finding: F-06
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "check-headers-csp (lot 5/9)"
+    kit_adr:
+      - KIT-0025
+  - id: PA-SEC-08
+    title: "Injection de commandes shell (eval) dans entrypoint"
+    origin:
+      source: audit-externe-A
+      finding: BE-01
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "shellcheck en CI + interdiction de eval sur variables d'environnement dans les scripts shell et entrypoints (Lot 7)"
+    kit_adr: aucune
+  - id: PA-SEC-09
+    title: "Pas de limite de taille sur payloads d'import (DoS)"
+    origin:
+      source: audit-externe-A
+      finding: BE-03
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "limites payload Zod core (lot 4)"
+    kit_adr:
+      - KIT-0003
+      - KIT-0016
+  - id: PA-SEC-10
+    title: "Parse de dates non protégé → crash transactionnel"
+    origin:
+      source: audit-externe-A
+      finding: BE-04
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "tests ingest validation Zod (lot 6)"
+    kit_adr:
+      - KIT-0022
+  - id: PA-SEC-11
+    title: "Credentials de fallback hardcodés en production"
+    origin:
+      source: audit-externe-A
+      finding: BE-06
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "gitleaks + semgrep no-default-secrets (lot 4)"
+    kit_adr:
+      - KIT-0012
+  - id: PA-SEC-12
+    title: "load_dotenv(override=True) peut écraser les secrets prod"
+    origin:
+      source: audit-externe-A
+      finding: BE-07
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0012
+  - id: PA-BDD-01
+    title: "Application connectée avec un compte DB à privilèges étendus (superuser)"
+    origin:
+      source: audit-externe-A
+      finding: BDD-29
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "check-db-role-app (lot 4) + prod-ready"
+    kit_adr:
+      - KIT-0004
+      - KIT-0023
+  - id: PA-BDD-02
+    title: "GRANT ALL ON SCHEMA public TO PUBLIC"
+    origin:
+      source: audit-externe-A
+      finding: BDD-30
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "migration-grants minimaux (lot 4)"
+    kit_adr:
+      - KIT-0004
+  - id: PA-BDD-03
+    title: "Index unique manquant sur vue matérialisée rafraîchie"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-UNIQUE-MV
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "linter-schema index unique vues (lot 4/5)"
+    kit_adr:
+      - KIT-0005
+      - KIT-0016
+  - id: PA-BDD-04
+    title: "Tempêtes de connexions DB (connection storms)"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-CONN-STORM
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "budgets connexions + pool (lot 5) ; RDS Proxy ADR"
+    kit_adr:
+      - KIT-0004
+      - KIT-0016
+  - id: PA-BDD-05
+    title: "Requêtes très longues (minutes) sans budget p95"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-LONG-QUERY
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "budgets p95 CI nuit (lot 5)"
+    kit_adr:
+      - KIT-0016
+  - id: PA-BDD-06
+    title: "Rafraîchissement générant des fichiers temporaires massifs"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-TEMP-FILES
+    criticite: eleve
+    verification:
+      mode: humain
+    kit_adr:
+      - KIT-0016
+  - id: PA-BDD-07
+    title: "Accès humain direct à la base de production"
+    origin:
+      source: audit-externe-A
+      finding: BDD-OPS-DIRECT-ACCESS
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready check SSM-only (lot 8)"
+    kit_adr:
+      - KIT-0023
+      - KIT-0011
+  - id: PA-BDD-08
+    title: "Tâche planifiée en panne sans alerte"
+    origin:
+      source: audit-externe-A
+      finding: BDD-OPS-CRON-ALERT
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "alertes jobs worker (lot 8)"
+    kit_adr:
+      - KIT-0023
+      - KIT-0013
+  - id: PA-BDD-09
+    title: "Doublons dus à ON CONFLICT mal défini"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-ON-CONFLICT
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "linter-schema clés métier uniques (lot 4)"
+    kit_adr:
+      - KIT-0005
+  - id: PA-BDD-10
+    title: "Index inutiles ou doublons"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-UNUSED-INDEX
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "script index inutilisés seed perf (lot 5)"
+    kit_adr:
+      - KIT-0005
+      - KIT-0016
+  - id: PA-BDD-11
+    title: "Bloat tables (données mortes excessives)"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-BLOAT
+    criticite: eleve
+    verification:
+      mode: humain
+    kit_adr:
+      - KIT-0016
+  - id: PA-BDD-12
+    title: "Statistiques non mises à jour (ANALYZE)"
+    origin:
+      source: audit-externe-A
+      finding: BDD-PERF-ANALYZE
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "job ANALYZE planifié + check (lot 8)"
+    kit_adr:
+      - KIT-0016
+      - KIT-0023
+  - id: PA-PERF-01
+    title: "Routes API sans timeout — réponses multi-minutes"
+    origin:
+      source: audit-externe-A
+      finding: F-62
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "timeouts obligatoires core (lot 4)"
+    kit_adr:
+      - KIT-0003
+      - KIT-0016
+  - id: PA-PERF-02
+    title: "Storm de requêtes réseau au chargement de page"
+    origin:
+      source: audit-externe-A
+      finding: F-63
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0016
+  - id: PA-PERF-03
+    title: "Application non performante (lenteur indépendante de l'infra)"
+    origin:
+      source: audit-externe-B
+      finding: B-PERF-01
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "budgets p95 + k6 staging jalon (lot 5)"
+    kit_adr:
+      - KIT-0016
+  - id: PA-PERF-04
+    title: "Risque de performance / scalabilité de l'architecture"
+    origin:
+      source: audit-externe-B
+      finding: B-RISK-PERFORMANCE
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0016
+  - id: PA-PERF-05
+    title: "Trop de technologies / composants maison (QueryBuilder, cache)"
+    origin:
+      source: audit-externe-B
+      finding: B-RISK-TOOMANY-TECH
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0004
+      - KIT-0016
+  - id: PA-PERF-06
+    title: "Parcours multiples d'une même liste volumineuse"
+    origin:
+      source: audit-externe-B
+      finding: B-LOOP-01
+    criticite: eleve
+    verification:
+      mode: revue-modele
+    kit_adr:
+      - KIT-0016
+  - id: PA-PERF-07
+    title: "Pas de limite / pagination sur données récupérées"
+    origin:
+      source: audit-externe-B
+      finding: B-DATASIZE-01
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "pagination max Zod core (lot 4)"
+    kit_adr:
+      - KIT-0003
+      - KIT-0016
+  - id: PA-DATA-01
+    title: "Contraintes CHECK / NOT NULL manquantes"
+    origin:
+      source: audit-externe-B
+      finding: B-RDBMS-DATA-01
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "linter-schema NOT NULL (lot 4)"
+    kit_adr:
+      - KIT-0005
+  - id: PA-DATA-02
+    title: "Documentation technique absente (échanges / schéma)"
+    origin:
+      source: audit-externe-B
+      finding: B-CNCPTN-DOC-01
+    criticite: eleve
+    verification:
+      mode: humain
+    kit_adr:
+      - KIT-0022
+      - KIT-0005
+  - id: PA-AWS-01
+    title: "Compte IAM administrateur sans MFA"
+    origin:
+      source: audit-externe-A
+      finding: AWS-IAM-MFA
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-iam-mfa.sh (lot 8)"
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-02
+    title: "Identifiants de base en clair dans une fonction serverless"
+    origin:
+      source: audit-externe-A
+      finding: AWS-LAMBDA-SECRETS
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "gitleaks + prod-ready secrets (lot 8)"
+    kit_adr:
+      - KIT-0012
+      - KIT-0009
+  - id: PA-AWS-03
+    title: "Domaine API enregistré hors du compte propriétaire"
+    origin:
+      source: audit-externe-A
+      finding: AWS-DNS
+    criticite: critique
+    verification:
+      mode: humain
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-04
+    title: "SSH / ports admin ouverts sur 0.0.0.0/0"
+    origin:
+      source: audit-externe-A
+      finding: AWS-SSH
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-sg-ssh.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-05
+    title: "Instance RDS accessible depuis Internet"
+    origin:
+      source: audit-externe-A
+      finding: AWS-RDS-PUBLIC
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-rds-private.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-06
+    title: "Volumes EBS non chiffrés"
+    origin:
+      source: audit-externe-A
+      finding: AWS-EBS-ENCRYPT
+    criticite: critique
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-ebs-encryption.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-07
+    title: "Compte root AWS sans MFA matérielle"
+    origin:
+      source: audit-externe-A
+      finding: AWS-ROOT-MFA
+    criticite: critique
+    verification:
+      mode: humain
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-08
+    title: "Clés d'accès IAM longue durée (ou en double)"
+    origin:
+      source: audit-externe-A
+      finding: AWS-IAM-LONG-KEYS
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-no-long-lived-keys.sh (lot 8)"
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-09
+    title: "Groupes IAM trop larges (AdministratorAccess en dev)"
+    origin:
+      source: audit-externe-A
+      finding: AWS-IAM-GROUPS
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-iam-least-privilege.sh (lot 8)"
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-10
+    title: "Politique de mots de passe IAM trop faible"
+    origin:
+      source: audit-externe-A
+      finding: AWS-IAM-PASSWORD-POLICY
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-password-policy.sh (lot 8)"
+    kit_adr:
+      - KIT-0010
+      - KIT-0023
+  - id: PA-AWS-11
+    title: "IMDSv2 non forcé sur les instances"
+    origin:
+      source: audit-externe-A
+      finding: AWS-IMDSV2
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-imdsv2.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-12
+    title: "Multi-AZ ou rétention de sauvegardes insuffisante"
+    origin:
+      source: audit-externe-A
+      finding: AWS-RDS-HA-BACKUP
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-rds-backup.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-13
+    title: "VPC plat / Flow Logs désactivés / IP publiques auto"
+    origin:
+      source: audit-externe-A
+      finding: AWS-VPC-FLOW
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-vpc.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-14
+    title: "Bucket S3 avec accès cross-account non maîtrisé"
+    origin:
+      source: audit-externe-A
+      finding: AWS-S3-CROSS
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-s3.sh (lot 8)"
+    kit_adr:
+      - KIT-0009
+      - KIT-0023
+  - id: PA-AWS-15
+    title: "Monitoring absent (CloudTrail / alertes / sonde)"
+    origin:
+      source: audit-externe-A
+      finding: AWS-MONITORING
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "prod-ready/check-monitoring.sh (lot 8)"
+    kit_adr:
+      - KIT-0013
+      - KIT-0023
+  - id: PA-AWS-16
+    title: "Jobs / workers sans alerte ni retry"
+    origin:
+      source: audit-externe-A
+      finding: AWS-JOBS-ALERT
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "alertes outbox/worker (lot 6/8)"
+    kit_adr:
+      - KIT-0022
+      - KIT-0023
+      - KIT-0013
+  - id: PA-AWS-17
+    title: "Pas de monitoring erreurs / performances applicatives"
+    origin:
+      source: audit-externe-B
+      finding: B-CNCPTN-MONITR-01
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "Sentry + métriques (lot 8)"
+    kit_adr:
+      - KIT-0013
+      - KIT-0023
+  - id: PA-OWASP-01
+    title: "A01:2021 Broken Access Control"
+    origin:
+      source: owasp
+      finding: A01:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0007
+      - KIT-0006
+  - id: PA-OWASP-02
+    title: "A02:2021 Cryptographic Failures"
+    origin:
+      source: owasp
+      finding: A02:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0008
+      - KIT-0012
+  - id: PA-OWASP-03
+    title: "A03:2021 Injection"
+    origin:
+      source: owasp
+      finding: A03:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0004
+      - KIT-0003
+  - id: PA-OWASP-04
+    title: "A04:2021 Insecure Design"
+    origin:
+      source: owasp
+      finding: A04:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0005
+      - KIT-0025
+  - id: PA-OWASP-05
+    title: "A05:2021 Security Misconfiguration"
+    origin:
+      source: owasp
+      finding: A05:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0025
+      - KIT-0017
+  - id: PA-OWASP-06
+    title: "A06:2021 Vulnerable and Outdated Components"
+    origin:
+      source: owasp
+      finding: A06:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0017
+      - KIT-0025
+  - id: PA-OWASP-07
+    title: "A07:2021 Identification and Authentication Failures"
+    origin:
+      source: owasp
+      finding: A07:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0006
+  - id: PA-OWASP-08
+    title: "A08:2021 Software and Data Integrity Failures"
+    origin:
+      source: owasp
+      finding: A08:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0017
+      - KIT-0022
+  - id: PA-OWASP-09
+    title: "A09:2021 Security Logging and Monitoring Failures"
+    origin:
+      source: owasp
+      finding: A09:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0013
+  - id: PA-OWASP-10
+    title: "A10:2021 Server-Side Request Forgery"
+    origin:
+      source: owasp
+      finding: A10:2021
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "semgrep OWASP + osv-scanner + ZAP nuit (ADR-0025)"
+    kit_adr:
+      - KIT-0022

@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Medijob est la première app mobile de Victor ; la publication Apple est le point piégeux.
+Le projet client B (mobile + API) est la première app mobile de Victor ; la publication Apple est le point piégeux.
 
 ## Décision
 
@@ -30,3 +30,7 @@ Medijob est la première app mobile de Victor ; la publication Apple est le poin
 ## Références
 
 —
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

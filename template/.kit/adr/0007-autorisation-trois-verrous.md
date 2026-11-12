@@ -6,7 +6,7 @@
 
 ## Contexte
 
-« Le labo ne voit jamais les ventes » (ApoTrade), « une pharmacie ne voit que ses missions » (Medijob). Dans ApoData, l'isolation reposait uniquement sur le code applicatif, avec un compte superuser derrière.
+« Le labo ne voit jamais les ventes » (projet client A), « une pharmacie ne voit que ses missions » (projet client B). Dans le projet audité antérieur, l'isolation reposait uniquement sur le code applicatif, avec un compte superuser derrière.
 
 ## Décision
 
@@ -30,3 +30,7 @@ Les requêtes transverses (ex. groupement qui voit tout) passent par des policie
 ## Références
 
 F-01, BDD-29, BDD-30, BDD-32, A01-2021-01, A01-2021-05.
+
+## Historique
+
+- **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

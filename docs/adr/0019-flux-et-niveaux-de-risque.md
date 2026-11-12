@@ -17,9 +17,9 @@ Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `p
 
 | Niveau | Exemples | Traitement |
 |---|---|---|
-| 🟢 faible | UI, textes, styles, composants sans logique | CI verte + Bugbot sans bloquant → merge auto vers `dev` |
-| 🟡 normal | logique `core`, écran avec données | CI + Bugbot + revue d'intention par Victor |
-| 🔴 sensible | auth, permissions, RLS, schéma / migrations, paiements, données sensibles, intégrations | Bugbot effort élevé + revue détaillée obligatoire (CODEOWNERS) |
+| 🟢 faible | UI, textes, styles, composants sans logique | CI verte + `pr-review` sans bloquant → merge auto vers `dev` |
+| 🟡 normal | logique `core`, écran avec données | CI + `pr-review` + revue d'intention par Victor |
+| 🔴 sensible | auth, permissions, RLS, schéma / migrations, paiements, données sensibles, intégrations | `pr-review` approfondi + revue détaillée obligatoire (CODEOWNERS) |
 
 - Branches : `feature/*` → PR → `dev` (déploiement auto en staging) ; `dev` → `main` par release (suite complète) → prod après approbation.
 - Labels de triage conservés : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
@@ -27,7 +27,7 @@ Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `p
 
 ## Conséquences
 
-- Du code 🟢 arrive en staging sans lecture humaine ; filet : CI, Bugbot, recette, release approuvée.
+- Du code 🟢 arrive en staging sans lecture humaine ; filet : CI, skill `pr-review`, recette, release approuvée.
 
 ## Alternatives rejetées
 
@@ -41,3 +41,4 @@ Session 1 — contradictions doc ↔ réel. Harvest `docs/harvest/2026-11.md`.
 ## Historique
 
 - **2026-11-11** — harvest 2026-11 : abandon explicite de `docs/handoffs/` au profit des commentaires GitHub.
+- **2026-11-11** — remplacement de Bugbot par le skill `pr-review` (ADR-0018, demande explicite de Victor).
