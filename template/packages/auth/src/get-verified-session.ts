@@ -10,7 +10,10 @@ type SessionApi = {
       headers: Headers;
     }) => Promise<{
       user: { id: string; twoFactorEnabled?: boolean };
-      session: { activeOrganizationId?: string | null };
+      session: {
+        activeOrganizationId?: string | null;
+        twoFactorVerifiedAt?: Date | string | null;
+      };
     } | null>;
   };
 };
@@ -18,6 +21,7 @@ type SessionApi = {
 /**
  * Produce VerifiedSession from request headers.
  * Role + org reloaded from DB. 2FA state never taken from the client.
+ * Not exported from package index — only via createAuth().getVerifiedSession.
  */
 export async function getVerifiedSession(
   auth: SessionApi,
@@ -35,11 +39,9 @@ export async function getVerifiedSession(
   if (!membership) return null;
 
   const role = kit.mapOrgRole[membership.role] ?? membership.role;
-  if (
-    kit.rolesRequiring2fa.includes(role) &&
-    result.user.twoFactorEnabled !== true
-  ) {
-    return null;
+  if (kit.rolesRequiring2fa.includes(role)) {
+    if (result.user.twoFactorEnabled !== true) return null;
+    if (!result.session.twoFactorVerifiedAt) return null;
   }
 
   return mintVerifiedSession({

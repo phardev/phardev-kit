@@ -69,6 +69,13 @@ export function coreAuthOptions(
       expiresIn: kit.sessionMaxAgeSeconds,
       updateAge: kit.sessionIdleTimeoutSeconds,
       cookieCache: { enabled: false },
+      additionalFields: {
+        twoFactorVerifiedAt: {
+          type: "date" as const,
+          required: false,
+          input: false,
+        },
+      },
     },
     verification: { storeIdentifier: "hashed" as const },
     telemetry: { enabled: false as const },

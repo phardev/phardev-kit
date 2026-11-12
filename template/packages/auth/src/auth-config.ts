@@ -13,6 +13,8 @@ export type AuthKitConfig = {
   sessionMaxAgeSeconds: number;
   sessionIdleTimeoutSeconds: number;
   rolesRequiring2fa: readonly string[];
+  /** When false (default), trust-device cannot skip 2FA for gated roles. */
+  allowTrustedDevice: boolean;
   mapOrgRole: Readonly<Record<string, string>>;
   maxLoginFailures: number;
   lockoutDurationSeconds: number;
@@ -26,6 +28,7 @@ export const defaultAuthKitConfig: AuthKitConfig = {
   sessionMaxAgeSeconds: DEFAULT_SESSION_MAX_AGE_SECONDS,
   sessionIdleTimeoutSeconds: DEFAULT_SESSION_IDLE_SECONDS,
   rolesRequiring2fa: ["admin"],
+  allowTrustedDevice: false,
   mapOrgRole: {
     owner: "admin",
     admin: "admin",

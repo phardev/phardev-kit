@@ -26,6 +26,10 @@ export const authRateLimitLockoutSql = resolve(
   repoRoot,
   "template/packages/db/migrations/0004_auth_rate_limit_lockout.sql",
 );
+export const authSession2faSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0005_auth_session_2fa.sql",
+);
 export { POSTGRES_IMAGE };
 
 export const DB_HOST = "127.0.0.1";

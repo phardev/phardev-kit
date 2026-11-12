@@ -10,6 +10,7 @@ import {
   LOGIN,
   authRateLimitLockoutSql,
   authSchemaSql,
+  authSession2faSql,
   authTablesSql,
   authTwoFactorSql,
   bootstrapSql,
@@ -52,6 +53,7 @@ export async function bootstrapDisposableDb() {
     await sql.unsafe(readFileSync(authTablesSql, "utf8"));
     await sql.unsafe(readFileSync(authTwoFactorSql, "utf8"));
     await sql.unsafe(readFileSync(authRateLimitLockoutSql, "utf8"));
+    await sql.unsafe(readFileSync(authSession2faSql, "utf8"));
 
     const carrierByLogin = {
       kit_migrator: "migrator",

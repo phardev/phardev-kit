@@ -104,6 +104,11 @@ test("F-02: password-only sign-in yields no VerifiedSession until TOTP", async (
     "auth",
     `UPDATE auth.session SET active_organization_id = '${ORG}' WHERE user_id = '${USER}'`,
   );
+  const stamped = await psqlAs(
+    "auth",
+    `SELECT (two_factor_verified_at IS NOT NULL)::text FROM auth.session WHERE user_id = '${USER}' ORDER BY created_at DESC LIMIT 1`,
+  );
+  assert.match(stamped, /t|true/i, "TOTP must stamp two_factor_verified_at");
   const vs = await facade.getVerifiedSession(sessionHeaders);
   assert.ok(vs, "VerifiedSession after TOTP");
   assert.equal(vs.role, "admin");

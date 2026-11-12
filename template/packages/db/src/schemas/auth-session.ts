@@ -31,4 +31,12 @@ export const session = defineSchemaTable(authSchema, "session", {
       }),
     ),
   ),
+  twoFactorVerifiedAt: nullable("set only after server 2FA challenge")(
+    classify.interne(
+      timestamp("two_factor_verified_at", {
+        withTimezone: true,
+        mode: "date",
+      }),
+    ),
+  ),
 });

@@ -45,3 +45,6 @@ F-01, F-02, F-05, F-52, BE-02, BDD-31, BDD-33, BDD-34, A01-2021-09, A07-2021-02,
   - Session token en clair en base (BDD-34) : écart accepté, compensé par entropie élevée + idle 30 min / max 8 h + pas de `cookieCache` + schéma `auth` inaccessible au rôle `app`.
   - Identifiants de vérification : `storeIdentifier: "hashed"` quand supporté.
   - Invitations : expiration 48 h (configurable), usage unique, acceptation uniquement par utilisateur connecté au même e-mail.
+  - Pas de blocage dédié sur le reset password : compensé par rate limit BA en base + tokens de vérification hashés (`storeIdentifier: "hashed"`) + expiration courte.
+  - Ports `LeakedPasswordChecker` et `AuthEventSink` : interfaces + fake en test ; pas d'implémentation réelle en 4c (persistance audit / HIBP ou équivalent → 4d / Lot 6).
+  - 2FA au niveau session : `session.two_factor_verified_at` posé uniquement après challenge serveur (TOTP / backup) ; `rolesRequiring2fa` exigent cette date, pas seulement `user.twoFactorEnabled`. `allowTrustedDevice` = false par défaut.

@@ -56,3 +56,4 @@ AXO synthèse 3.2.3, BDD-33 à BDD-39, BE-14, doublons `data_inventorysnapshot`.
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
 - **2026-11-12** — Lot 4c : 6ᵉ schéma Postgres `auth`, rôle NOLOGIN `auth_svc`, tables Better Auth via `defineTable` / `defineSchemaTable`. `org_id` FK vers `auth.organization` (exception linter retirée). Isolation : `app` / `lecture` sans USAGE sur `auth` (pas d'accès hash / TOTP / tokens).
+- **2026-11-12** — `auth.member` / `auth.invitation` : pas de `updated_at`. Le plugin organization Better Auth 1.7 ne mappe que `createdAt` sur ces modèles (pas de `updatedAt` dans le schéma plugin) ; l'ajouter en colonne orpheline ne serait pas maintenu par BA sans hooks custom — reporté tant que BA ne l'expose pas.

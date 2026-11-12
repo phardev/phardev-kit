@@ -34,6 +34,8 @@ export const kitConfig = {
     sessionMaxAgeSeconds: 60 * 60 * 8,
     sessionIdleTimeoutSeconds: 60 * 30,
     rolesRequiring2fa: ["admin"] as readonly string[],
+    /** Trust-device cookie — off by default for rolesRequiring2fa. */
+    allowTrustedDevice: false,
     mapOrgRole: {
       owner: "admin",
       admin: "admin",

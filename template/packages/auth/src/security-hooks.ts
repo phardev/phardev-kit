@@ -6,11 +6,19 @@ import {
   recordLoginFailure,
 } from "./login-lockout.ts";
 import type { AuthEventSink } from "./ports.ts";
+import {
+  revokeUnverifiedSessions,
+  stampTwoFactorVerified,
+} from "./session-2fa.ts";
 
 type HookCtx = {
   body?: unknown;
+  path?: string;
   context: {
-    newSession?: { user: { id: string } } | null;
+    newSession?: {
+      user: { id: string; twoFactorEnabled?: boolean };
+      session: { id: string };
+    } | null;
     returned?: unknown;
   };
 };
@@ -57,14 +65,20 @@ export async function onSignInAfter(deps: Deps, ctx: HookCtx) {
 }
 
 export async function onTwoFactorAfter(deps: Deps, ctx: HookCtx) {
-  const session = ctx.context.newSession;
-  if (!session) return;
+  const bundle = ctx.context.newSession;
+  if (!bundle?.session) return;
+  await stampTwoFactorVerified(deps.authDb, bundle.session.id);
+  await revokeUnverifiedSessions(
+    deps.authDb,
+    bundle.user.id,
+    bundle.session.id,
+  );
   await deps.events?.emit({
     type: "two_factor_success",
-    userId: session.user.id,
+    userId: bundle.user.id,
   });
   await deps.events?.emit({
     type: "login_success",
-    userId: session.user.id,
+    userId: bundle.user.id,
   });
 }

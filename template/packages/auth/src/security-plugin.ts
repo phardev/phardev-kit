@@ -5,22 +5,13 @@ import { isLoginLocked } from "./login-lockout.ts";
 import type { AuthEventSink, LeakedPasswordChecker } from "./ports.ts";
 import { onSignInAfter, onTwoFactorAfter } from "./security-hooks.ts";
 
-/** Same message as Better Auth INVALID_EMAIL_OR_PASSWORD (anti-enum). */
 const INVALID_LOGIN = {
   message: "Invalid email or password",
   code: "INVALID_EMAIL_OR_PASSWORD",
 } as const;
-
 const SIGN_IN = "/sign-in/email";
-const PWD_PATHS = new Set([
-  "/sign-up/email",
-  "/change-password",
-  "/reset-password",
-]);
-const TF_OK = new Set([
-  "/two-factor/verify-totp",
-  "/two-factor/verify-backup-code",
-]);
+const PWD_PATHS = new Set(["/sign-up/email", "/change-password", "/reset-password"]);
+const TF_VERIFY = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
 
 export type SecurityDeps = {
   authDb: AuthDb;
@@ -74,6 +65,18 @@ export function securityPlugin(deps: SecurityDeps) {
             }
           }),
         },
+        {
+          matcher: (ctx: { path?: string }) =>
+            !!ctx.path && TF_VERIFY.has(ctx.path),
+          handler: createAuthMiddleware(async (ctx) => {
+            if (deps.kit.allowTrustedDevice) return;
+            const body = ctx.body as Record<string, unknown> | undefined;
+            if (!body || body.trustDevice !== true) return;
+            return {
+              context: { body: { ...body, trustDevice: false } },
+            };
+          }),
+        },
       ],
       after: [
         {
@@ -84,7 +87,7 @@ export function securityPlugin(deps: SecurityDeps) {
         },
         {
           matcher: (ctx: { path?: string }) =>
-            !!ctx.path && TF_OK.has(ctx.path),
+            !!ctx.path && TF_VERIFY.has(ctx.path),
           handler: createAuthMiddleware(async (ctx) => {
             await onTwoFactorAfter(deps, ctx);
           }),

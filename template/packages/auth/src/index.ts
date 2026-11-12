@@ -12,7 +12,6 @@ export {
 export { createAuth, type AuthFacade, type CreateAuthOptions } from "./create-auth.ts";
 export { decryptField, encryptField } from "./field-crypto.ts";
 export { loadAuthEnv, type AuthEnv } from "./env.ts";
-export { getVerifiedSession } from "./get-verified-session.ts";
 export type {
   AuthEvent,
   AuthEventSink,
