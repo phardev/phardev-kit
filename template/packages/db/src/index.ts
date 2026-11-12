@@ -58,6 +58,18 @@ export {
   analyticsSchema,
   appSchema,
   auditSchema,
+  authAccount,
+  authInvitation,
+  authMember,
+  authSchema,
+  authSession,
+  authTwoFactor,
+  authUser,
+  authVerification,
+  authRateLimit,
+  authLoginLockout,
   importSchema,
+  organization,
   refSchema,
 } from "./schema.ts";
+export * as authTables from "./schemas/auth-tables.ts";

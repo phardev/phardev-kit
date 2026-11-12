@@ -15,11 +15,11 @@ after(async () => {
   await closeDbHelpers();
 });
 
-test("carrier roles are NOLOGIN; app has no BYPASSRLS", async () => {
+test("carrier roles are NOLOGIN; app/auth_svc have no BYPASSRLS", async () => {
   const rows = await psqlSuper(`
 SELECT rolname, rolcanlogin::text, rolbypassrls::text
 FROM pg_roles
-WHERE rolname IN ('migrator', 'app', 'lecture')
+WHERE rolname IN ('migrator', 'app', 'lecture', 'auth_svc')
 ORDER BY rolname;
 `);
   const parsed = rows
@@ -36,6 +36,7 @@ ORDER BY rolname;
 
   assert.deepEqual(parsed, [
     { rolname: "app", rolcanlogin: "f", rolbypassrls: "f" },
+    { rolname: "auth_svc", rolcanlogin: "f", rolbypassrls: "f" },
     { rolname: "lecture", rolcanlogin: "f", rolbypassrls: "f" },
     { rolname: "migrator", rolcanlogin: "f", rolbypassrls: "f" },
   ]);
@@ -48,16 +49,17 @@ function normalizeBool(value) {
   return value;
 }
 
-test("five schemas exist and are owned by migrator; public revoked from PUBLIC", async () => {
+test("six schemas: five owned by migrator, auth by auth_svc; public revoked", async () => {
   const schemas = await psqlSuper(`
 SELECT nspname, pg_get_userbyid(nspowner)
 FROM pg_namespace
-WHERE nspname IN ('app', 'ref', 'import', 'analytics', 'audit')
+WHERE nspname IN ('app', 'ref', 'import', 'analytics', 'audit', 'auth')
 ORDER BY nspname;
 `);
   assert.match(schemas, /analytics\|migrator/);
   assert.match(schemas, /app\|migrator/);
   assert.match(schemas, /audit\|migrator/);
+  assert.match(schemas, /auth\|auth_svc/);
   assert.match(schemas, /import\|migrator/);
   assert.match(schemas, /ref\|migrator/);
 

@@ -10,7 +10,7 @@ Les deux failles critiques du projet audité antérieur étaient des failles d'a
 
 ## Décision
 
-- **Better Auth**, open source, données dans le Postgres du projet ; plugins organizations, 2FA, admin ; web + Expo.
+- **Better Auth**, open source, données dans le Postgres du projet ; plugins organizations, 2FA ; web + Expo (Expo en v1.1).
 - Encapsulée dans `packages/auth` : `core` et `apps/*` ne dépendent jamais de Better Auth directement.
 - Socle verrouillé par le kit :
   - l'état de session (2FA validée, rôle, tenant) est relu **uniquement côté serveur**, jamais accepté du client ;
@@ -19,6 +19,7 @@ Les deux failles critiques du projet audité antérieur étaient des failles d'a
   - politique de mots de passe + vérification contre les mots de passe fuités ;
   - journal des événements d'auth + alertes (échecs répétés, accès refusés) ;
   - un seul système d'utilisateurs.
+- **Pas** de plugin `admin` Better Auth (routes d'impersonation / liste users / ban HTTP) — lockout login via table kit `auth.login_lockout`.
 
 ## Conséquences
 
@@ -32,8 +33,18 @@ Les deux failles critiques du projet audité antérieur étaient des failles d'a
 
 ## Références
 
-F-01, F-02, F-05, F-52, BE-02, BDD-31, BDD-33, A01-2021-09, A07-2021-02, A09-2021-01.
+F-01, F-02, F-05, F-52, BE-02, BDD-31, BDD-33, BDD-34, A01-2021-09, A07-2021-02, A09-2021-01.
 
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-12** — Lot 4c (`packages/auth`, Better Auth **1.7.21**). Écarts acceptés :
+  - Cookies : préfixe `__Secure-` (pas `__Host-` — limitation BA) ; compensé par Secure + HttpOnly + SameSite=Lax + Path=/ + pas de Domain.
+  - Codes de secours : chiffrés (AES-GCM `AUTH_FIELD_ENCRYPTION_KEY`), pas hash one-way (BA n'expose que encrypt/decrypt).
+  - TOTP : chiffré avec `BETTER_AUTH_SECRET` (pas de hook clé dédiée propre) — `totpUsesBetterAuthSecret` ; rotation = réenrôlement, runbook `template/docs/runbooks/rotation-secret-auth.md`.
+  - Session token en clair en base (BDD-34) : écart accepté, compensé par entropie élevée + idle 30 min / max 8 h + pas de `cookieCache` + schéma `auth` inaccessible au rôle `app`.
+  - Identifiants de vérification : `storeIdentifier: "hashed"` quand supporté.
+  - Invitations : expiration 48 h (configurable), usage unique, acceptation uniquement par utilisateur connecté au même e-mail.
+  - Pas de blocage dédié sur le reset password : compensé par rate limit BA en base + tokens de vérification hashés (`storeIdentifier: "hashed"`) + expiration courte.
+  - Ports `LeakedPasswordChecker` et `AuthEventSink` : interfaces + fake en test ; pas d'implémentation réelle en 4c (persistance audit / HIBP ou équivalent → 4d / Lot 6).
+  - 2FA au niveau session : `session.two_factor_verified_at` posé uniquement après challenge serveur (TOTP / backup) ; `rolesRequiring2fa` exigent cette date, pas seulement `user.twoFactorEnabled`. `allowTrustedDevice` = false par défaut.

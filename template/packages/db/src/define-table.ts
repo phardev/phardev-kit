@@ -61,12 +61,14 @@ export function transferColumnMeta(
 
 /**
  * pgTable + metadata transfer so the schema linter can read classify/nullable.
+ * Returns `any` for column access (`.id`) — drizzle generics fight classify wrappers.
  */
 export function defineTable<T extends ColumnBuilders>(
   name: string,
   columns: T,
   extraConfig?: (self: T) => PgTableExtraConfigValue[],
-): PgTable {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
   const table = (
     extraConfig
       ? pgTable(name, columns as never, extraConfig as never)
@@ -85,7 +87,8 @@ export function defineSchemaTable<T extends ColumnBuilders>(
   name: string,
   columns: T,
   extraConfig?: (self: T) => PgTableExtraConfigValue[],
-): PgTable {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
   const table = (
     extraConfig
       ? schema.table(name, columns as never, extraConfig as never)

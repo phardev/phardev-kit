@@ -10,6 +10,26 @@ export const bootstrapSql = resolve(
   repoRoot,
   "template/packages/db/migrations/0000_bootstrap.sql",
 );
+export const authSchemaSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0001_auth_schema.sql",
+);
+export const authTablesSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0002_auth_tables.sql",
+);
+export const authTwoFactorSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0003_auth_two_factor.sql",
+);
+export const authRateLimitLockoutSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0004_auth_rate_limit_lockout.sql",
+);
+export const authSession2faSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0005_auth_session_2fa.sql",
+);
 export { POSTGRES_IMAGE };
 
 export const DB_HOST = "127.0.0.1";
@@ -22,6 +42,7 @@ export const LOGIN = {
   migrator: "kit_migrator",
   app: "kit_app",
   lecture: "kit_lecture",
+  auth: "kit_auth",
 };
 
 /**

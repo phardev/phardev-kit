@@ -10,6 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const aliases = {
   "@repo/db": join(root, "template/packages/db/src/index.ts"),
   "@repo/core": join(root, "template/packages/core/src/index.ts"),
+  "@repo/auth": join(root, "template/packages/auth/src/index.ts"),
 };
 
 /**

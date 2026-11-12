@@ -17,11 +17,14 @@
     "generate:local": "node scripts/generate-local.mjs",
     "test": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/**/*.test.mjs'",
     "test:db": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/db/**/*.test.mjs'",
-    "test:core": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/core/**/*.test.mjs'"
+    "test:core": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/core/**/*.test.mjs'",
+    "test:auth": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/auth/**/*.test.mjs'"
   },
   "devDependencies": {
+    "@better-auth/drizzle-adapter": "1.7.21",
     "@eslint/js": "9.27.0",
     "@types/node": "22.15.29",
+    "better-auth": "1.7.21",
     "drizzle-orm": "0.45.4",
     "eslint": "9.27.0",
     "globals": "17.14.0",

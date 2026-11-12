@@ -21,6 +21,7 @@ Le schéma du projet audité antérieur a été construit au fil des features. L
 | `import` | données brutes importées, avant validation |
 | `analytics` | modèle en étoile (faits + dimensions), alimenté par `apps/worker`, faits partitionnés par mois |
 | `audit` | journal d'audit (ADR-0008) |
+| `auth` | identité, sessions, secrets auth — propriétaire `auth_svc` (Lot 4c / ADR-0006) |
 
 Imports : `import` → validation Zod → `app`, avec clés métier uniques (réimport idempotent).
 
@@ -54,3 +55,5 @@ AXO synthèse 3.2.3, BDD-33 à BDD-39, BE-14, doublons `data_inventorysnapshot`.
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-12** — Lot 4c : 6ᵉ schéma Postgres `auth`, rôle NOLOGIN `auth_svc`, tables Better Auth via `defineTable` / `defineSchemaTable`. `org_id` FK vers `auth.organization` (exception linter retirée). Isolation : `app` / `lecture` sans USAGE sur `auth` (pas d'accès hash / TOTP / tokens).
+- **2026-11-12** — `auth.member` / `auth.invitation` : pas de `updated_at`. Le plugin organization Better Auth 1.7 ne mappe que `createdAt` sur ces modèles (pas de `updatedAt` dans le schéma plugin) ; l'ajouter en colonne orpheline ne serait pas maintenu par BA sans hooks custom — reporté tant que BA ne l'expose pas.

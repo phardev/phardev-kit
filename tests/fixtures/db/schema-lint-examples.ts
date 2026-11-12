@@ -53,8 +53,15 @@ export const docsOk = requireForceRls(
   ).enableRLS(),
 );
 
-/** org_id without FK — allowed until Lot 4c (temporary fk-required exception). */
+/** org_id without FK — must fail fk-required (exception removed in Lot 4c). */
 export const missingFk = defineTable("missing_fk", {
+  id: pkUuidV7(),
+  org_id: classify.interne(uuid("org_id").notNull()),
+  ...timestamps(),
+});
+
+/** orgId() helper wires FK to auth.organization. */
+export const orgIdHelperOk = defineTable("org_id_helper_ok", {
   id: pkUuidV7(),
   org_id: orgId(),
   ...timestamps(),
