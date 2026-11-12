@@ -11,6 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **Lot 4d (protection des données, KIT-0008 partiel)** : `KeyProvider` (Local + AwsKms fake), chiffrement enveloppe colonnes `sensible` (AAD, cache DEK, rotation), codes de secours via KeyProvider, `audit.audit_log` ajout seul + écritures auto (`defineAction`, auth, lectures sensibles), logger pino + redaction classification, linter tenant par FK organisations (Closes #24) ; KMS réel / Object Lock / restore → Lot 8
 - **Lot 4c (`packages/auth`)** : Better Auth **1.7.21** encapsulé (`createAuth` / `getVerifiedSession`), schéma Postgres `auth` + rôle `auth_svc`, organisation = cible FK `org_id`, 2FA (F-02) + codes de secours chiffrés, rate limit DB, lockout login kit (`login_lockout`), anti-énumération, `LeakedPasswordChecker` / `AuthEventSink` / `EmailSender`, runbook rotation `BETTER_AUTH_SECRET`
 - **Lot 4b (`packages/core`)** : `createCore` typé (`defineAction` / `definePublicAction`, `VerifiedSession` brandée, `runMatrix` + glob `project/actions/**`), erreurs `ValidationError` / `ForbiddenError` / `NotFoundError`, whitelist publique vérifiée au premier `run()` (mémorisée), `paginationSchema` + limite taille input (KIT-0016), lint interdiction `@repo/db` depuis `apps/*` et casts `VerifiedSession` hors mint
 - `@types/node` dans `@repo/config` (types Node pour le monorepo généré ; justifié par `node:fs` / matrix-load)

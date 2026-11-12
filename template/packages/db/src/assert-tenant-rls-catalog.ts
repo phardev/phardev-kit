@@ -1,7 +1,6 @@
 /**
- * Verify FORCE RLS in the live Postgres catalog (ADR-0007).
- * Metadata-only checks are not enough — tables with org_id must have
- * relrowsecurity + relforcerowsecurity and at least one pg_policies row.
+ * Verify FORCE RLS in the live Postgres catalog (ADR-0007 / #24).
+ * Tenant tables: column org_id OR FK to auth.organization.
  */
 
 export type TenantRlsCatalogIssue = {
@@ -23,7 +22,7 @@ type CatalogRow = {
   policy_count: number | string | bigint;
 };
 
-/** SQL that lists every table with an org_id column and its RLS flags. */
+/** Lists tenant tables (org_id column OR FK → auth.organization) + RLS flags. */
 export const TENANT_RLS_CATALOG_SQL = `
 SELECT
   n.nspname AS schema_name,
@@ -38,13 +37,28 @@ SELECT
   ) AS policy_count
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
-JOIN pg_attribute a
-  ON a.attrelid = c.oid
- AND a.attname = 'org_id'
- AND NOT a.attisdropped
- AND a.attnum > 0
 WHERE c.relkind = 'r'
-  AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+  AND n.nspname NOT IN ('pg_catalog', 'information_schema', 'auth')
+  AND (
+    EXISTS (
+      SELECT 1
+      FROM pg_attribute a
+      WHERE a.attrelid = c.oid
+        AND a.attname = 'org_id'
+        AND NOT a.attisdropped
+        AND a.attnum > 0
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM pg_constraint con
+      JOIN pg_class ft ON ft.oid = con.confrelid
+      JOIN pg_namespace fn ON fn.oid = ft.relnamespace
+      WHERE con.conrelid = c.oid
+        AND con.contype = 'f'
+        AND fn.nspname = 'auth'
+        AND ft.relname = 'organization'
+    )
+  )
 ORDER BY n.nspname, c.relname;
 `;
 

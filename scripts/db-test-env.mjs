@@ -30,6 +30,10 @@ export const authSession2faSql = resolve(
   repoRoot,
   "template/packages/db/migrations/0005_auth_session_2fa.sql",
 );
+export const auditLogSql = resolve(
+  repoRoot,
+  "template/packages/db/migrations/0006_audit_log.sql",
+);
 export { POSTGRES_IMAGE };
 
 export const DB_HOST = "127.0.0.1";

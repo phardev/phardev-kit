@@ -1,18 +1,19 @@
-import { withTenant, type Sql } from "@repo/db";
+import type { AuditWriter, Sql } from "@repo/db";
 import type { z } from "zod";
-import { assertInputSize } from "./input-size.ts";
-import { parseInput, parseOutput } from "./parse.ts";
-import { assertPermitted } from "./permissions.ts";
 import type { ReadyGate } from "./ready-gate.ts";
 import type { ActionRegistry } from "./registry.ts";
-import type { VerifiedSession } from "./session.ts";
+import { runPrivateAction } from "./run-private.ts";
 import type {
   ActionContext,
   CoreLimits,
   PrivateAction,
 } from "./types.ts";
 
-type PrivateOpts<TInput extends z.ZodType, TOutput extends z.ZodType, TRole extends string> = {
+type PrivateOpts<
+  TInput extends z.ZodType,
+  TOutput extends z.ZodType,
+  TRole extends string,
+> = {
   name: string;
   input: TInput;
   output: TOutput;
@@ -30,6 +31,7 @@ type PrivateDeps = {
   limits: Required<Pick<CoreLimits, "maxInputBytes">>;
   registry: ActionRegistry;
   ready: ReadyGate;
+  audit?: AuditWriter | undefined;
 };
 
 export function registerPrivateAction<
@@ -53,24 +55,8 @@ export function registerPrivateAction<
     name: opts.name,
     permission: opts.permission,
     kind: "private",
-    async run(rawInput: unknown, session: VerifiedSession<TRole>) {
-      deps.ready.ensureReady();
-      assertInputSize(rawInput, deps.limits.maxInputBytes);
-      assertPermitted(session.role, opts.permission, deps.permissions);
-      const input = parseInput(opts.input, rawInput);
-      return withTenant(deps.db, session.orgId, session.role, async (tx) => {
-        const ctx: ActionContext<TRole> = {
-          actor: {
-            userId: session.userId,
-            orgId: session.orgId,
-            role: session.role,
-          },
-          tx,
-        };
-        const rawOut = await opts.handler(input, ctx);
-        return parseOutput(opts.output, rawOut);
-      });
-    },
+    run: (rawInput, session) =>
+      runPrivateAction(deps, opts, rawInput, session),
   };
 
   deps.registry.privateActions.set(opts.name, action);

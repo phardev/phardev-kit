@@ -137,3 +137,31 @@ test("rule tenant-rls (enable + force + policy): fail and ok", () => {
     JSON.stringify(ok.issues),
   );
 });
+
+test("#24: FK to auth.organization under organization_id triggers tenant rules", () => {
+  const bad = lintSchema([fx.tenantByOrganizationIdNoRls]);
+  assert.ok(
+    bad.issues.some((i) => i.rule === "tenant-rls"),
+    JSON.stringify(bad.issues),
+  );
+
+  const ok = lintSchema([fx.tenantByOrganizationIdOk]);
+  assert.equal(
+    ok.issues.some(
+      (i) => i.rule === "tenant-rls" || i.rule === "tenant-timestamps",
+    ),
+    false,
+    JSON.stringify(ok.issues),
+  );
+});
+
+test("#24: table without org FK keeps non-tenant behaviour", () => {
+  const result = lintSchema([fx.refOk]);
+  assert.equal(
+    result.issues.some(
+      (i) => i.rule === "tenant-rls" || i.rule === "tenant-timestamps",
+    ),
+    false,
+    JSON.stringify(result.issues),
+  );
+});

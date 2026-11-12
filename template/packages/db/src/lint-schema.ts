@@ -7,6 +7,7 @@ import {
   isDefinedTable,
   isPkUuidV7,
 } from "./meta.ts";
+import { isTenantTable } from "./tenant-table.ts";
 
 export type LintIssue = {
   rule: string;
@@ -60,7 +61,7 @@ export function lintSchema(tables: PgTable[]): LintResult {
     }
 
     const columnNames = new Set(cfg.columns.map((c) => c.name));
-    const hasOrgId = columnNames.has("org_id");
+    const tenant = isTenantTable(table);
 
     const pkColumns = cfg.columns.filter((c) => c.primary);
     if (pkColumns.length === 0) {
@@ -82,13 +83,13 @@ export function lintSchema(tables: PgTable[]): LintResult {
       }
     }
 
-    if (hasOrgId) {
+    if (tenant) {
       if (!columnNames.has("created_at") || !columnNames.has("updated_at")) {
         issues.push({
           rule: "tenant-timestamps",
           table: label,
           message:
-            "tenant table (org_id) must have created_at and updated_at (timestamptz)",
+            "tenant table (FK to auth.organization or org_id) must have created_at and updated_at (timestamptz)",
         });
       }
 
@@ -96,7 +97,8 @@ export function lintSchema(tables: PgTable[]): LintResult {
         issues.push({
           rule: "tenant-rls",
           table: label,
-          message: "table with org_id must ENABLE ROW LEVEL SECURITY",
+          message:
+            "tenant table must ENABLE ROW LEVEL SECURITY",
         });
       }
       if (!hasForceRls(table)) {
@@ -104,14 +106,14 @@ export function lintSchema(tables: PgTable[]): LintResult {
           rule: "tenant-rls",
           table: label,
           message:
-            "table with org_id must FORCE ROW LEVEL SECURITY (markForceRls / requireForceRls)",
+            "tenant table must FORCE ROW LEVEL SECURITY (markForceRls / requireForceRls)",
         });
       }
       if (cfg.policies.length === 0) {
         issues.push({
           rule: "tenant-rls",
           table: label,
-          message: "table with org_id must declare at least one RLS policy",
+          message: "tenant table must declare at least one RLS policy",
         });
       }
     }

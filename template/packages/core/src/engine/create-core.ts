@@ -51,6 +51,7 @@ export function createCore<
           limits,
           registry,
           ready,
+          audit: opts.audit,
         },
         actionOpts,
       ),

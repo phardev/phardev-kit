@@ -54,9 +54,13 @@ export {
   tenantOrgSql,
 } from "./rls.ts";
 export { requireDatabaseUrl } from "./require-database-url.ts";
+export { isTenantTable } from "./tenant-table.ts";
+export { createLogger } from "./logger/create-logger.ts";
+export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
   analyticsSchema,
   appSchema,
+  auditLog,
   auditSchema,
   authAccount,
   authInvitation,
@@ -73,3 +77,24 @@ export {
   refSchema,
 } from "./schema.ts";
 export * as authTables from "./schemas/auth-tables.ts";
+export {
+  createAwsKmsKeyProvider,
+  createLocalKeyProvider,
+  createSensitiveCrypto,
+  createSensitiveReadCollector,
+  fieldAad,
+  generateMasterKeyBase64,
+  parseMasterKeyBase64,
+  type KeyProvider,
+  type SensitiveCrypto,
+  type SensitiveFieldRef,
+  type SensitiveReadCollector,
+  type SensitiveReadSummary,
+} from "./crypto/index.ts";
+export {
+  AUDIT_META_KEYS,
+  createAuditWriter,
+  parseAuditMeta,
+  type AuditEntry,
+  type AuditWriter,
+} from "./audit/index.ts";

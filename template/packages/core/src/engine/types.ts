@@ -1,4 +1,4 @@
-import type { TransactionSql } from "@repo/db";
+import type { SensitiveReadCollector, TransactionSql } from "@repo/db";
 import type { z } from "zod";
 import type { VerifiedSession } from "./session.ts";
 
@@ -15,6 +15,8 @@ export type ActionContext<TRole extends string = string> = {
     role: TRole;
   };
   tx: TransactionSql;
+  /** Shared with createSensitiveCrypto({ reads }) — one audit line per action. */
+  sensitiveReads: SensitiveReadCollector;
 };
 
 export type PrivateAction<TOut, TRole extends string = string> = {

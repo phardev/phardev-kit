@@ -1,46 +1,68 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import {
+  createLocalKeyProvider,
+  createSensitiveCrypto,
+  parseMasterKeyBase64,
+  type KeyProvider,
+  type SensitiveCrypto,
+  type SensitiveFieldRef,
+} from "@repo/db";
 
-const ALGO = "aes-256-gcm";
-const IV_LEN = 12;
-const TAG_LEN = 16;
-const PREFIX = "phardev-v1:";
+/** Fixed AAD binding for Better Auth backup-code store (no row id in BA API). */
+export const BACKUP_CODES_REF: SensitiveFieldRef = {
+  schema: "auth",
+  table: "two_factor",
+  column: "backup_codes",
+  rowId: "store",
+};
 
-function keyBytes(secret: string): Buffer {
-  return createHash("sha256").update(secret, "utf8").digest();
-}
+export const DEFAULT_LOCAL_KEY_ID = "local-v1";
 
-/** Encrypt UTF-8 plaintext with AUTH_FIELD_ENCRYPTION_KEY (AES-256-GCM). */
-export function encryptField(secret: string, plaintext: string): string {
-  const iv = randomBytes(IV_LEN);
-  const cipher = createCipheriv(ALGO, keyBytes(secret), iv);
-  const enc = Buffer.concat([
-    cipher.update(plaintext, "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return PREFIX + Buffer.concat([iv, tag, enc]).toString("base64url");
-}
-
-/** Decrypt a value produced by encryptField. */
-export function decryptField(secret: string, payload: string): string {
-  if (!payload.startsWith(PREFIX)) {
-    throw new Error("field crypto: unknown envelope");
+/** Build LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY (32-byte base64). */
+export function localKeyProviderFromMasterKey(
+  masterKeyBase64: string,
+  currentKeyId = DEFAULT_LOCAL_KEY_ID,
+  previousKeys: Readonly<Record<string, string>> = {},
+): KeyProvider {
+  const keys: Record<string, Uint8Array> = {
+    [currentKeyId]: parseMasterKeyBase64(masterKeyBase64),
+  };
+  for (const [id, raw] of Object.entries(previousKeys)) {
+    keys[id] = parseMasterKeyBase64(raw);
   }
-  const raw = Buffer.from(payload.slice(PREFIX.length), "base64url");
-  const iv = raw.subarray(0, IV_LEN);
-  const tag = raw.subarray(IV_LEN, IV_LEN + TAG_LEN);
-  const data = raw.subarray(IV_LEN + TAG_LEN);
-  const decipher = createDecipheriv(ALGO, keyBytes(secret), iv);
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(data), decipher.final()]).toString(
-    "utf8",
-  );
+  return createLocalKeyProvider({ keys, currentKeyId });
+}
+
+export function sensitiveCryptoFromMasterKey(
+  masterKeyBase64: string,
+): SensitiveCrypto {
+  return createSensitiveCrypto(localKeyProviderFromMasterKey(masterKeyBase64));
+}
+
+/** Encrypt backup-codes payload via KeyProvider envelope + AAD. */
+export async function encryptBackupCodes(
+  masterKeyBase64: string,
+  plaintext: string,
+): Promise<string> {
+  const crypto = sensitiveCryptoFromMasterKey(masterKeyBase64);
+  return crypto.encrypt(plaintext, BACKUP_CODES_REF);
+}
+
+/** Decrypt backup-codes payload produced by encryptBackupCodes / store. */
+export async function decryptBackupCodes(
+  masterKeyBase64: string,
+  ciphertext: string,
+): Promise<string> {
+  const crypto = sensitiveCryptoFromMasterKey(masterKeyBase64);
+  return crypto.decrypt(ciphertext, BACKUP_CODES_REF);
 }
 
 /** Backup-code storage pair for Better Auth twoFactor plugin. */
-export function backupCodeStore(fieldKey: string) {
+export function backupCodeStore(provider: KeyProvider) {
+  const crypto = createSensitiveCrypto(provider);
   return {
-    encrypt: async (token: string) => encryptField(fieldKey, token),
-    decrypt: async (token: string) => decryptField(fieldKey, token),
+    encrypt: async (token: string) =>
+      crypto.encrypt(token, BACKUP_CODES_REF),
+    decrypt: async (token: string) =>
+      crypto.decrypt(token, BACKUP_CODES_REF),
   };
 }
