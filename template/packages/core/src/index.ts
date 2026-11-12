@@ -1,5 +1,31 @@
 /**
- * packages/core — règles métier et d'autorisation pures (ADR-0003).
- * Stub Lot 0 : aucun import Next/Hono/HTTP.
+ * packages/core — métier et autorisation pures (ADR-0003, ADR-0007).
+ * Public API only — test-session is not exported (import lint + package exports).
  */
-export const coreReady = true as const;
+export type { CoreApi, CreateCoreOptions } from "./engine/core-api.ts";
+export { createCore } from "./engine/create-core.ts";
+export {
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "./engine/errors.ts";
+export { DEFAULT_MAX_INPUT_BYTES } from "./engine/input-size.ts";
+export type {
+  MatrixExpectation,
+  MatrixVerdict,
+  RunMatrixOptions,
+} from "./engine/matrix.ts";
+export {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  paginationSchema,
+} from "./engine/pagination.ts";
+export type { PermissionsTable } from "./engine/permissions.ts";
+export type { VerifiedSession } from "./engine/session.ts";
+export type {
+  ActionContext,
+  CoreLimits,
+  InferPerms,
+  PrivateAction,
+  PublicAction,
+} from "./engine/types.ts";

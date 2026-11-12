@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **Lot 4b (`packages/core`)** : `createCore` typé (`defineAction` / `definePublicAction`, `VerifiedSession` brandée, `runMatrix` + glob `project/actions/**`), erreurs `ValidationError` / `ForbiddenError` / `NotFoundError`, whitelist publique vérifiée au premier `run()` (mémorisée), `paginationSchema` + limite taille input (KIT-0016), lint interdiction `@repo/db` depuis `apps/*` et casts `VerifiedSession` hors mint
+- `@types/node` dans `@repo/config` (types Node pour le monorepo généré ; justifié par `node:fs` / matrix-load)
 - **Lot 3 (pré-audit)** : `.kit/pre-audit/grille.yaml` (findings audits A/B + OWASP A01–A10), skills Phardev `pre-audit` et `prod-ready`, scripts AWS lecture seule `.kit/scripts/prod-ready/`
 - Anonymisation docs (clients / cabinets d’audit) ; préfixe findings `AXO-*` → `B-*`
 - **Lot 4a (`packages/db`)** : Drizzle + postgres.js, bootstrap SQL (rôles NOLOGIN `migrator` / `app` / `lecture`, 5 schémas, `ALTER DEFAULT PRIVILEGES`), helpers colonnes / classification / `nullable` / RLS / `withTenant` (set_config lié + validation UUID zod + `appRoles` via `kit.config.ts`), linter de schéma (`defineTable` obligatoire, FK, types, classification, RLS FORCE, `pk-uuid-v7`), Postgres jetable Docker (`db:test:up` / `:down`, port 54329) ; vérif FORCE RLS via catalogue Postgres ; `lint:schema` branché dans `turbo` lint
@@ -22,6 +24,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre fournisseur ; pas de coût supplémentaire)
 - CI kit : mot de passe DB de test généré (`openssl rand`), image Postgres figée (17.7 + digest), plus de service GHA hardcodé
+- `kit.lock` verrouille aussi `packages/core/src/engine/**` (socle core, ADR-0020) ; `project/**` reste libre
 
 
 ## [0.2.0] — 2026-11-11

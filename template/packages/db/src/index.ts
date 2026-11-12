@@ -4,7 +4,12 @@ export {
   TenantContextError,
   withTenant,
 } from "./client.ts";
-export type { CreateDbOptions, Sql, WithTenantFn } from "./client.ts";
+export type {
+  CreateDbOptions,
+  Sql,
+  TransactionSql,
+  WithTenantFn,
+} from "./client.ts";
 export { classify } from "./classification.ts";
 export { nullable, orgId, pkUuidV7, timestamps } from "./columns.ts";
 export {

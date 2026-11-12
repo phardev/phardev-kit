@@ -49,6 +49,8 @@ export const LOCKED_PREFIXES = [
   ".kit/skills/",
   ".kit/pre-audit/",
   ".github/ISSUE_TEMPLATE/",
+  // Lot 4b — socle core (ADR-0020) ; project/** reste libre
+  "packages/core/src/engine/",
 ];
 
 export const LOCKED_FILES = [
