@@ -1,0 +1,13 @@
+{
+  "extends": "../../../template/packages/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@repo/db": ["../../../template/packages/db/src/index.ts"],
+      "@repo/core": ["../../../template/packages/core/src/index.ts"]
+    }
+  },
+  "files": ["./unbranded-session-reject.ts"]
+}

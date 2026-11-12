@@ -1,0 +1,34 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { resetAppRolesForTests } from "../../template/packages/db/src/roles.ts";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+export const repoRoot = join(__dirname, "../..");
+export const templateRoot = join(repoRoot, "template");
+export const eslintFixtures = join(repoRoot, "eslint-fixtures/core");
+
+/** Mock db — begin must not run for permission/validation short-circuits. */
+export function mockDbNever() {
+  return {
+    begin: async () => {
+      throw new Error("db.begin must not run");
+    },
+  };
+}
+
+/**
+ * Mock db for handlers that do not query — satisfies withTenant set_config calls.
+ * @returns {import("../../template/packages/db/src/client.ts").Sql}
+ */
+export function mockDbOk() {
+  return {
+    begin: async (fn) => {
+      const tx = async () => [{ set_config: "ok" }];
+      return fn(tx);
+    },
+  };
+}
+
+export function resetCoreTestRoles() {
+  resetAppRolesForTests();
+}

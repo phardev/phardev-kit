@@ -32,6 +32,12 @@ export function createProjectFixture() {
   mkdirSync(join(dir, "docs", "reference"), { recursive: true });
   mkdirSync(join(dir, "apps"), { recursive: true });
   mkdirSync(join(dir, "packages"), { recursive: true });
+  // Lot 4b — engine paths are locked outside .kit/ (ADR-0020)
+  cpSync(
+    join(templateRoot, "packages/core/src/engine"),
+    join(dir, "packages/core/src/engine"),
+    { recursive: true },
+  );
   return dir;
 }
 

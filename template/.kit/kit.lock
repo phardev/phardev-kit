@@ -113,6 +113,24 @@
     ".kit/skills/pocock/triage/OUT-OF-SCOPE.md": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d",
     ".kit/skills/pocock/triage/SKILL.md": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
     ".kit/skills/pocock/triage/agents/openai.yaml": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
-    ".kit/skills/vendor/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ".kit/skills/vendor/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "packages/core/src/engine/core-api.ts": "492397e4dd41a9a974b51a6b87ad69d56f3bba90a1ab51724e248846ca46dd18",
+    "packages/core/src/engine/create-core.ts": "f33d6534ea7d7978ea57ee0ed000e448b2b9be2894d22083dbb2aeb38ea88532",
+    "packages/core/src/engine/define-private.ts": "acaee53a3f01f722a511d77657726375aaa76bde776ebc1a5dcca90fd88e419b",
+    "packages/core/src/engine/define-public.ts": "dd6361963c2af545f5cf37872b727bbde0ee0cf0ddd346a7346c64aeb639aad2",
+    "packages/core/src/engine/errors.ts": "f1567f69be084da832f0dce9045b8eec871921fd0e719ede1d546e761f20dca7",
+    "packages/core/src/engine/input-size.ts": "49706c5ba38db847af88661f755f509b81b051c5307828bba569ae61ece66baf",
+    "packages/core/src/engine/matrix-expect.ts": "0913272797541884b7a0c4c4846ad262a7a83504338279e09fe4baade96cb13d",
+    "packages/core/src/engine/matrix-load.ts": "8f398969387ce4900360320e38cba86fe27f740d3c678d55c22732dfd5f6c40b",
+    "packages/core/src/engine/matrix.ts": "abd1854a28865179238b7c8b31341a852c17714072340cebfbb02f273522135d",
+    "packages/core/src/engine/pagination.ts": "88619364ec0f9c342dd2b58fa5c78b23a9256c0d01695a3881a6d9cf79404589",
+    "packages/core/src/engine/parse.ts": "a9b1b733322afca20ecd01bd8938c90644e5b2e31537b7fe5c67a5396b69232c",
+    "packages/core/src/engine/permissions.ts": "7edc615321154eb56abf4aff9013f9c1ecda0d6fd87f0d081c9b89dce8afb397",
+    "packages/core/src/engine/ready-gate.ts": "25ae555968a36285258d4a537b3b90f2110925310ce49cf22e996569839acdf0",
+    "packages/core/src/engine/registry.ts": "e463911763abc85dc9a7865b6e2030f37ad9812937bbba89f0a8d965041be555",
+    "packages/core/src/engine/session.ts": "a8ab6380839d65495402c69b41aac4b4ba5cf0f8ea3757a63489e03c45d486e5",
+    "packages/core/src/engine/test-session.ts": "913a4dd3f5a3fbfcbd30726e24fb2f0ab93d24b3082d62ef7e0ddb2fa2526c94",
+    "packages/core/src/engine/types.ts": "61106c9c91bc326f83254e825b209ab39425052640e0d1ac6c078d650455d32b",
+    "packages/core/src/engine/whitelist.ts": "452354fef2ef28847ade0dbf40f4ebe5296113303b8b17fbacfd06052bc596d9"
   }
 }

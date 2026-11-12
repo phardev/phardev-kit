@@ -35,7 +35,12 @@ before(async () => {
   resetAppRolesForTests();
   configureAppRoles(["member", "admin", "auditor"]);
   await syncLoginPasswords();
-  await psqlAs("migrator", fixtureSql);
+  try {
+    await psqlAs("migrator", fixtureSql);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!/already exists/i.test(msg)) throw err;
+  }
 
   const client = await import("../../template/packages/db/src/client.ts");
   withTenant = client.withTenant;

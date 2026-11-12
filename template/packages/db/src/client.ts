@@ -16,6 +16,7 @@ export type CreateDbOptions = {
 };
 
 export type Sql = ReturnType<typeof postgres>;
+export type TransactionSql = postgres.TransactionSql;
 
 const DEFAULT_MAX = 10;
 const DEFAULT_PREPARE = true;
