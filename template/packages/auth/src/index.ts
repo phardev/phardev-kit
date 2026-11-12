@@ -9,6 +9,11 @@ export {
   DEFAULT_VERIFICATION_EXPIRES_SECONDS,
   type AuthKitConfig,
 } from "./auth-config.ts";
+export {
+  createAppAuth,
+  type AppAuthFacade,
+  type CreateAppAuthOptions,
+} from "./create-app-auth.ts";
 export { createAuth, type AuthFacade, type CreateAuthOptions } from "./create-auth.ts";
 export {
   authEventResult,
@@ -26,7 +31,12 @@ export {
 } from "./field-crypto.ts";
 export { enterBackupUserId } from "./backup-user-context.ts";
 export { loadAuthEnv, type AuthEnv } from "./env.ts";
+export { hasSessionCookie } from "./session-cookie.ts";
 export { subjectFingerprint } from "./subject-fingerprint.ts";
+export {
+  toWebAuthHandlers,
+  type WebAuthHandlers,
+} from "./to-web-handlers.ts";
 export type {
   AuthEvent,
   AuthEventSink,

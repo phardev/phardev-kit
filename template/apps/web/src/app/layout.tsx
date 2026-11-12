@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import type { ReactNode } from "react";
+
+export const metadata: Metadata = {
+  title: "Phardev",
+  description: "Kit web porte d'entrée",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const h = await headers();
+  const nonce = h.get("x-nonce") ?? undefined;
+
+  return (
+    <html lang="fr">
+      <body data-nonce={nonce}>{children}</body>
+    </html>
+  );
+}

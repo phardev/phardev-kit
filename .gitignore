@@ -2,3 +2,8 @@
 actionlint
 .pnpm-store/
 node_modules/
+
+# Dogfood install for template/ workspace (Copier source remains *.jinja)
+template/package.json
+template/pnpm-lock.yaml
+template/apps/web/.next/

@@ -1,0 +1,172 @@
+/**
+ * Build + start apps/web for header / F-01 HTTP tests.
+ * Server is stopped in after(); never left running (KIT-0027).
+ */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, writeFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { authTestEnv } from "./auth-test-env.mjs";
+import { connectionUrl, LOGIN, resolveTestPassword } from "./db-test.mjs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+export const repoRoot = join(__dirname, "../..");
+export const webRoot = join(repoRoot, "template/apps/web");
+export const templateRoot = join(repoRoot, "template");
+
+/**
+ * Dogfood package.json for template/ (jinja is Copier source of truth).
+ * gitignored — see .gitignore.
+ */
+function ensureTemplatePackageJson() {
+  const pkgPath = join(templateRoot, "package.json");
+  if (existsSync(pkgPath)) return;
+  writeFileSync(
+    pkgPath,
+    `${JSON.stringify(
+      {
+        name: "phardev-kit-template",
+        private: true,
+        packageManager: "pnpm@9.15.9",
+        scripts: {
+          lint: "turbo run lint",
+          typecheck: "turbo run typecheck",
+        },
+        devDependencies: {
+          "@types/node": "22.15.29",
+          "@types/react": "19.2.18",
+          "@types/react-dom": "19.2.3",
+          eslint: "9.27.0",
+          next: "16.4.6",
+          react: "19.2.0",
+          "react-dom": "19.2.0",
+          turbo: "2.5.3",
+          typescript: "5.8.3",
+        },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+/** pnpm install in template workspace so Turbopack finds a real next package. */
+export function ensureWebDeps() {
+  ensureTemplatePackageJson();
+  const nextLink = join(templateRoot, "node_modules/next");
+  const nextPkg = join(nextLink, "package.json");
+  // Reject kit-root symlinks — Turbopack root is template/ (hermetic).
+  if (existsSync(nextPkg)) {
+    const resolved = spawnSync("readlink", [nextLink], { encoding: "utf8" });
+    const target = (resolved.stdout || "").trim();
+    if (target && !target.startsWith(".pnpm/") && !target.startsWith("node_modules/")) {
+      rmSync(nextLink, { force: true });
+    } else {
+      return;
+    }
+  }
+  const result = spawnSync("pnpm", ["install"], {
+    cwd: templateRoot,
+    encoding: "utf8",
+    env: process.env,
+  });
+  if (result.status !== 0) {
+    throw new Error(
+      `template pnpm install failed:\n${result.stdout}\n${result.stderr}`,
+    );
+  }
+}
+
+export function webTestEnv(port) {
+  resolveTestPassword();
+  const auth = authTestEnv();
+  return {
+    ...auth,
+    DATABASE_URL: connectionUrl(LOGIN.app),
+    AUTH_DATABASE_URL: connectionUrl(LOGIN.auth),
+    WEB_APP_URL: `http://127.0.0.1:${port}`,
+    BETTER_AUTH_URL: `http://127.0.0.1:${port}`,
+    BETTER_AUTH_TRUSTED_ORIGINS: `http://127.0.0.1:${port}`,
+    WEB_COMFORT_REDIRECTS: "0",
+    NODE_ENV: "production",
+  };
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      if (!addr || typeof addr === "string") {
+        srv.close();
+        reject(new Error("port alloc failed"));
+        return;
+      }
+      const { port } = addr;
+      srv.close((err) => (err ? reject(err) : resolve(port)));
+    });
+  });
+}
+
+/**
+ * @param {{ port?: number, env?: Record<string, string> }} [opts]
+ */
+export async function startWebServer(opts = {}) {
+  ensureWebDeps();
+  const port = opts.port ?? (await freePort());
+  const env = { ...process.env, ...webTestEnv(port), ...opts.env };
+
+  // Prefer template-local next binary (pnpm workspace).
+  const nextBin = existsSync(join(templateRoot, "node_modules/next/dist/bin/next"))
+    ? join(templateRoot, "node_modules/next/dist/bin/next")
+    : join(repoRoot, "node_modules/next/dist/bin/next");
+
+  const build = spawn(process.execPath, [nextBin, "build"], {
+    cwd: webRoot,
+    env,
+    encoding: "utf8",
+  });
+  let buildOut = "";
+  build.stdout?.on("data", (c) => {
+    buildOut += c;
+  });
+  build.stderr?.on("data", (c) => {
+    buildOut += c;
+  });
+  const buildCode = await new Promise((resolve) => build.on("exit", resolve));
+  if (buildCode !== 0) {
+    throw new Error(`next build failed:\n${buildOut}`);
+  }
+
+  const child = spawn(
+    process.execPath,
+    [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)],
+    { cwd: webRoot, env, stdio: ["ignore", "pipe", "pipe"] },
+  );
+
+  let ready = false;
+  const started = Date.now();
+  while (!ready && Date.now() - started < 90_000) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/login`);
+      if (res.status > 0) ready = true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+  if (!ready) {
+    child.kill("SIGTERM");
+    throw new Error("web server did not become ready");
+  }
+
+  return {
+    port,
+    baseUrl: `http://127.0.0.1:${port}`,
+    async stop() {
+      child.kill("SIGTERM");
+      await new Promise((r) => child.on("exit", r));
+      rmSync(join(webRoot, ".next"), { recursive: true, force: true });
+    },
+  };
+}

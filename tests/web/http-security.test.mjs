@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { assertStrictScriptCsp } from "../../template/apps/web/src/security/csp.ts";
+import { REQUIRED_HEADER_NAMES } from "../../template/apps/web/src/security/headers.ts";
+import {
+  closeDbHelpers,
+  resolveTestPassword,
+  syncLoginPasswords,
+} from "../helpers/db-test.mjs";
+import { startWebServer } from "../helpers/web-server.mjs";
+
+resolveTestPassword();
+
+/** @type {Awaited<ReturnType<typeof startWebServer>> | null} */
+let server = null;
+
+before(async () => {
+  await syncLoginPasswords();
+  server = await startWebServer({
+    env: { WEB_COMFORT_REDIRECTS: "0" },
+  });
+});
+
+after(async () => {
+  if (server) await server.stop();
+  await closeDbHelpers();
+});
+
+test("HTTP response includes required security headers and strict CSP", async () => {
+  assert.ok(server);
+  const res = await fetch(`${server.baseUrl}/login`);
+  assert.equal(res.status, 200);
+
+  for (const name of REQUIRED_HEADER_NAMES) {
+    assert.ok(res.headers.get(name), `missing header: ${name}`);
+  }
+
+  const csp = res.headers.get("content-security-policy");
+  assert.ok(csp);
+  assertStrictScriptCsp(csp);
+  assert.match(csp, /nonce-/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /strict-dynamic/);
+  assert.match(res.headers.get("strict-transport-security") ?? "", /max-age=/);
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.ok(res.headers.get("referrer-policy"));
+  assert.ok(res.headers.get("permissions-policy"));
+  assert.equal(res.headers.get("x-powered-by"), null);
+});
+
+test("F-01: protected /demo without session refused when comfort redirects off", async () => {
+  assert.ok(server);
+  const res = await fetch(`${server.baseUrl}/demo`, { redirect: "manual" });
+  assert.notEqual(res.status, 307);
+  assert.notEqual(res.status, 302);
+  const location = res.headers.get("location");
+  if (location) assert.doesNotMatch(location, /\/login/);
+  assert.equal(res.status, 401);
+});
