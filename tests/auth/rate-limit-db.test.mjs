@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createAuth } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   psqlAs,
@@ -19,7 +18,7 @@ let env = null;
 before(async () => {
   await syncLoginPasswords();
   env = authTestEnv();
-  facade = createAuth({ env });
+  facade = createTestAuth({ env });
   await psqlAs("auth", `DELETE FROM auth.rate_limit`);
 });
 

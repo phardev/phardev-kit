@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createAuth } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   resolveTestPassword,
@@ -17,8 +16,8 @@ let open = null;
 
 before(async () => {
   await syncLoginPasswords();
-  closed = createAuth({ env: authTestEnv() });
-  open = createAuth({
+  closed = createTestAuth({ env: authTestEnv() });
+  open = createTestAuth({
     env: authTestEnv(),
     kit: { allowPublicSignUp: true },
   });

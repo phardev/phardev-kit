@@ -4,14 +4,14 @@ import {
   defaultAuthKitConfig,
   createAuth,
 } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 
 test("allowTrustedDevice defaults to false", () => {
   assert.equal(defaultAuthKitConfig.allowTrustedDevice, false);
 });
 
 test("createAuth kit merges allowTrustedDevice", () => {
-  const facade = createAuth({
+  const facade = createTestAuth({
     env: authTestEnv(),
     kit: { allowTrustedDevice: true },
   });
@@ -21,7 +21,7 @@ test("createAuth kit merges allowTrustedDevice", () => {
 
 test("allowTrustedDevice false strips trustDevice on verify path config", async () => {
   const env = authTestEnv();
-  const facade = createAuth({ env });
+  const facade = createTestAuth({ env });
   assert.equal(facade.kit.allowTrustedDevice, false);
   // Plugin is wired; behavioral strip covered via security before-hook.
   // Gate: rolesRequiring2fa still need twoFactorVerifiedAt even if BA trusted.

@@ -4,12 +4,7 @@ export {
   TenantContextError,
   withTenant,
 } from "./client.ts";
-export type {
-  CreateDbOptions,
-  Sql,
-  TransactionSql,
-  WithTenantFn,
-} from "./client.ts";
+export type { CreateDbOptions, Sql, TransactionSql } from "./client.ts";
 export { classify } from "./classification.ts";
 export { nullable, orgId, pkUuidV7, timestamps } from "./columns.ts";
 export {
@@ -20,15 +15,8 @@ export {
 export {
   evaluateTenantRlsCatalog,
   TENANT_RLS_CATALOG_SQL,
-  type TenantRlsCatalogIssue,
-  type TenantRlsCatalogResult,
 } from "./assert-tenant-rls-catalog.ts";
-export {
-  formatLintIssues,
-  lintSchema,
-  type LintIssue,
-  type LintResult,
-} from "./lint-schema.ts";
+export { formatLintIssues, lintSchema } from "./lint-schema.ts";
 export {
   getClassification,
   getNullableReason,
@@ -55,6 +43,11 @@ export {
 } from "./rls.ts";
 export { requireDatabaseUrl } from "./require-database-url.ts";
 export { isTenantTable } from "./tenant-table.ts";
+export {
+  listRegisteredTables,
+  resetRegisteredTablesForTests,
+} from "./table-registry.ts";
+export { ensureClassificationRegistry } from "./ensure-classification-registry.ts";
 export { createLogger } from "./logger/create-logger.ts";
 export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
@@ -79,6 +72,7 @@ export {
 export * as authTables from "./schemas/auth-tables.ts";
 export {
   createAwsKmsKeyProvider,
+  createEnvelopeCrypto,
   createLocalKeyProvider,
   createSensitiveCrypto,
   createSensitiveReadCollector,
@@ -93,8 +87,12 @@ export {
 } from "./crypto/index.ts";
 export {
   AUDIT_META_KEYS,
+  AUDIT_RESOURCE_PATTERN,
+  auditResourceSchema,
   createAuditWriter,
   parseAuditMeta,
+  parseAuditResource,
   type AuditEntry,
+  type AuditResult,
   type AuditWriter,
 } from "./audit/index.ts";

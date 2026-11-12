@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { after, before, test } from "node:test";
 import {
-  BACKUP_CODES_REF,
-  createAuth,
+  backupCodesRef,
   decryptBackupCodes,
   encryptBackupCodes,
 } from "../../template/packages/auth/src/index.ts";
 import { ENVELOPE_PREFIX } from "../../template/packages/db/src/crypto/envelope.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import {
   closeDbHelpers,
   resolveTestPassword,
@@ -17,7 +16,10 @@ import {
 
 resolveTestPassword();
 
-/** @type {ReturnType<typeof createAuth> | null} */
+const USER_A = "00000000-0000-7000-8000-00000000d001";
+const USER_B = "00000000-0000-7000-8000-00000000d002";
+
+/** @type {ReturnType<typeof createTestAuth> | null} */
 let facade = null;
 /** @type {ReturnType<typeof authTestEnv> | null} */
 let env = null;
@@ -25,7 +27,7 @@ let env = null;
 before(async () => {
   await syncLoginPasswords();
   env = authTestEnv();
-  facade = createAuth({ env });
+  facade = createTestAuth({ env });
 });
 
 after(async () => {
@@ -33,17 +35,32 @@ after(async () => {
   await closeDbHelpers();
 });
 
-test("backup codes round-trip via KeyProvider envelope", async () => {
+test("backup codes round-trip via KeyProvider envelope bound to userId", async () => {
   assert.ok(env);
   const cipher = await encryptBackupCodes(
     env.AUTH_FIELD_ENCRYPTION_KEY,
     '["a","b"]',
+    USER_A,
   );
   assert.ok(cipher.startsWith(ENVELOPE_PREFIX));
   assert.equal(
-    await decryptBackupCodes(env.AUTH_FIELD_ENCRYPTION_KEY, cipher),
+    await decryptBackupCodes(env.AUTH_FIELD_ENCRYPTION_KEY, cipher, USER_A),
     '["a","b"]',
   );
+});
+
+test("backup codes AAD: copy to another user fails decrypt", async () => {
+  assert.ok(env);
+  const cipher = await encryptBackupCodes(
+    env.AUTH_FIELD_ENCRYPTION_KEY,
+    '["code"]',
+    USER_A,
+  );
+  await assert.rejects(
+    () => decryptBackupCodes(env.AUTH_FIELD_ENCRYPTION_KEY, cipher, USER_B),
+    /auth|Unsupported|unable|bad|decrypt|Cipher/i,
+  );
+  assert.equal(backupCodesRef(USER_A).rowId, USER_A);
 });
 
 test("backup store uses KeyProvider; TOTP path remains BA secret", () => {
@@ -60,6 +77,7 @@ test("backup encrypt differs from raw BA secret fingerprint", async () => {
   const withField = await encryptBackupCodes(
     env.AUTH_FIELD_ENCRYPTION_KEY,
     payload,
+    USER_A,
   );
   const baHash = createHash("sha256")
     .update(env.BETTER_AUTH_SECRET)
@@ -67,7 +85,6 @@ test("backup encrypt differs from raw BA secret fingerprint", async () => {
     .slice(0, 16);
   assert.ok(!withField.includes(baHash));
   assert.notEqual(withField, payload);
-  assert.equal(BACKUP_CODES_REF.column, "backup_codes");
 });
 
 test("loadAuthEnv rejects non-32-byte AUTH_FIELD_ENCRYPTION_KEY", async () => {

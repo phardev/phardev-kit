@@ -20,7 +20,8 @@ import type {
 export type CreateAuthOptions = {
   env?: NodeJS.ProcessEnv;
   kit?: Partial<AuthKitConfig>;
-  events?: AuthEventSink | undefined;
+  /** Required — no silent no-op sink. */
+  events: AuthEventSink;
   email?: EmailSender | undefined;
   leakedPasswords?: LeakedPasswordChecker | undefined;
   /** Override KeyProvider (tests); default LocalKeyProvider from env. */
@@ -43,7 +44,10 @@ export type AuthFacade = {
   close: () => Promise<void>;
 };
 
-export function createAuth(opts: CreateAuthOptions = {}): AuthFacade {
+export function createAuth(opts: CreateAuthOptions): AuthFacade {
+  if (!opts.events) {
+    throw new Error("createAuth: events (AuthEventSink) is required");
+  }
   const env = loadAuthEnv(opts.env);
   const kit: AuthKitConfig = { ...defaultAuthKitConfig, ...opts.kit };
   const authDb = createAuthDb(env.AUTH_DATABASE_URL);

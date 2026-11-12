@@ -10,7 +10,7 @@ import {
   ValidationError,
 } from "../../template/packages/core/src/index.ts";
 import { createTestSession } from "../../template/packages/core/src/engine/test-session.ts";
-import { mockDbNever, mockDbOk, resetCoreTestRoles } from "../helpers/core-test.mjs";
+import {mockDbNever, mockDbOk, resetCoreTestRoles, requiredCoreDeps} from "../helpers/core-test.mjs";
 
 const ORG_A = "00000000-0000-7000-8000-0000000000a1";
 const roles = /** @type {const} */ (["member", "admin"]);
@@ -35,6 +35,7 @@ test("paginationSchema applies default and rejects above max", () => {
 
 test("createCore paginationSchema uses CoreLimits defaultPageSize / maxPageSize", () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,
@@ -49,6 +50,7 @@ test("createCore paginationSchema uses CoreLimits defaultPageSize / maxPageSize"
 
 test("oversized input is rejected before permission / db", async () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,
@@ -75,6 +77,7 @@ test("oversized input is rejected before permission / db", async () => {
 
 test("input within default maxInputBytes is accepted", async () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbOk()),
     roles,
     permissions,

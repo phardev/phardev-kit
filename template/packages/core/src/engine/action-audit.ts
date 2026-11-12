@@ -1,4 +1,9 @@
-import type { AuditEntry, AuditWriter, SensitiveReadSummary } from "@repo/db";
+import {
+  createLogger,
+  type AuditEntry,
+  type AuditWriter,
+  type SensitiveReadSummary,
+} from "@repo/db";
 import { ForbiddenError } from "./errors.ts";
 
 export function sensitiveMeta(summary: SensitiveReadSummary) {
@@ -19,12 +24,35 @@ export function auditEntry(
   return meta === undefined ? { ...base, result } : { ...base, result, meta };
 }
 
+/**
+ * Write audit entry. On failure: no retry — log applicatif sans PII (ADR-0008).
+ */
 export async function writeActionAudit(
-  audit: AuditWriter | undefined,
+  audit: AuditWriter,
   entry: AuditEntry,
 ): Promise<void> {
-  if (!audit) return;
-  await audit.write(entry);
+  try {
+    await audit.write(entry);
+  } catch (err) {
+    try {
+      createLogger().error({
+        auditWriteFailed: true,
+        errorCode: err instanceof Error ? err.name : "Error",
+        action: entry.action,
+        result: entry.result,
+      });
+    } catch {
+      // registry may be empty in unit mocks — still no PII
+      console.error(
+        JSON.stringify({
+          auditWriteFailed: true,
+          errorCode: err instanceof Error ? err.name : "Error",
+          action: entry.action,
+          result: entry.result,
+        }),
+      );
+    }
+  }
 }
 
 export function errorAuditMeta(err: unknown) {

@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { hashPassword, symmetricEncrypt } from "better-auth/crypto";
 import {
-  createAuth,
   encryptBackupCodes,
 } from "../../template/packages/auth/src/index.ts";
-import { authTestEnv } from "../helpers/auth-test-env.mjs";
+import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 import { headersWithCookies } from "../helpers/auth-cookies.mjs";
 import {
   closeDbHelpers,
@@ -35,7 +34,7 @@ let env = null;
 before(async () => {
   await syncLoginPasswords();
   env = authTestEnv();
-  facade = createAuth({ env });
+  facade = createTestAuth({ env });
   const pwdHash = await hashPassword(PASSWORD);
   const encTotp = await symmetricEncrypt({
     key: env.BETTER_AUTH_SECRET,
@@ -44,6 +43,7 @@ before(async () => {
   const encBackup = await encryptBackupCodes(
     env.AUTH_FIELD_ENCRYPTION_KEY,
     JSON.stringify([BACKUP]),
+    USER,
   );
   await psqlAs(
     "auth",
@@ -127,6 +127,7 @@ UPDATE auth.two_factor SET backup_codes = '${(
       await encryptBackupCodes(
         env.AUTH_FIELD_ENCRYPTION_KEY,
         JSON.stringify([BACKUP, "ccccc-ddddd"]),
+        USER,
       )
     ).replaceAll("'", "''")}' WHERE id = '${TF}';
 `,

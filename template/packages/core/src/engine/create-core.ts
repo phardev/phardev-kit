@@ -22,6 +22,12 @@ export function createCore<
 >(
   opts: CreateCoreOptions<TRoles, TPermissions, TPublic>,
 ): CoreApi<TRoles, TPermissions, TPublic> {
+  if (!opts.audit) {
+    throw new Error("createCore: audit (AuditWriter) is required");
+  }
+  if (!opts.keyProvider) {
+    throw new Error("createCore: keyProvider is required");
+  }
   configureAppRoles(opts.roles);
   const registry = createRegistry();
   const maxInputBytes = opts.limits?.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
@@ -52,6 +58,7 @@ export function createCore<
           registry,
           ready,
           audit: opts.audit,
+          keyProvider: opts.keyProvider,
         },
         actionOpts,
       ),

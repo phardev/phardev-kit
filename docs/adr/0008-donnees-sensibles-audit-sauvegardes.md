@@ -35,4 +35,5 @@ BDD-31, BDD-34, BDD-35, BDD-36, F-21, F-35, A09-2021, rétention RDS 1 jour (§6
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
 - **2026-11-12** — Lot 4d (KIT-0008, partiel) :
   - **Fait** : `KeyProvider` + `LocalKeyProvider` / `AwsKmsKeyProvider` (faux client) ; chiffrement par enveloppe des colonnes `sensible` (`createSensitiveCrypto`, AAD `schema.table.colonne:rowId`, cache DEK borné, rotation via `keyId`) ; `audit.audit_log` ajout seul (meta liste fermée) ; écritures auto `defineAction` (denied/error hors tx métier) + lectures sensibles agrégées + `AuthEventSink` réel ; logger pino avec redaction générée depuis la classification ; linter tenant par FK vers `auth.organization` (#24).
-  - **Reste Lot 8** : KMS AWS réel, copie nocturne `audit_log` → S3 Object Lock, sauvegardes RDS + test de restauration scripté mensuel, infra SSM pour les clés maîtresses.
+  - **Échec d'écriture audit** : pas de nouvelle tentative pour l'instant ; l'échec est écrit dans les logs applicatifs (sans donnée personnelle). Alerte dédiée prévue au Lot 8.
+  - **Reste Lot 8** : KMS AWS réel, copie nocturne `audit_log` → S3 Object Lock, sauvegardes RDS + test de restauration scripté mensuel, infra SSM pour les clés maîtresses, alerte sur échec d'écriture `audit_log`.

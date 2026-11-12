@@ -7,6 +7,7 @@ export type AuthEvent =
   | { type: "two_factor_success"; userId: string }
   | { type: "two_factor_failure"; userId: string }
   | { type: "password_reset_requested"; email: string }
+  | { type: "password_reset_refused"; email: string }
   | { type: "role_changed"; userId: string; orgId: string; role: string };
 
 export type AuthEventSink = {

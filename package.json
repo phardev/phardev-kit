@@ -21,6 +21,7 @@
     "test:auth": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/auth/**/*.test.mjs'"
   },
   "devDependencies": {
+    "@better-auth/core": "1.7.21",
     "@better-auth/drizzle-adapter": "1.7.21",
     "@eslint/js": "9.27.0",
     "@types/node": "22.15.29",

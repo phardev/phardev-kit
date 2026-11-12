@@ -15,7 +15,7 @@ type PluginDeps = {
   authDb: AuthDb;
   keyProvider: KeyProvider;
   email?: EmailSender | undefined;
-  events?: AuthEventSink | undefined;
+  events: AuthEventSink;
   leaked?: LeakedPasswordChecker | undefined;
 };
 

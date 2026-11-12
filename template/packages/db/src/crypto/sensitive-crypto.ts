@@ -11,15 +11,15 @@ import {
 import { fieldAad, type SensitiveFieldRef } from "./field-aad.ts";
 import type { KeyProvider } from "./key-provider.ts";
 import { resolveDecryptDek, resolveEncryptDek } from "./resolve-dek.ts";
-import {
-  createSensitiveReadCollector,
-  type SensitiveReadCollector,
-  type SensitiveReadSummary,
+import type {
+  SensitiveReadCollector,
+  SensitiveReadSummary,
 } from "./sensitive-read-collector.ts";
 
 export type SensitiveCryptoOptions = {
   cache?: DekCacheOptions;
-  reads?: SensitiveReadCollector;
+  /** Required — decrypt is only allowed when reads are audited. */
+  reads: SensitiveReadCollector;
 };
 
 export type SensitiveCrypto = {
@@ -29,15 +29,20 @@ export type SensitiveCrypto = {
 };
 
 /**
- * Envelope encrypt/decrypt for `sensible` columns.
- * Business code only sees plaintext; ciphertext stays in helpers.
+ * Envelope crypto for `sensible` columns.
+ * `reads` is mandatory so decrypt cannot run outside an action collector.
  */
 export function createSensitiveCrypto(
   provider: KeyProvider,
-  opts: SensitiveCryptoOptions = {},
+  opts: SensitiveCryptoOptions,
 ): SensitiveCrypto {
+  if (!opts.reads) {
+    throw new Error(
+      "createSensitiveCrypto: reads collector is required for decrypt auditing",
+    );
+  }
   const cache = createDekCache(opts.cache);
-  const reads = opts.reads ?? createSensitiveReadCollector();
+  const reads = opts.reads;
 
   return {
     async encrypt(plaintext, ref) {

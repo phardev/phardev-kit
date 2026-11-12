@@ -9,7 +9,11 @@ CREATE TABLE audit.audit_log (
   action text NOT NULL,
   result text NOT NULL,
   resource text,
-  meta jsonb NOT NULL DEFAULT '{}'::jsonb
+  meta jsonb NOT NULL DEFAULT '{}'::jsonb,
+  CONSTRAINT audit_log_resource_format CHECK (
+    resource IS NULL
+    OR resource ~ '^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$'
+  )
 );
 
 ALTER TABLE audit.audit_log OWNER TO migrator;

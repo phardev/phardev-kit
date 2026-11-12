@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, test } from "node:test";
 import { z } from "zod";
 import { createCore } from "../../template/packages/core/src/index.ts";
-import { mockDbNever, resetCoreTestRoles } from "../helpers/core-test.mjs";
+import {mockDbNever, resetCoreTestRoles, requiredCoreDeps} from "../helpers/core-test.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixtureActionsDir = join(
@@ -39,6 +39,7 @@ function tempActionsDir() {
 
 function buildCore() {
   return createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,

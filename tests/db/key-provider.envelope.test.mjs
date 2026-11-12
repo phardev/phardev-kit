@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createAwsKmsKeyProvider,
+  createEnvelopeCrypto,
   createLocalKeyProvider,
   createSensitiveCrypto,
+  createSensitiveReadCollector,
   generateMasterKeyBase64,
   parseMasterKeyBase64,
 } from "../../template/packages/db/src/crypto/index.ts";
@@ -26,6 +28,13 @@ function localProvider(currentKeyId = "v1", extra = {}) {
   return createLocalKeyProvider({ keys, currentKeyId });
 }
 
+function withReads(provider, cache) {
+  return createSensitiveCrypto(provider, {
+    reads: createSensitiveReadCollector(),
+    ...(cache ? { cache } : {}),
+  });
+}
+
 test("parseMasterKeyBase64 rejects wrong length (no passphrase KDF)", () => {
   assert.throws(() => parseMasterKeyBase64("cGFzc3BocmFzZQ=="), /32 bytes/);
   const ok = generateMasterKeyBase64();
@@ -33,26 +42,29 @@ test("parseMasterKeyBase64 rejects wrong length (no passphrase KDF)", () => {
 });
 
 test("LocalKeyProvider round-trip encrypt/decrypt sensitive column", async () => {
-  const crypto = createSensitiveCrypto(localProvider());
+  const crypto = withReads(localProvider());
   const cipher = await crypto.encrypt("2550812345678", refA);
   assert.match(cipher, /^phardev-env-v1:/);
   assert.equal(await crypto.decrypt(cipher, refA), "2550812345678");
 });
 
 test("AAD: ciphertext copied to another row fails decrypt", async () => {
-  const crypto = createSensitiveCrypto(localProvider());
+  const crypto = withReads(localProvider());
   const cipher = await crypto.encrypt("secret-nir", refA);
-  await assert.rejects(() => crypto.decrypt(cipher, refB), /auth|Unsupported|unable|bad|decrypt|Cipher/i);
+  await assert.rejects(
+    () => crypto.decrypt(cipher, refB),
+    /auth|Unsupported|unable|bad|decrypt|Cipher/i,
+  );
 });
 
 test("master-key rotation: decrypt with previous keyId still works", async () => {
   const v1 = parseMasterKeyBase64(generateMasterKeyBase64());
   const v2 = parseMasterKeyBase64(generateMasterKeyBase64());
-  const cryptoV1 = createSensitiveCrypto(
+  const cryptoV1 = withReads(
     createLocalKeyProvider({ keys: { v1 }, currentKeyId: "v1" }),
   );
   const cipher = await cryptoV1.encrypt("iban-fr", refA);
-  const cryptoRotated = createSensitiveCrypto(
+  const cryptoRotated = withReads(
     createLocalKeyProvider({
       keys: { v1, v2 },
       currentKeyId: "v2",
@@ -83,9 +95,7 @@ test("AwsKmsKeyProvider with fake client + DEK cache bounds wrap calls", async (
     client: fake,
     keyId: "kms-alias/test",
   });
-  const crypto = createSensitiveCrypto(provider, {
-    cache: { maxAgeMs: 60_000, maxUses: 500 },
-  });
+  const crypto = withReads(provider, { maxAgeMs: 60_000, maxUses: 500 });
   for (let i = 0; i < 1000; i += 1) {
     const c = await crypto.encrypt(`val-${i}`, {
       ...refA,
@@ -103,8 +113,16 @@ test("AwsKmsKeyProvider with fake client + DEK cache bounds wrap calls", async (
   );
 });
 
+test("createSensitiveCrypto without reads throws at startup", () => {
+  assert.throws(
+    () => createSensitiveCrypto(localProvider(), /** @type {any} */ ({})),
+    /reads collector is required/,
+  );
+});
+
 test("sensitive read collector aggregates columns + distinct rows", async () => {
-  const crypto = createSensitiveCrypto(localProvider());
+  const reads = createSensitiveReadCollector();
+  const crypto = createSensitiveCrypto(localProvider(), { reads });
   const c1 = await crypto.encrypt("a", refA);
   const c2 = await crypto.encrypt("b", refB);
   await crypto.decrypt(c1, refA);
@@ -114,4 +132,10 @@ test("sensitive read collector aggregates columns + distinct rows", async () => 
   assert.equal(summary.rowCount, 2);
   assert.equal(summary.columns.length, 1);
   assert.equal(summary.columns[0].column, "nir");
+});
+
+test("envelope crypto (auth path) does not require read collector", async () => {
+  const crypto = createEnvelopeCrypto(localProvider());
+  const c = await crypto.encrypt("x", refA);
+  assert.equal(await crypto.decrypt(c, refA), "x");
 });

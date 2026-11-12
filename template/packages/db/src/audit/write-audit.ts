@@ -1,6 +1,10 @@
 import { v7 as uuidv7 } from "uuid";
 import type { Sql } from "../client.ts";
-import { parseAuditMeta, type AuditEntry } from "./meta.ts";
+import {
+  parseAuditMeta,
+  parseAuditResource,
+  type AuditEntry,
+} from "./meta.ts";
 
 export type AuditWriter = {
   write(entry: AuditEntry): Promise<void>;
@@ -14,6 +18,7 @@ export function createAuditWriter(db: Sql): AuditWriter {
   return {
     async write(entry) {
       const meta = parseAuditMeta(entry.meta ?? {});
+      const resource = parseAuditResource(entry.resource);
       const id = uuidv7();
       await db`
         INSERT INTO audit.audit_log (
@@ -26,7 +31,7 @@ export function createAuditWriter(db: Sql): AuditWriter {
           ${entry.actorOrgId ?? null},
           ${entry.action},
           ${entry.result},
-          ${entry.resource ?? null},
+          ${resource},
           ${db.json(meta)}
         )
       `;

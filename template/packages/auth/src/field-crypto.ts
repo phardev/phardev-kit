@@ -1,21 +1,22 @@
 import {
+  createEnvelopeCrypto,
   createLocalKeyProvider,
-  createSensitiveCrypto,
   parseMasterKeyBase64,
   type KeyProvider,
-  type SensitiveCrypto,
   type SensitiveFieldRef,
 } from "@repo/db";
-
-/** Fixed AAD binding for Better Auth backup-code store (no row id in BA API). */
-export const BACKUP_CODES_REF: SensitiveFieldRef = {
-  schema: "auth",
-  table: "two_factor",
-  column: "backup_codes",
-  rowId: "store",
-};
+import { requireBackupUserId, runWithBackupUserId } from "./backup-user-context.ts";
 
 export const DEFAULT_LOCAL_KEY_ID = "local-v1";
+
+export function backupCodesRef(userId: string): SensitiveFieldRef {
+  return {
+    schema: "auth",
+    table: "two_factor",
+    column: "backup_codes",
+    rowId: userId,
+  };
+}
 
 /** Build LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY (32-byte base64). */
 export function localKeyProviderFromMasterKey(
@@ -32,37 +33,43 @@ export function localKeyProviderFromMasterKey(
   return createLocalKeyProvider({ keys, currentKeyId });
 }
 
-export function sensitiveCryptoFromMasterKey(
-  masterKeyBase64: string,
-): SensitiveCrypto {
-  return createSensitiveCrypto(localKeyProviderFromMasterKey(masterKeyBase64));
-}
-
-/** Encrypt backup-codes payload via KeyProvider envelope + AAD. */
+/** Encrypt backup-codes payload; AAD bound to userId. */
 export async function encryptBackupCodes(
   masterKeyBase64: string,
   plaintext: string,
+  userId: string,
 ): Promise<string> {
-  const crypto = sensitiveCryptoFromMasterKey(masterKeyBase64);
-  return crypto.encrypt(plaintext, BACKUP_CODES_REF);
+  const crypto = createEnvelopeCrypto(
+    localKeyProviderFromMasterKey(masterKeyBase64),
+  );
+  return crypto.encrypt(plaintext, backupCodesRef(userId));
 }
 
-/** Decrypt backup-codes payload produced by encryptBackupCodes / store. */
+/** Decrypt backup-codes; fails if sealed for a different userId. */
 export async function decryptBackupCodes(
   masterKeyBase64: string,
   ciphertext: string,
+  userId: string,
 ): Promise<string> {
-  const crypto = sensitiveCryptoFromMasterKey(masterKeyBase64);
-  return crypto.decrypt(ciphertext, BACKUP_CODES_REF);
+  const crypto = createEnvelopeCrypto(
+    localKeyProviderFromMasterKey(masterKeyBase64),
+  );
+  return crypto.decrypt(ciphertext, backupCodesRef(userId));
 }
 
-/** Backup-code storage pair for Better Auth twoFactor plugin. */
+/** Backup-code storage for Better Auth — AAD bound to current user id. */
 export function backupCodeStore(provider: KeyProvider) {
-  const crypto = createSensitiveCrypto(provider);
+  const crypto = createEnvelopeCrypto(provider);
   return {
-    encrypt: async (token: string) =>
-      crypto.encrypt(token, BACKUP_CODES_REF),
-    decrypt: async (token: string) =>
-      crypto.decrypt(token, BACKUP_CODES_REF),
+    encrypt: async (token: string) => {
+      const userId = await requireBackupUserId();
+      return crypto.encrypt(token, backupCodesRef(userId));
+    },
+    decrypt: async (token: string) => {
+      const userId = await requireBackupUserId();
+      return crypto.decrypt(token, backupCodesRef(userId));
+    },
   };
 }
+
+export { runWithBackupUserId };

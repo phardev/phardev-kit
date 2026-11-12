@@ -1,7 +1,9 @@
 import {
+  createSensitiveCrypto,
   createSensitiveReadCollector,
   withTenant,
   type AuditWriter,
+  type KeyProvider,
   type Sql,
 } from "@repo/db";
 import type { z } from "zod";
@@ -29,7 +31,8 @@ export type RunPrivateDeps = {
   permissions: Record<string, readonly string[]>;
   limits: Required<Pick<CoreLimits, "maxInputBytes">>;
   ready: ReadyGate;
-  audit?: AuditWriter | undefined;
+  audit: AuditWriter;
+  keyProvider: KeyProvider;
 };
 
 export async function runPrivateAction<
@@ -67,6 +70,9 @@ export async function runPrivateAction<
 
   const input = parseInput(opts.input, rawInput);
   const sensitiveReads = createSensitiveReadCollector();
+  const sensitive = createSensitiveCrypto(deps.keyProvider, {
+    reads: sensitiveReads,
+  });
 
   try {
     const out = await withTenant(
@@ -82,6 +88,7 @@ export async function runPrivateAction<
           },
           tx,
           sensitiveReads,
+          sensitive,
         };
         return parseOutput(opts.output, await opts.handler(input, ctx));
       },

@@ -16,7 +16,7 @@ const TF_VERIFY = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup
 export type SecurityDeps = {
   authDb: AuthDb;
   kit: AuthKitConfig;
-  events?: AuthEventSink | undefined;
+  events: AuthEventSink;
   leaked?: LeakedPasswordChecker | undefined;
 };
 
@@ -43,7 +43,7 @@ export function securityPlugin(deps: SecurityDeps) {
           handler: createAuthMiddleware(async (ctx) => {
             const email = bodyEmail(ctx);
             if (email && (await isLoginLocked(deps.authDb, email))) {
-              await deps.events?.emit({ type: "login_lockout", email });
+              await deps.events.emit({ type: "login_lockout", email });
               throw APIError.fromStatus("UNAUTHORIZED", INVALID_LOGIN);
             }
           }),

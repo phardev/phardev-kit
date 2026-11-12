@@ -7,11 +7,7 @@ import {
   ValidationError,
 } from "../../template/packages/core/src/engine/errors.ts";
 import { createTestSession } from "../../template/packages/core/src/engine/test-session.ts";
-import {
-  mockDbNever,
-  mockDbOk,
-  resetCoreTestRoles,
-} from "../helpers/core-test.mjs";
+import { mockDbNever, mockDbOk, resetCoreTestRoles, requiredCoreDeps } from "../helpers/core-test.mjs";
 
 const ORG_A = "00000000-0000-7000-8000-0000000000a1";
 const ORG_B = "00000000-0000-7000-8000-0000000000b2";
@@ -28,6 +24,7 @@ afterEach(() => {
 
 function buildCore(db = mockDbNever()) {
   return createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (db),
     roles,
     permissions,
@@ -130,6 +127,7 @@ test("output schema strips undeclared fields (F-41)", async () => {
 
 test("private action listed in publicActions fails at define time", () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,

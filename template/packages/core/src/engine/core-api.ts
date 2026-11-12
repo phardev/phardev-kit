@@ -1,4 +1,4 @@
-import type { AuditWriter, Sql } from "@repo/db";
+import type { AuditWriter, KeyProvider, Sql } from "@repo/db";
 import type { z } from "zod";
 import type { RunMatrixOptions } from "./matrix.ts";
 import type { paginationSchema } from "./pagination.ts";
@@ -21,8 +21,10 @@ export type CreateCoreOptions<
   permissions: TPermissions;
   publicActions: TPublic;
   limits?: CoreLimits;
-  /** Append-only audit sink — writes happen outside the business tx. */
-  audit?: AuditWriter;
+  /** Required — append-only audit; writes outside the business tx. */
+  audit: AuditWriter;
+  /** Required — binds ctx.sensitive encrypt/decrypt for this core. */
+  keyProvider: KeyProvider;
 };
 
 export type CoreApi<

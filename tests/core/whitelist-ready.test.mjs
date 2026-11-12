@@ -3,7 +3,7 @@ import { afterEach, test } from "node:test";
 import { z } from "zod";
 import { createCore } from "../../template/packages/core/src/index.ts";
 import { createTestSession } from "../../template/packages/core/src/engine/test-session.ts";
-import { mockDbNever, mockDbOk, resetCoreTestRoles } from "../helpers/core-test.mjs";
+import {mockDbNever, mockDbOk, resetCoreTestRoles, requiredCoreDeps} from "../helpers/core-test.mjs";
 
 const ORG_A = "00000000-0000-7000-8000-0000000000a1";
 const roles = /** @type {const} */ (["member", "admin"]);
@@ -18,6 +18,7 @@ afterEach(() => {
 
 test("first run() fails when whitelist is inconsistent (app never calls assertReady)", async () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,
@@ -49,6 +50,7 @@ test("first run() fails when whitelist is inconsistent (app never calls assertRe
 
 test("first run() succeeds when whitelist matches registered public actions", async () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbOk()),
     roles,
     permissions,
@@ -78,6 +80,7 @@ test("first run() succeeds when whitelist matches registered public actions", as
 
 test("private action cannot be listed in publicActions", () => {
   const core = createCore({
+    ...requiredCoreDeps(),
     db: /** @type {any} */ (mockDbNever()),
     roles,
     permissions,

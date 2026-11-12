@@ -5,14 +5,13 @@ import {
   createAuditWriter,
   createDb,
   createLocalKeyProvider,
-  createSensitiveCrypto,
   generateMasterKeyBase64,
   parseMasterKeyBase64,
 } from "../../template/packages/db/src/index.ts";
 import { createCore } from "../../template/packages/core/src/index.ts";
 import { ForbiddenError } from "../../template/packages/core/src/engine/errors.ts";
 import { createTestSession } from "../../template/packages/core/src/engine/test-session.ts";
-import { resetCoreTestRoles } from "../helpers/core-test.mjs";
+import { requiredCoreDeps, resetCoreTestRoles } from "../helpers/core-test.mjs";
 import {
   closeDbHelpers,
   connectionUrl,
@@ -65,6 +64,7 @@ test("ForbiddenError → audit denied outside business path", async () => {
   const sql = await setup();
   const audit = createAuditWriter(sql);
   const core = createCore({
+    ...requiredCoreDeps(),
     db: sql,
     roles,
     permissions,
@@ -96,6 +96,7 @@ test("error after write → business rolled back, audit error kept", async () =>
   const sql = await setup();
   const audit = createAuditWriter(sql);
   const core = createCore({
+    ...requiredCoreDeps(),
     db: sql,
     roles,
     permissions,
@@ -149,6 +150,7 @@ test("sensitive decrypts aggregate into one allowed audit meta (no plaintext)", 
     permissions,
     publicActions: /** @type {const} */ ([]),
     audit,
+    keyProvider: provider,
   });
   const action = core.defineAction({
     name: "docs.write",
@@ -156,18 +158,15 @@ test("sensitive decrypts aggregate into one allowed audit meta (no plaintext)", 
     input: z.object({}).strict(),
     output: z.object({ n: z.number() }),
     handler: async (_input, ctx) => {
-      const crypto = createSensitiveCrypto(provider, {
-        reads: ctx.sensitiveReads,
-      });
       const ref = {
         schema: "app",
         table: "patients",
         column: "nir",
         rowId: "r1",
       };
-      const c = await crypto.encrypt("2550812345678", ref);
-      await crypto.decrypt(c, ref);
-      await crypto.decrypt(c, ref);
+      const c = await ctx.sensitive.encrypt("2550812345678", ref);
+      await ctx.sensitive.decrypt(c, ref);
+      await ctx.sensitive.decrypt(c, ref);
       return { n: 1 };
     },
   });

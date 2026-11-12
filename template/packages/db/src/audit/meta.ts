@@ -12,6 +12,17 @@ export const AUDIT_META_KEYS = [
 
 export type AuditMetaKey = (typeof AUDIT_META_KEYS)[number];
 
+/** schema.table or schema.table.column (lowercase identifiers). */
+export const AUDIT_RESOURCE_PATTERN =
+  /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$/;
+
+export const auditResourceSchema = z
+  .string()
+  .regex(
+    AUDIT_RESOURCE_PATTERN,
+    "resource must be schema.table or schema.table.column",
+  );
+
 export const auditMetaSchema = z
   .object({
     eventType: z.string().min(1).max(64).optional(),
@@ -32,9 +43,16 @@ export type AuditEntry = {
   result: AuditResult;
   actorUserId?: string | null;
   actorOrgId?: string | null;
-  resource?: string | null;
+  resource?: string | null | undefined;
   meta?: AuditMeta | undefined;
 };
+
+export function parseAuditResource(
+  raw: string | null | undefined,
+): string | null {
+  if (raw === undefined || raw === null || raw === "") return null;
+  return auditResourceSchema.parse(raw);
+}
 
 /** Parse and strip empty meta; throws on unknown keys / bad types. */
 export function parseAuditMeta(raw: unknown): AuditMeta {

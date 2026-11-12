@@ -1,7 +1,10 @@
 export {
   AUDIT_META_KEYS,
+  AUDIT_RESOURCE_PATTERN,
   auditMetaSchema,
+  auditResourceSchema,
   parseAuditMeta,
+  parseAuditResource,
   type AuditEntry,
   type AuditMeta,
   type AuditMetaKey,

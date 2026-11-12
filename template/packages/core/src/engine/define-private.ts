@@ -1,4 +1,4 @@
-import type { AuditWriter, Sql } from "@repo/db";
+import type { AuditWriter, KeyProvider, Sql } from "@repo/db";
 import type { z } from "zod";
 import type { ReadyGate } from "./ready-gate.ts";
 import type { ActionRegistry } from "./registry.ts";
@@ -31,7 +31,8 @@ type PrivateDeps = {
   limits: Required<Pick<CoreLimits, "maxInputBytes">>;
   registry: ActionRegistry;
   ready: ReadyGate;
-  audit?: AuditWriter | undefined;
+  audit: AuditWriter;
+  keyProvider: KeyProvider;
 };
 
 export function registerPrivateAction<

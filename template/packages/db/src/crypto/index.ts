@@ -28,6 +28,7 @@ export {
   generateMasterKeyBase64,
   parseMasterKeyBase64,
 } from "./master-key.ts";
+export { createEnvelopeCrypto } from "./envelope-crypto.ts";
 export {
   createSensitiveCrypto,
   type SensitiveCrypto,
