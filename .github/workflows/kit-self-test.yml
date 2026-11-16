@@ -23,7 +23,8 @@ env:
 jobs:
   kit:
     name: kit
-    runs-on: ubuntu-latest
+    # Pin 24.04 — Playwright browser deps lag ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
