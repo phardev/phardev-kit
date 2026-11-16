@@ -1,6 +1,7 @@
-# Disposable Postgres for kit db self-tests (AGENTS-core rule 2).
-# Image pinned: minor + digest (scripts/postgres-image.mjs).
+# Disposable Postgres for kit db self-tests (AGENTS-core rule 2, KIT-0015).
+# Image pinned: minor + digest (scripts/postgres-image.mjs → template copy).
 # Password: PHARDEV_DB_TEST_PASSWORD (required, no default — KIT-0012).
+# Optimisations test only: fsync / synchronous_commit / full_page_writes off + tmpfs.
 services:
   db-test:
     image: ${POSTGRES_IMAGE:-postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4}
@@ -12,6 +13,14 @@ services:
       # Value injected by db:test:up via resolveTestPassword() (env or ephemeral crypto).
       POSTGRES_PASSWORD: ${PHARDEV_DB_TEST_PASSWORD}
       POSTGRES_DB: phardev_kit_test
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d phardev_kit_test"]
       interval: 1s

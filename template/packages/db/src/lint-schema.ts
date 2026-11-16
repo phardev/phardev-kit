@@ -1,5 +1,11 @@
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import {
+  lintHashedTokens,
+  lintIndexJustifications,
+  lintMoneyAndFloat,
+} from "./lint-schema-money.ts";
+import type { LintIssue, LintResult } from "./lint-types.ts";
+import {
   getClassification,
   getNullableReason,
   hasExplicitOnDelete,
@@ -9,17 +15,7 @@ import {
 } from "./meta.ts";
 import { isTenantTable } from "./tenant-table.ts";
 
-export type LintIssue = {
-  rule: string;
-  table?: string;
-  column?: string;
-  message: string;
-};
-
-export type LintResult = {
-  ok: boolean;
-  issues: LintIssue[];
-};
+export type { LintIssue, LintResult } from "./lint-types.ts";
 
 function tableLabel(table: PgTable): string {
   const { schema, name } = getTableConfig(table);
@@ -193,6 +189,10 @@ export function lintSchema(tables: PgTable[]): LintResult {
         }
       }
     }
+
+    lintMoneyAndFloat(table, issues);
+    lintHashedTokens(table, issues);
+    lintIndexJustifications(table, issues);
   }
 
   return { ok: issues.length === 0, issues };

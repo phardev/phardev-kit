@@ -15,11 +15,11 @@
     "db:test:up": "node scripts/db-test-up.mjs",
     "db:test:down": "node scripts/db-test-down.mjs",
     "generate:local": "node scripts/generate-local.mjs",
-    "test": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/**/*.test.mjs'",
-    "test:db": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/db/**/*.test.mjs'",
-    "test:core": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/core/**/*.test.mjs'",
-    "test:auth": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/auth/**/*.test.mjs'",
-    "test:web": "node --import ./scripts/register-repo-aliases.mjs --experimental-strip-types --test --test-concurrency=1 --test-force-exit 'tests/web/**/*.test.mjs'"
+    "test": "node scripts/run-kit-tests.mjs 'tests/**/*.test.mjs'",
+    "test:db": "node scripts/run-kit-tests.mjs 'tests/db/**/*.test.mjs'",
+    "test:core": "node scripts/run-kit-tests.mjs 'tests/core/**/*.test.mjs'",
+    "test:auth": "node scripts/run-kit-tests.mjs 'tests/auth/**/*.test.mjs'",
+    "test:web": "node scripts/run-kit-tests.mjs 'tests/web/**/*.test.mjs'"
   },
   "devDependencies": {
     "@better-auth/core": "1.7.21",
@@ -40,6 +40,7 @@
     "typescript": "5.8.3",
     "typescript-eslint": "8.32.1",
     "uuid": "11.1.1",
+    "vitest": "3.2.4",
     "zod": "4.6.7"
   }
 }

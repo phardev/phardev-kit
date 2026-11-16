@@ -17,6 +17,16 @@ const forceRlsTables = new WeakSet<object>();
 const pkUuidV7Columns = new WeakSet<object>();
 /** Tables created via defineTable / defineSchemaTable. */
 const definedViaHelper = new WeakSet<object>();
+/** Money columns: integer cents or numeric (ADR-0005). */
+const moneyKindByColumn = new WeakMap<object, "cents" | "numeric">();
+/** Float/real/double allowed only with explicit justification. */
+const floatReasonByColumn = new WeakMap<object, string>();
+/** App-schema token columns that must be hashed + have expiry. */
+const hashedTokenColumns = new WeakSet<object>();
+/** Index builders / indexes with a query justification. */
+const indexJustificationByIndex = new WeakMap<object, string>();
+/** Name → justification (Drizzle materializes new index objects). */
+const indexJustificationByName = new Map<string, string>();
 
 /** @internal — used by classify helpers and defineTable transfer. */
 export function setClassification(column: object, dataClass: DataClass): void {
@@ -70,4 +80,47 @@ export function markDefinedTable(table: object): void {
 
 export function isDefinedTable(table: object): boolean {
   return definedViaHelper.has(table);
+}
+
+/** @internal */
+export function markMoney(column: object, kind: "cents" | "numeric"): void {
+  moneyKindByColumn.set(column, kind);
+}
+
+export function getMoneyKind(
+  column: object,
+): "cents" | "numeric" | undefined {
+  return moneyKindByColumn.get(column);
+}
+
+/** @internal */
+export function setFloatReason(column: object, reason: string): void {
+  floatReasonByColumn.set(column, reason);
+}
+
+export function getFloatReason(column: object): string | undefined {
+  return floatReasonByColumn.get(column);
+}
+
+/** @internal */
+export function markHashedToken(column: object): void {
+  hashedTokenColumns.add(column);
+}
+
+export function isHashedToken(column: object): boolean {
+  return hashedTokenColumns.has(column);
+}
+
+/** @internal */
+export function setIndexJustification(index: object, reason: string): void {
+  indexJustificationByIndex.set(index, reason);
+  const name = (index as { config?: { name?: string } }).config?.name;
+  if (name) indexJustificationByName.set(name, reason);
+}
+
+export function getIndexJustification(index: object): string | undefined {
+  const direct = indexJustificationByIndex.get(index);
+  if (direct) return direct;
+  const name = (index as { config?: { name?: string } }).config?.name;
+  return name ? indexJustificationByName.get(name) : undefined;
 }

@@ -4,12 +4,16 @@ import { classify } from "./classification.ts";
 import { markPkUuidV7, setNullableReason } from "./meta.ts";
 import { organization } from "./schemas/auth-organization.ts";
 
+export {
+  allowFloat,
+  hashedToken,
+  justifiedIndex,
+  money,
+} from "./columns-extended.ts";
+
 /**
  * Registers a non-empty justification for a nullable column (ADR-0005).
  * Use on a column builder **without** `.notNull()`.
- *
- * @example
- * name: nullable("display name optional until onboarding")(classify.interne(text("name"))),
  */
 export function nullable(reason: string) {
   const trimmed = reason.trim();

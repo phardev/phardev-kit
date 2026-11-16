@@ -39,3 +39,7 @@ Les suites Playwright atteignaient 45 minutes (création de base, seed, e2e).
 ## Références
 
 BE-19, BE-21 (0 % de tests, CI sans tests).
+
+## Historique
+
+- **2026-11-12** — Lot 5 : harnais TEMPLATE + Playwright smoke/axe/viewports.

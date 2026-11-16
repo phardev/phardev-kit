@@ -8,6 +8,10 @@ import {
   tryPsqlAs,
 } from "../helpers/db-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 const USER = "00000000-0000-7000-8000-000000000401";

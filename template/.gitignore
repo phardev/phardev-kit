@@ -6,3 +6,8 @@ dist/
 .env
 .env.*
 !.env.example
+e2e/.auth/
+e2e/artifacts/
+test-results/
+playwright-report/
+blob-report/
