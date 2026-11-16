@@ -35,3 +35,4 @@ export {
 } from "./tokens/index.ts";
 export { themeToCssVars } from "./generate/to-css-vars.ts";
 export { themeToNativeWind } from "./generate/to-nativewind.ts";
+export { themeToTokenStyle } from "./generate/theme-to-style.ts";

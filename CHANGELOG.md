@@ -22,6 +22,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - **Récolte kit** : tests locaux = lint + typecheck + packages touchés (≤ 2 workers) ; suite / generate / Next / e2e = CI (AGENTS-core, start-issue, ADR-0015) ; revue une seule passe + issues différées (ADR-0019, pr-review, Closes #17) ; modèle fixe coding / autre famille pour revue (ADR-0018) ; pr-review distingue repo kit vs projet généré (Closes #23)
 - **`pnpm ui:preview`** : génère un projet d’essai temporaire, `.env.local` jetable, DB de test + `next dev` pour ouvrir `/ui-lab` en local
 - **Garde-fous ESLint** : `no-restricted-syntax` fusionné par zone (F-02 + `sql.unsafe`/`sql.raw` + tokens) ; matrice de fixtures anti-écrasement flat-config
+- **UI lab / tokens** : `@theme` mappe vers `--token-*` (plus de self-ref) ; CSP `unsafe-eval` seulement en `next dev` (ADR-0029) ; test Playwright `getComputedStyle` vs tokens (default + example)
 
 ## [0.3.0] — 2026-11-12
 

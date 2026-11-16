@@ -12,9 +12,10 @@ La CSP Lot 9 (F-06 / PA-SEC-07) interdit `unsafe-inline` / `unsafe-eval` sur **`
 
 - Ajouter **uniquement** `style-src-attr 'unsafe-inline'` à la CSP.
 - Conserver `style-src 'self' 'nonce-…'` (pas de `unsafe-inline` global sur les feuilles de style).
-- `script-src` reste strict : aucun `unsafe-inline` / `unsafe-eval`.
-- Écart justifié : le risque XSS critique porte sur l'exécution de scripts, pas sur des attributs style de positionnement contrôlés par la lib UI.
-- Vérification : page `/ui-lab` avec DropdownMenu + Popover réels ; tests CSP unitaires + HTTP.
+- `script-src` reste strict en **production** : aucun `unsafe-inline` / `unsafe-eval`.
+- **Écart développement** : `script-src 'unsafe-eval'` **uniquement** sous `next dev` (React Refresh). La décision suit le **mode de build** (`NODE_ENV` inliné par Next à la compilation) — un `next start` n'émet jamais `unsafe-eval`, même si le shell force `NODE_ENV=development`.
+- Écart `style-src-attr` : le risque XSS critique porte sur l'exécution de scripts, pas sur des attributs style de positionnement contrôlés par la lib UI.
+- Vérification : page `/ui-lab` avec DropdownMenu + Popover réels ; tests CSP unitaires + HTTP (prod sans eval, dev avec eval).
 
 ## Conséquences
 
@@ -33,3 +34,4 @@ ADR-0021 ; F-06 / PA-SEC-07 ; Lot 9 Partie B.
 ## Historique
 
 - **2026-11-12** — Lot 9 Partie B : introduction de l'écart `style-src-attr`.
+- **2026-11-16** — `unsafe-eval` autorisé seulement en `next dev` (mode build), jamais après `next build`.

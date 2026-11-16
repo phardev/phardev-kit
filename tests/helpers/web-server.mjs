@@ -172,3 +172,52 @@ export async function startWebServer(opts = {}) {
     },
   };
 }
+
+/**
+ * Start `next dev` (build mode = development) for /ui-lab render checks.
+ * @param {{ port?: number, env?: Record<string, string> }} [opts]
+ */
+export async function startWebDevServer(opts = {}) {
+  ensureWebDeps();
+  const port = opts.port ?? (await freePort());
+  const env = {
+    ...process.env,
+    ...webTestEnv(port),
+    NODE_ENV: "development",
+    ...opts.env,
+  };
+
+  const nextBin = existsSync(join(templateRoot, "node_modules/next/dist/bin/next"))
+    ? join(templateRoot, "node_modules/next/dist/bin/next")
+    : join(repoRoot, "node_modules/next/dist/bin/next");
+
+  const child = spawn(
+    process.execPath,
+    [nextBin, "dev", "-H", "127.0.0.1", "-p", String(port)],
+    { cwd: webRoot, env, stdio: ["ignore", "pipe", "pipe"] },
+  );
+
+  let ready = false;
+  const started = Date.now();
+  while (!ready && Date.now() - started < 120_000) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/ui-lab`);
+      if (res.status === 200) ready = true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  if (!ready) {
+    child.kill("SIGTERM");
+    throw new Error("web dev server did not become ready on /ui-lab");
+  }
+
+  return {
+    port,
+    baseUrl: `http://127.0.0.1:${port}`,
+    async stop() {
+      child.kill("SIGTERM");
+      await new Promise((r) => child.on("exit", r));
+    },
+  };
+}

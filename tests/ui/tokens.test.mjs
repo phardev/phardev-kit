@@ -19,13 +19,29 @@ test("example theme is a single-file brand swap", () => {
   assert.equal(exampleTheme.space[4], defaultTheme.space[4]);
 });
 
-test("themeToCssVars emits semantic CSS variables", () => {
+test("themeToCssVars emits --token-* variables (not circular @theme names)", () => {
   const css = themeToCssVars(defaultTheme);
-  assert.match(css, /--color-primary:/);
-  assert.match(css, /--space-4:/);
-  assert.match(css, /--radius-md:/);
-  assert.match(css, /--font-sans:/);
+  assert.match(css, /--token-color-primary:/);
+  assert.match(css, /--token-space-4:/);
+  assert.match(css, /--token-radius-md:/);
+  assert.match(css, /--token-font-sans:/);
+  assert.doesNotMatch(css, /--color-primary:/);
   assert.match(css, new RegExp(defaultTheme.color.primary.replace("#", "\\#")));
+});
+
+test("styles.css maps theme utilities to --token-* (no circular self-ref)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+  const styles = readFileSync(
+    join(root, "template/packages/ui/src/css/styles.css"),
+    "utf8",
+  );
+  assert.match(styles, /--color-primary:\s*var\(--token-color-primary\)/);
+  assert.match(styles, /--color-bg:\s*var\(--token-color-bg\)/);
+  assert.doesNotMatch(styles, /--color-bg:\s*var\(--color-bg\)/);
+  assert.doesNotMatch(styles, /--color-primary:\s*var\(--color-primary\)/);
 });
 
 test("themeToNativeWind is stubbed for v1.1", () => {
