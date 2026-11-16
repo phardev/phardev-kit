@@ -131,6 +131,11 @@ jobs:
           test -d "$OUT_DIR/packages/db"
           test -f "$OUT_DIR/packages/db/migrations/0000_bootstrap.sql"
 
+      - name: Generate disposable DB password (generated project tests)
+        run: |
+          set -euo pipefail
+          echo "PHARDEV_DB_TEST_PASSWORD=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
       - name: Install, lint (incl. lint:schema), typecheck, method checks
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
@@ -151,6 +156,29 @@ jobs:
           git add -A
           git commit -m "generated base"
           KIT_REFERENCE_BASE=base pnpm check-reference
+
+      - name: Start disposable Postgres for generated project
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: pnpm db:test:up
+
+      - name: Run generated project unit + integration tests
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          pnpm test:unit
+          pnpm test:integration
+
+      - name: Install Playwright browser + e2e smoke
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          pnpm exec playwright install chromium --with-deps
+          pnpm test:e2e:smoke
+
+      - name: Stop disposable Postgres (generated project)
+        if: always()
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: pnpm db:test:down
 
       - name: Negative — modifying .kit fails lock check
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}

@@ -21,6 +21,10 @@ import {
   syncLoginPasswords,
 } from "../helpers/db-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 const ORG = "00000000-0000-7000-8000-00000000b001";

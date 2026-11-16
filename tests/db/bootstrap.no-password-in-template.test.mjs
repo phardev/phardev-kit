@@ -27,6 +27,9 @@ test("template has no LOGIN PASSWORD and no password literals in db bootstrap", 
   const offenders = [];
 
   for (const file of files) {
+    // Disposable harness may CREATE LOGIN roles at runtime (never in migrations).
+    if (file.includes(`${join(".kit", "scripts", "db-test")}`)) continue;
+
     const text = readFileSync(file, "utf8");
     if (/LOGIN\s+PASSWORD/i.test(text)) {
       offenders.push(`${file}: LOGIN PASSWORD`);

@@ -6,6 +6,10 @@ import {
   tryPsqlAs,
 } from "../helpers/db-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 after(async () => {

@@ -7,12 +7,18 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   getClassification,
+  getFloatReason,
+  getMoneyKind,
   getNullableReason,
+  isHashedToken,
   isPkUuidV7,
   markDefinedTable,
+  markHashedToken,
+  markMoney,
   markPkUuidV7,
   setClassification,
   setExplicitOnDelete,
+  setFloatReason,
   setNullableReason,
 } from "./meta.ts";
 import { registerTable } from "./table-registry.ts";
@@ -45,6 +51,11 @@ export function transferColumnMeta(
     const reason = getNullableReason(builder);
     if (reason) setNullableReason(col, reason);
     if (isPkUuidV7(builder)) markPkUuidV7(col);
+    const money = getMoneyKind(builder);
+    if (money) markMoney(col, money);
+    const floatReason = getFloatReason(builder);
+    if (floatReason) setFloatReason(col, floatReason);
+    if (isHashedToken(builder)) markHashedToken(col);
 
     const fkConfigs = (builder as { foreignKeyConfigs?: BuilderFk[] })
       .foreignKeyConfigs;

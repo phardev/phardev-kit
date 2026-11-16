@@ -56,7 +56,10 @@ export function coreAuthOptions(
   kit: AuthKitConfig,
   email: EmailSender | undefined,
   events: AuthEventSink,
+  /** Optional raw env for non-secret flags (e2e cookie mode). */
+  source: NodeJS.ProcessEnv = process.env,
 ) {
+  const secureCookies = source.AUTH_COOKIE_SECURE !== "0";
   return {
     appName: "phardev",
     baseURL: env.BETTER_AUTH_URL,
@@ -80,11 +83,12 @@ export function coreAuthOptions(
     verification: { storeIdentifier: "hashed" as const },
     telemetry: { enabled: false as const },
     advanced: {
-      useSecureCookies: true,
+      // AUTH_COOKIE_SECURE=0 → localhost e2e only (Playwright HTTP). Default secure.
+      useSecureCookies: secureCookies,
       database: { generateId: () => uuidv7() },
       defaultCookieAttributes: {
         httpOnly: true,
-        secure: true,
+        secure: secureCookies,
         sameSite: "lax" as const,
         path: "/",
       },

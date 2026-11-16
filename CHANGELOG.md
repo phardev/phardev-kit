@@ -9,6 +9,13 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+- **Lot 5 (KIT-0015 / KIT-0016, Closes #14 #15)** : harnais DB `CREATE DATABASE … TEMPLATE` par fichier, Vitest unit/intégration, concurrence kit configurable, lint schéma money/index/hashedToken, outils perf (seed volume, EXPLAIN, N+1, p95 nuit, k6), Playwright e2e (`storageState` via API auth, `@smoke`, `--only-changed`, sharding `PW_SHARD`, axe WCAG AA, captures 375/768/1440, `webServer` next build+start)
+- **AUTH_COOKIE_SECURE=0** : cookies non Secure pour e2e HTTP localhost uniquement (défaut Secure)
+- Revue PR #32 : Playwright `reuseExistingServer: false` + port 3100 ; `db:test:down` auto en fin de `pnpm test` ; mdp e2e aléatoire ; seed modèle `dbTest.modelSeed` ; timeout generate 10 min
+
+
 ## [0.3.0] — 2026-11-12
 
 ### Added

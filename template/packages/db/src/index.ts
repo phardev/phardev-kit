@@ -6,7 +6,16 @@ export {
 } from "./client.ts";
 export type { CreateDbOptions, Sql, TransactionSql } from "./client.ts";
 export { classify } from "./classification.ts";
-export { nullable, orgId, pkUuidV7, timestamps } from "./columns.ts";
+export {
+  allowFloat,
+  hashedToken,
+  justifiedIndex,
+  money,
+  nullable,
+  orgId,
+  pkUuidV7,
+  timestamps,
+} from "./columns.ts";
 export {
   defineSchemaTable,
   defineTable,
@@ -19,9 +28,13 @@ export {
 export { formatLintIssues, lintSchema } from "./lint-schema.ts";
 export {
   getClassification,
+  getFloatReason,
+  getIndexJustification,
+  getMoneyKind,
   getNullableReason,
   hasForceRls,
   isDefinedTable,
+  isHashedToken,
   isPkUuidV7,
   markForceRls,
   markPkUuidV7,

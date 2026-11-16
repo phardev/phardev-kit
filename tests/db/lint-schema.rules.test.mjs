@@ -165,3 +165,38 @@ test("#24: table without org FK keeps non-tenant behaviour", () => {
     JSON.stringify(result.issues),
   );
 });
+
+test("rule money-type: fail on float amount, ok with money()", () => {
+  assert.ok(rulesOf([fx.moneyFloatBad]).includes("money-type"));
+  assert.equal(
+    lintSchema([fx.moneyOk]).issues.some((i) => i.rule === "money-type"),
+    false,
+  );
+});
+
+test("rule float-justified: fail and ok", () => {
+  assert.ok(rulesOf([fx.moneyFloatBad]).includes("float-justified"));
+  assert.equal(
+    lintSchema([fx.floatJustifiedOk]).issues.some(
+      (i) => i.rule === "float-justified",
+    ),
+    false,
+  );
+});
+
+test("rule hashed-token: fail without expiry, ok with expires_at", () => {
+  assert.ok(rulesOf([fx.tokenNoExpiry]).includes("hashed-token"));
+  assert.equal(
+    lintSchema([fx.tokenOk]).issues.some((i) => i.rule === "hashed-token"),
+    false,
+  );
+});
+
+test("rule index-justified: fail and ok", () => {
+  assert.ok(rulesOf([fx.indexUnjustified]).includes("index-justified"));
+  assert.equal(
+    lintSchema([fx.indexOk]).issues.some((i) => i.rule === "index-justified"),
+    false,
+    JSON.stringify(lintSchema([fx.indexOk]).issues),
+  );
+});
