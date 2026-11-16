@@ -81,12 +81,16 @@ test("Better Auth route outside allowlist returns 404", async () => {
   assert.equal(res.status, 404);
 });
 
-test("ui-lab serves Radix lab under CSP with style-src-attr only", async () => {
+test("ui-lab is unavailable in production (dev-only lab)", async () => {
   assert.ok(server);
   const res = await fetch(`${server.baseUrl}/ui-lab`);
+  assert.equal(res.status, 404);
+});
+
+test("HTTP CSP includes style-src-attr without weakening script-src", async () => {
+  assert.ok(server);
+  const res = await fetch(`${server.baseUrl}/login`);
   assert.equal(res.status, 200);
-  const html = await res.text();
-  assert.match(html, /Laboratoire UI|ui-lab-menu|Menu/);
   const csp = res.headers.get("content-security-policy") ?? "";
   assert.match(csp, /style-src-attr 'unsafe-inline'/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
