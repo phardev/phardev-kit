@@ -23,6 +23,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - **`pnpm ui:preview`** : génère un projet d’essai temporaire, `.env.local` jetable, DB de test + `next dev` pour ouvrir `/ui-lab` en local
 - **Garde-fous ESLint** : `no-restricted-syntax` fusionné par zone (F-02 + `sql.unsafe`/`sql.raw` + tokens) ; matrice de fixtures anti-écrasement flat-config
 - **UI lab / tokens** : `@theme` mappe vers `--token-*` (plus de self-ref) ; CSP `unsafe-eval` seulement en `next dev` (ADR-0029) ; test Playwright `getComputedStyle` vs tokens (default + example)
+- **Design direction v1** : `docs/design/direction-v1.md` + captures Comptoir ; skills vendor `frontend-design` (Anthropic) + `web-design-guidelines` (Vercel) figés KIT-0028
 
 ## [0.3.0] — 2026-11-12
 
