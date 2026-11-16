@@ -169,7 +169,15 @@ async function main() {
   );
 
   // Fresh disposable DB so bootstrap SQL is re-applied (tmpfs volume).
+  // Force-remove the named container after compose down — Compose can report
+  // success while leaving a stopped container that blocks the next `up`.
   run("db:test:down", "pnpm", ["db:test:down"]);
+  spawnSync("docker", ["rm", "-f", "phardev-kit-db-test"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    env: process.env,
+    stdio: "ignore",
+  });
   run("db:test:up", "pnpm", ["db:test:up"]);
 
   if (PREPARE_ONLY) {
