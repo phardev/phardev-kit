@@ -8,6 +8,7 @@ import {
   E2E_ORIGIN,
   ensureE2eSecrets,
   LOGIN,
+  resolveE2eUserPassword,
 } from "./env.ts";
 import { parseSetCookie } from "./parse-set-cookie.ts";
 
@@ -17,7 +18,7 @@ export async function seedAndSignInRole(
 ) {
   ensureE2eSecrets();
   const email = `e2e-${role}@test.local`;
-  const password = "E2eCorrectHorse!";
+  const password = resolveE2eUserPassword();
   const { userId, orgId } = await upsertE2eUser(role, email, password);
   const cookies = await signInViaAuthApi(email, password);
   await stampActiveOrg(userId, orgId);

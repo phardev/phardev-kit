@@ -39,6 +39,9 @@ export async function runDbTestUp() {
   console.log("db:test:up — container ready, applying bootstrap…");
   await bootstrapDisposableDb();
   const model = await ensureModelDatabase();
+  if (model.seedApplied) {
+    console.log("db:test:up — model seed applied before TEMPLATE snapshot");
+  }
   console.log(
     `db:test:up — ready (model=${model.name}, created=${model.created})`,
   );

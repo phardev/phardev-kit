@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_ORIGIN, E2E_PORT, e2eWebServerEnv } from "./e2e/helpers/env.ts";
+import {
+  E2E_ORIGIN,
+  E2E_PORT,
+  e2eWebServerEnv,
+  PLAYWRIGHT_REUSE_EXISTING_SERVER,
+} from "./e2e/helpers/env.ts";
 
 const env = e2eWebServerEnv();
 const shard = process.env.PW_SHARD;
@@ -29,7 +34,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm --filter @repo/web exec next build && pnpm --filter @repo/web exec next start -H 127.0.0.1 -p ${E2E_PORT}`,
     url: `${E2E_ORIGIN}/login`,
-    reuseExistingServer: !process.env.CI,
+    /** Never attach to Victor's next dev — always start our own server. */
+    reuseExistingServer: PLAYWRIGHT_REUSE_EXISTING_SERVER,
     timeout: 180_000,
     env,
   },

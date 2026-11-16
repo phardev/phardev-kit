@@ -22,7 +22,8 @@ Les suites Playwright atteignaient 45 minutes (création de base, seed, e2e).
 **Moyens :**
 - La matrice d'accès est testée en intégration sur les handlers (ADR-0007), pas en e2e.
 - Playwright réservé aux parcours critiques (~20–40), session par rôle réutilisée (`storageState`), données créées par API ou en base, jamais via l'UI.
-- Base de test : migrate + seed **une fois** dans une base modèle, puis `CREATE DATABASE … TEMPLATE` par worker ; transactions annulées en intégration ; Postgres en RAM, `fsync` et `synchronous_commit` désactivés.
+- Base de test : migrate + seed projet (`kit.config.ts` → `dbTest.modelSeed`) **une fois** dans une base modèle, puis `CREATE DATABASE … TEMPLATE` **par fichier de test**. Isolation = clone de base (pas de BEGIN/ROLLBACK : l'audit Lot 4d écrit hors transaction métier). Postgres en RAM, `fsync` et `synchronous_commit` désactivés.
+- Playwright : `reuseExistingServer: false`, port e2e dédié (3100), jamais le `next dev` ni la base locale du développeur.
 - e2e sur `next build && next start`, jamais sur `next dev`.
 - Sur PR : intégration complète + e2e `@smoke` + `--only-changed`.
 - Outils : Vitest, Playwright, Maestro pour le mobile (ADR-0026).
@@ -42,4 +43,5 @@ BE-19, BE-21 (0 % de tests, CI sans tests).
 
 ## Historique
 
+- **2026-11-16** — Clarification : isolation par clone TEMPLATE par fichier (pas de transaction annulée — audit 4d hors txn) ; seed `dbTest.modelSeed` ; Playwright port 3100 / `reuseExistingServer: false`.
 - **2026-11-12** — Lot 5 : harnais TEMPLATE + Playwright smoke/axe/viewports.

@@ -49,6 +49,15 @@ export const kitConfig = {
   },
 
   /**
+   * Disposable DB harness (KIT-0015).
+   * modelSeed: path relative to project root, run once on the migrated DB
+   * before CREATE DATABASE … TEMPLATE (empty = no seed).
+   */
+  dbTest: {
+    modelSeed: "" as string,
+  },
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */
