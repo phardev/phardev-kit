@@ -9,7 +9,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = join(__dirname, "../..");
 export const templateRoot = join(repoRoot, "template");
-export const eslintFixtures = join(repoRoot, "eslint-fixtures/core");
+export const eslintFixtures = join(repoRoot, "eslint-fixtures/packages/core/src");
 
 /** Mock db — begin must not run for permission/validation short-circuits. */
 export function mockDbNever() {
