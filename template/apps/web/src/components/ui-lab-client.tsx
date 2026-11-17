@@ -69,6 +69,7 @@ import {
   type OneButtonState,
 } from "@repo/ui";
 import { useState, type ReactNode } from "react";
+import { ReferenceScreens } from "./ui-lab/reference-screens.tsx";
 
 /** Witness strip — getComputedStyle checks against theme tokens. */
 function ThemeWitnesses({ themeName }: { themeName: string }) {
@@ -456,23 +457,42 @@ function UiLabSections() {
 export function UiLabClient() {
   return (
     <ToastProvider>
-      <div className="flex flex-col gap-8 p-6">
-        {/* Heading lives on bg-background of the same tokenized container (contrast). */}
-        <section className="flex flex-col gap-3 rounded-lg bg-background p-4 text-foreground">
-          <h2 className="text-md font-semibold text-foreground">Thème default</h2>
-          <ThemeWitnesses themeName="default" />
-        </section>
+      <div className="flex flex-col gap-6 p-6">
+        <Tabs defaultValue="components">
+          <TabsList aria-label="Sections du laboratoire">
+            <TabsTrigger value="components" data-testid="ui-lab-tab-components">
+              Composants
+            </TabsTrigger>
+            <TabsTrigger value="screens" data-testid="ui-lab-tab-screens">
+              Écrans de référence
+            </TabsTrigger>
+          </TabsList>
 
-        <section
-          className="flex flex-col gap-3 rounded-lg bg-background p-4 text-foreground"
-          style={themeToTokenStyle(exampleTheme)}
-          data-testid="ui-lab-example-scope"
-        >
-          <h2 className="text-md font-semibold text-foreground">Thème example</h2>
-          <ThemeWitnesses themeName="example" />
-        </section>
+          <TabsContent value="components" className="mt-6">
+            <div className="flex flex-col gap-8">
+              {/* Heading lives on bg-background of the same tokenized container (contrast). */}
+              <section className="flex flex-col gap-3 rounded-lg bg-background p-4 text-foreground">
+                <h2 className="text-md font-semibold text-foreground">Thème default</h2>
+                <ThemeWitnesses themeName="default" />
+              </section>
 
-        <UiLabSections />
+              <section
+                className="flex flex-col gap-3 rounded-lg bg-background p-4 text-foreground"
+                style={themeToTokenStyle(exampleTheme)}
+                data-testid="ui-lab-example-scope"
+              >
+                <h2 className="text-md font-semibold text-foreground">Thème example</h2>
+                <ThemeWitnesses themeName="example" />
+              </section>
+
+              <UiLabSections />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="screens" className="mt-6">
+            <ReferenceScreens />
+          </TabsContent>
+        </Tabs>
       </div>
     </ToastProvider>
   );

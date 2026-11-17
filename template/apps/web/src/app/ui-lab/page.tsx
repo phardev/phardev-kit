@@ -3,7 +3,7 @@ import { UiLabClient } from "../../components/ui-lab-client.tsx";
 
 export const dynamic = "force-dynamic";
 
-/** UI lab — DropdownMenu + Popover + one-button (Lot 9 B). Dev only. */
+/** UI lab — component showcase + reference screens (AppShell, list, form, import, dashboard). Dev only. */
 export default function UiLabPage() {
   if (process.env.NODE_ENV !== "development") {
     notFound();

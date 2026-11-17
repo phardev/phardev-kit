@@ -18,7 +18,8 @@
     "react-dom": "19.2.0",
     "@repo/ui": "workspace:*",
     "zod": "4.6.7",
-    "geist": "1.9.2"
+    "geist": "1.9.2",
+    "lucide-react": "1.73.0"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",

@@ -27,8 +27,8 @@ export function FilterChip({
         "inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "border-primary bg-primary text-primary-fg"
-          : "border-border bg-background text-foreground hover:bg-background-subtle",
+          ? "border-primary bg-primary font-semibold text-primary-fg"
+          : "border-border bg-background font-medium text-foreground hover:bg-background-subtle",
         className,
       )}
       {...props}

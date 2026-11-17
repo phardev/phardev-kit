@@ -9,8 +9,15 @@ export function Table({
   className,
   ...props
 }: HTMLAttributes<HTMLTableElement>) {
+  const label =
+    typeof props["aria-label"] === "string" ? props["aria-label"] : "Tableau";
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-border bg-background">
+    <div
+      className="w-full overflow-x-auto rounded-lg border border-border bg-background"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
       <table
         className={cn("w-full border-collapse text-left text-sm", className)}
         {...props}

@@ -1,3 +1,12 @@
+export {
+  AppShell,
+  AppShellSkeleton,
+  type AppShellLayout,
+  type AppShellNavItem,
+  type AppShellPositionMode,
+  type AppShellProps,
+  type AppShellSkeletonProps,
+} from "./components/app-shell.tsx";
 export { Avatar, type AvatarProps } from "./components/avatar.tsx";
 export { Badge, type BadgeProps, type BadgeVariant } from "./components/badge.tsx";
 export {
