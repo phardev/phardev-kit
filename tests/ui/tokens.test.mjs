@@ -15,8 +15,51 @@ test("active theme defaults to defaultTheme", () => {
 
 test("example theme is a single-file brand swap", () => {
   assert.equal(exampleTheme.name, "example");
-  assert.notEqual(exampleTheme.color.bg, defaultTheme.color.bg);
+  assert.notEqual(exampleTheme.color.primary, defaultTheme.color.primary);
   assert.equal(exampleTheme.space[4], defaultTheme.space[4]);
+});
+
+test("example theme only overrides the primary family (not a dark theme)", () => {
+  const allowed = new Set([
+    "primary",
+    "primaryHover",
+    "primarySubtle",
+    "primaryFg",
+    "brandAccent",
+    "ring",
+  ]);
+  for (const key of Object.keys(defaultTheme.color)) {
+    if (allowed.has(key)) continue;
+    assert.equal(
+      exampleTheme.color[key],
+      defaultTheme.color[key],
+      `example must not override color.${key}`,
+    );
+  }
+  assert.equal(exampleTheme.color.background, defaultTheme.color.background);
+});
+
+test("default theme uses Phardev oklch tokens and the monorepo vocabulary", () => {
+  assert.equal(defaultTheme.color.primary, "oklch(0.467 0.078 149)");
+  for (const key of [
+    "background",
+    "backgroundSubtle",
+    "surface",
+    "foreground",
+    "foregroundMuted",
+    "primaryHover",
+    "primarySubtle",
+    "brandAccent",
+    "successMuted",
+    "warningMuted",
+    "destructiveMuted",
+    "infoMuted",
+    "overlay",
+  ]) {
+    assert.ok(key in defaultTheme.color, `missing color.${key}`);
+  }
+  assert.equal(defaultTheme.radius.md, "8px");
+  assert.match(defaultTheme.font.sans, /--font-geist-sans/);
 });
 
 test("themeToCssVars emits --token-* variables (not circular @theme names)", () => {
@@ -26,7 +69,8 @@ test("themeToCssVars emits --token-* variables (not circular @theme names)", () 
   assert.match(css, /--token-radius-md:/);
   assert.match(css, /--token-font-sans:/);
   assert.doesNotMatch(css, /--color-primary:/);
-  assert.match(css, new RegExp(defaultTheme.color.primary.replace("#", "\\#")));
+  assert.ok(css.includes(`--token-color-primary: ${defaultTheme.color.primary};`));
+  assert.match(css, /--token-motion-fast:\s*150ms/);
 });
 
 test("styles.css maps theme utilities to --token-* (no circular self-ref)", async () => {
@@ -39,8 +83,18 @@ test("styles.css maps theme utilities to --token-* (no circular self-ref)", asyn
     "utf8",
   );
   assert.match(styles, /--color-primary:\s*var\(--token-color-primary\)/);
-  assert.match(styles, /--color-bg:\s*var\(--token-color-bg\)/);
-  assert.doesNotMatch(styles, /--color-bg:\s*var\(--color-bg\)/);
+  assert.match(
+    styles,
+    /--color-background:\s*var\(--token-color-background\)/,
+  );
+  assert.match(
+    styles,
+    /--color-foreground-muted:\s*var\(--token-color-foreground-muted\)/,
+  );
+  assert.doesNotMatch(
+    styles,
+    /--color-background:\s*var\(--color-background\)/,
+  );
   assert.doesNotMatch(styles, /--color-primary:\s*var\(--color-primary\)/);
 });
 

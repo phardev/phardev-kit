@@ -7,7 +7,6 @@ function kebab(key: string): string {
 
 /** Inline style overrides for `--token-*` (e.g. example theme panel on /ui-lab). */
 export function themeToTokenStyle(theme: Theme): CSSProperties {
-  /** @type {Record<string, string>} */
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(theme.color)) {
     vars[`--token-color-${kebab(k)}`] = v;
@@ -20,6 +19,9 @@ export function themeToTokenStyle(theme: Theme): CSSProperties {
   }
   for (const [k, v] of Object.entries(theme.font)) {
     vars[`--token-font-${kebab(k)}`] = v;
+  }
+  for (const [k, v] of Object.entries(theme.motion)) {
+    vars[`--token-motion-${kebab(k)}`] = v;
   }
   return vars as CSSProperties;
 }

@@ -6,7 +6,7 @@
 
 html,
 body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
+  background: var(--token-color-background);
+  color: var(--token-color-foreground);
+  font-family: var(--token-font-sans);
 }

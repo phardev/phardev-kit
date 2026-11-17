@@ -1,7 +1,20 @@
-# Direction visuelle kit v1 — validation Victor requise
+# Direction visuelle kit v1 — validée par Victor (avec amendements)
 
-**Statut** : proposition — **STOP avant implémentation**  
+**Statut** : **validée par Victor avec amendements** — étape 2 du Lot 9 UI implémentée (tokens Phardev oklch + jeu complet de composants)  
 **Date** : 2026-11-16  
+
+**Amendements validés** :
+
+- Thème par défaut = tokens **Phardev oklch** (fondation + `theme-phardev` du monorepo) ; thème `example` = un seul fichier qui ne surcharge que `primary*` (pas un thème sombre)
+- **DatePicker + plage de dates en v1.0** (et non v1.1)
+- **Animations CSS uniquement** (transitions Tailwind) — pas de framer-motion
+- **Geist** auto-hébergé via `next/font` (package `geist`, CSP `font-src 'self'`)
+- **One-button = `EmptyState`** (titre, description, une seule action) ; `OneButton` en enveloppe fine
+- Menu déroulant : déclencheur **largeur du contenu** (jamais full-width par défaut) ; titres de portée thème sur `bg-background` du même conteneur tokenisé (contraste)
+- **Réutiliser l’axe Lot 5** (`@axe-core/playwright` + tags WCAG AA) pour `/ui-lab` — pas de second harnais ; tests clavier Combobox / DropdownMenu / Dialog / DatePicker
+
+Historique : proposition initiale ci-dessous (STOP avant implémentation, 2026-11-16).
+
 **Références** (lecture seule, aucun code métier copié) :
 
 | Source | Choix | Pourquoi |

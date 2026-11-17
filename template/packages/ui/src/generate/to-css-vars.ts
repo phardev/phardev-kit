@@ -26,6 +26,9 @@ export function themeToCssVars(theme: Theme): string {
   for (const [k, v] of Object.entries(theme.font)) {
     lines.push(`  --token-font-${kebab(k)}: ${v};`);
   }
+  for (const [k, v] of Object.entries(theme.motion)) {
+    lines.push(`  --token-motion-${kebab(k)}: ${v};`);
+  }
   lines.push("}");
   return `${lines.join("\n")}\n`;
 }

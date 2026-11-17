@@ -1,41 +1,63 @@
 import type { Theme } from "../types.ts";
 
-/** Default Phardev theme — swap file to rebrand (KIT-0021). */
+/**
+ * Default Phardev theme (oklch) — aligned with monorepo foundation + theme-phardev.
+ * Swap file to rebrand (KIT-0021).
+ */
 export const defaultTheme = {
   name: "default",
   color: {
-    bg: "#f7f5f0",
-    bgMuted: "#ebe6dc",
-    fg: "#1c1917",
-    fgMuted: "#57534e",
-    border: "#d6d3d1",
-    primary: "#0f766e",
-    primaryFg: "#f0fdfa",
-    danger: "#b91c1c",
-    dangerFg: "#fef2f2",
-    success: "#15803d",
-    successFg: "#f0fdf4",
-    ring: "#0d9488",
+    background: "oklch(0.99 0 0)",
+    backgroundSubtle: "oklch(0.974 0.008 240)",
+    surface: "oklch(0.974 0.008 240)",
+    border: "oklch(0.88 0.012 240)",
+    foreground: "oklch(0.13 0 0)",
+    foregroundMuted: "oklch(0.44 0 0)",
+    primary: "oklch(0.467 0.078 149)",
+    primaryHover: "oklch(0.395 0.072 149)",
+    primarySubtle: "oklch(0.865 0.066 147)",
+    primaryFg: "oklch(0.99 0 0)",
+    brandAccent: "oklch(0.802 0.113 84)",
+    success: "oklch(0.57 0.17 145)",
+    successMuted: "oklch(0.95 0.04 145)",
+    warning: "oklch(0.72 0.15 75)",
+    warningMuted: "oklch(0.97 0.04 75)",
+    destructive: "oklch(0.52 0.22 25)",
+    destructiveMuted: "oklch(0.96 0.03 25)",
+    info: "oklch(0.55 0.12 240)",
+    infoMuted: "oklch(0.94 0.04 240)",
+    ring: "oklch(0.467 0.078 149 / 0.5)",
+    overlay: "oklch(0.13 0 0 / 0.15)",
   },
   space: {
     1: "0.25rem",
     2: "0.5rem",
     3: "0.75rem",
     4: "1rem",
+    5: "1.25rem",
     6: "1.5rem",
     8: "2rem",
+    10: "2.5rem",
+    12: "3rem",
+    16: "4rem",
   },
   radius: {
-    sm: "0.25rem",
-    md: "0.375rem",
-    lg: "0.5rem",
+    sm: "6px",
+    md: "8px",
+    lg: "12px",
+    xl: "16px",
     full: "9999px",
   },
   font: {
-    sans: '"Source Sans 3", "Segoe UI", sans-serif',
-    mono: '"IBM Plex Mono", ui-monospace, monospace',
+    // --font-geist-* are defined by next/font classes on <html> (apps/web layout).
+    sans: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+    mono: "var(--font-geist-mono), ui-monospace, monospace",
     sizeSm: "0.875rem",
     sizeMd: "1rem",
     sizeLg: "1.125rem",
+  },
+  motion: {
+    fast: "150ms",
+    normal: "200ms",
   },
 } as const satisfies Theme;

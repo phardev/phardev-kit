@@ -191,15 +191,27 @@ export async function startWebDevServer(opts = {}) {
     ? join(templateRoot, "node_modules/next/dist/bin/next")
     : join(repoRoot, "node_modules/next/dist/bin/next");
 
+  // Drop a stale Next lock so a leftover `next dev` (ui:preview / prior test)
+  // does not make this spawn exit immediately while our port stays dark.
+  rmSync(join(webRoot, ".next/dev/lock"), { force: true });
+
+  let serverOut = "";
   const child = spawn(
     process.execPath,
     [nextBin, "dev", "-H", "127.0.0.1", "-p", String(port)],
     { cwd: webRoot, env, stdio: ["ignore", "pipe", "pipe"] },
   );
+  child.stdout?.on("data", (c) => {
+    serverOut += c;
+  });
+  child.stderr?.on("data", (c) => {
+    serverOut += c;
+  });
 
   let ready = false;
   const started = Date.now();
   while (!ready && Date.now() - started < 120_000) {
+    if (child.exitCode !== null) break;
     try {
       const res = await fetch(`http://127.0.0.1:${port}/ui-lab`);
       if (res.status === 200) ready = true;
@@ -209,7 +221,9 @@ export async function startWebDevServer(opts = {}) {
   }
   if (!ready) {
     child.kill("SIGTERM");
-    throw new Error("web dev server did not become ready on /ui-lab");
+    throw new Error(
+      `web dev server did not become ready on /ui-lab (exit=${child.exitCode})\n${serverOut.slice(-4000)}`,
+    );
   }
 
   return {
