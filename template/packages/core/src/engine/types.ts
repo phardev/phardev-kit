@@ -4,6 +4,10 @@ import type {
   TransactionSql,
 } from "@repo/db";
 import type { z } from "zod";
+import type {
+  EnqueueOutboundInput,
+  EnqueueOutboundResult,
+} from "./enqueue-outbound.ts";
 import type { VerifiedSession } from "./session.ts";
 
 export type CoreLimits = {
@@ -23,6 +27,10 @@ export type ActionContext<TRole extends string = string> = {
   sensitiveReads: SensitiveReadCollector;
   /** Envelope crypto bound to this action's read collector (only decrypt path). */
   sensitive: SensitiveCrypto;
+  /** Same-transaction outbound enqueue (ADR-0022). */
+  enqueueOutbound: (
+    input: EnqueueOutboundInput,
+  ) => Promise<EnqueueOutboundResult>;
 };
 
 export type PrivateAction<TOut, TRole extends string = string> = {

@@ -62,6 +62,9 @@ jobs:
       - name: Check kit skills dogfooding copies
         run: pnpm run check:kit-skills
 
+      - name: Check integrations adapter fiches
+        run: pnpm run check:integrations-docs
+
       - name: Stop disposable Postgres
         if: always()
         run: pnpm db:test:down

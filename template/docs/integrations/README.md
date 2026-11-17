@@ -54,4 +54,5 @@ Copier vers `docs/integrations/<service>.md` :
 
 | Service | Fiche | Adaptateur |
 |---|---|---|
-| — | — | — |
+| ses | [ses.md](./ses.md) | `packages/integrations/ses` |
+| hibp | [hibp.md](./hibp.md) | `packages/integrations/hibp` |

@@ -1,0 +1,90 @@
+import { createDb, type KeyProvider, type Sql } from "@repo/db";
+import type { OutboundHandler } from "../outbox/dispatch.ts";
+import { loadWorkerEnv } from "./env.ts";
+import { resolveWorkerKeyProvider } from "./key-provider.ts";
+import { runWorkerTick } from "./run-tick.ts";
+
+export type CreateWorkerRuntimeOptions = {
+  env?: NodeJS.ProcessEnv;
+  sql?: Sql;
+  keyProvider?: KeyProvider;
+  handlers?: Record<string, OutboundHandler>;
+  pollIntervalMs?: number;
+  bailInterval?: string;
+  batchSize?: number;
+  inboundRawRetentionDays?: number;
+  timeoutMs?: number;
+  onDead?: (row: { id: string; service: string }, error: string) => void;
+};
+
+export type WorkerRuntime = {
+  start: () => Promise<void>;
+  stop: () => Promise<void>;
+  /** Run one poll cycle (tests). */
+  tickOnce: () => Promise<void>;
+};
+
+/**
+ * Outbox + scheduled loop. apps/worker wires SIGTERM → stop().
+ */
+export function createWorkerRuntime(
+  opts: CreateWorkerRuntimeOptions = {},
+): WorkerRuntime {
+  const source = opts.env ?? process.env;
+  const env = loadWorkerEnv(source);
+  const ownsSql = opts.sql === undefined;
+  const sql = opts.sql ?? createDb(env.WORKER_DATABASE_URL);
+  const pollIntervalMs = opts.pollIntervalMs ?? 1_000;
+  const bailInterval = opts.bailInterval ?? "60 seconds";
+  const batchSize = opts.batchSize ?? 10;
+  const inboundRawRetentionDays = opts.inboundRawRetentionDays ?? 14;
+  const timeoutMs = opts.timeoutMs ?? 5_000;
+  const handlers = opts.handlers ?? {};
+  const keyProvider = resolveWorkerKeyProvider(source, opts.keyProvider);
+
+  let running = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let tickChain: Promise<void> = Promise.resolve();
+
+  const onDead = (r: { id: string; service: string }, error: string) => {
+    console.error(JSON.stringify({ alert: "outbox_dead", id: r.id, service: r.service, error }));
+    opts.onDead?.(r, error);
+  };
+
+  const tick = () =>
+    runWorkerTick({
+      sql, keyProvider, handlers, bailInterval, batchSize, timeoutMs,
+      inboundRawRetentionDays, onDead,
+    });
+
+  function scheduleNext(): void {
+    if (!running) return;
+    timer = setTimeout(() => {
+      tickChain = tickChain
+        .then(tick)
+        .catch((err) => {
+          console.error(JSON.stringify({
+            alert: "worker_tick_error",
+            message: err instanceof Error ? err.message : String(err),
+          }));
+        })
+        .finally(scheduleNext);
+    }, pollIntervalMs);
+  }
+
+  return {
+    async start() {
+      if (running) return;
+      running = true;
+      scheduleNext();
+    },
+    async stop() {
+      running = false;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      await tickChain;
+      if (ownsSql) await sql.end({ timeout: 5 });
+    },
+    tickOnce: () => tick(),
+  };
+}

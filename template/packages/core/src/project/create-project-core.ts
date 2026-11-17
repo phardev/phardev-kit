@@ -9,6 +9,7 @@ import {
 } from "@repo/db";
 import { createCore } from "../engine/create-core.ts";
 import { defineDemoPing, type DemoPingAction } from "./demo-ping.ts";
+import { defineHealth, type HealthAction } from "./health.ts";
 import { loadProjectEnv } from "./env.ts";
 import {
   PROJECT_PERMISSIONS,
@@ -28,6 +29,7 @@ export type CreateProjectCoreOptions = {
 export type ProjectCoreFacade = {
   db: Sql;
   demoPing: DemoPingAction;
+  health: HealthAction;
   close: () => Promise<void>;
 };
 
@@ -64,6 +66,7 @@ export function createProjectCore(
   return {
     db,
     demoPing: defineDemoPing(core),
+    health: defineHealth(core),
     close: async () => {
       if (ownsDb) await db.end({ timeout: 5 });
     },
