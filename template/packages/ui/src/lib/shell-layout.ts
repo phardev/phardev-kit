@@ -43,6 +43,17 @@ const CHROME: Record<AppShellLayoutMode, ShellChromeClasses> = {
   },
 };
 
+/**
+ * Rail text (brand label, nav labels, footer text): fully clipped while the rail is
+ * collapsed (`w-16`), revealed on hover / focus-within. Static strings for Tailwind.
+ */
+export const RAIL_LABEL_CLASS =
+  "min-w-0 max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity] duration-(--token-motion-normal) group-hover/rail:max-w-40 group-hover/rail:opacity-100 group-focus-within/rail:max-w-40 group-focus-within/rail:opacity-100";
+
+/** Gap between a rail icon and its label: 0 collapsed so the icon stays centered. */
+export const RAIL_GAP_CLASS =
+  "gap-0 transition-[background-color,color,gap] group-hover/rail:gap-3 group-focus-within/rail:gap-3";
+
 export function shellChromeClasses(layout: AppShellLayoutMode): ShellChromeClasses {
   return CHROME[layout];
 }

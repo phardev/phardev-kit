@@ -15,10 +15,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  cn,
+  useToast,
   type DateRangeValue,
 } from "@repo/ui";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import {
   DOSSIERS,
   STATUS_BADGE,
@@ -27,7 +29,7 @@ import {
   type DossierRow,
   type DossierStatus,
 } from "./fake-data.ts";
-import { ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
+import { PrimaryAction, ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
 const PAGE_SIZE = 6;
@@ -59,7 +61,7 @@ function normalize(text: string): string {
 
 function ListLoading() {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" data-testid="ui-lab-list-loading">
+    <div className="ui-crossfade flex flex-col gap-3" aria-busy="true" data-testid="ui-lab-list-loading">
       <Skeleton className="h-10 w-full" />
       {Array.from({ length: 6 }, (_, i) => (
         <Skeleton key={i} className="h-12 w-full" />
@@ -68,7 +70,8 @@ function ListLoading() {
   );
 }
 
-function ListReady() {
+function ListReady({ created }: { created: DossierRow[] }) {
+  const { toast } = useToast();
   const [chips, setChips] = useState<DossierStatus[]>([]);
   const [search, setSearch] = useState("");
   const [range, setRange] = useState<DateRangeValue>({ from: "", to: "" });
@@ -78,7 +81,7 @@ function ListReady() {
 
   const filtered = useMemo(() => {
     const q = normalize(search.trim());
-    const rows = DOSSIERS.filter(
+    const rows = [...created, ...DOSSIERS].filter(
       (row) =>
         (chips.length === 0 || chips.includes(row.statut)) &&
         (!q || normalize(`${row.reference} ${row.libelle}`).includes(q)) &&
@@ -87,7 +90,7 @@ function ListReady() {
     );
     const factor = sort.dir === "asc" ? 1 : -1;
     return [...rows].sort((a, b) => factor * compare(a, b, sort.key));
-  }, [chips, search, range, sort]);
+  }, [created, chips, search, range, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -110,6 +113,18 @@ function ListReady() {
     setSort((s) => ({ key, dir: s.key === key && s.dir === "asc" ? "desc" : "asc" }));
   }
 
+  function openRow(row: DossierRow) {
+    toast({ title: "Ouverture…", description: row.reference, variant: "success" });
+  }
+
+  function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, row: DossierRow) {
+    // Only when the row itself has focus (inner checkbox / button keep their own Enter).
+    if (event.key === "Enter" && event.target === event.currentTarget) {
+      event.preventDefault();
+      openRow(row);
+    }
+  }
+
   function toggleAll(checked: boolean) {
     setSelected((s) =>
       checked
@@ -119,7 +134,7 @@ function ListReady() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="ui-crossfade flex flex-col gap-4">
       <div
         role="group"
         aria-label="Filtres"
@@ -197,19 +212,30 @@ function ListReady() {
                 </TableHead>
               );
             })}
+            <TableHead className="w-28">
+              <span className="sr-only">Actions</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="ui-stagger-children">
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={COLUMNS.length + 1} className="py-8 text-center text-foreground-muted">
+              <TableCell colSpan={COLUMNS.length + 2} className="py-8 text-center text-foreground-muted">
                 Aucun dossier ne correspond aux filtres.
               </TableCell>
             </TableRow>
           ) : (
             rows.map((row) => (
-              <TableRow key={row.id} data-testid="ui-lab-list-row">
-                <TableCell className="w-10">
+              <TableRow
+                key={row.id}
+                data-testid="ui-lab-list-row"
+                tabIndex={0}
+                aria-label={`Dossier ${row.reference}`}
+                onClick={() => openRow(row)}
+                onKeyDown={(event) => onRowKeyDown(event, row)}
+                className="group/row cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
+              >
+                <TableCell className="w-10" onClick={(event) => event.stopPropagation()}>
                   <Checkbox
                     aria-label={`Sélectionner ${row.reference}`}
                     checked={selected.includes(row.id)}
@@ -229,6 +255,22 @@ function ListReady() {
                 </TableCell>
                 <TableCell className="font-mono">{row.date}</TableCell>
                 <TableCell className="text-right font-mono">{formatEuro(row.montant)}</TableCell>
+                <TableCell className="py-1 text-right" onClick={(event) => event.stopPropagation()}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Ouvrir ${row.reference}`}
+                    data-testid="ui-lab-list-row-open"
+                    onClick={() => openRow(row)}
+                    className={cn(
+                      "opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100",
+                      "max-md:opacity-100 [@media(hover:none)]:opacity-100",
+                    )}
+                  >
+                    Ouvrir
+                  </Button>
+                </TableCell>
               </TableRow>
             ))
           )}
@@ -272,9 +314,43 @@ function ListReady() {
 
 /** Paginated list: filter chips, search, date range, sortable columns, row selection. */
 export function ListScreen({ state, onStateChange }: ScreenProps) {
+  const { toast } = useToast();
   const title = "Dossiers";
+  const [created, setCreated] = useState<DossierRow[]>([]);
+
+  /** Optimistic: the new row shows up and the toast fires before any (fake) round-trip. */
+  function createDossier() {
+    const n = created.length + 1;
+    setCreated((list) => [
+      {
+        id: `new-${n}`,
+        reference: `DOS-${String(2000 + n)}`,
+        libelle: "Nouveau dossier",
+        statut: "ouvert",
+        responsable: "Jeanne Martin",
+        date: "2026-12-31",
+        montant: 0,
+      },
+      ...list,
+    ]);
+    toast({ title: "Dossier créé", variant: "success" });
+  }
+
   return (
-    <ScreenFrame screen="list" title={title}>
+    <ScreenFrame
+      screen="list"
+      title={title}
+      primaryAction={
+        state === "ready" ? (
+          <PrimaryAction
+            label="Nouveau dossier"
+            tooltip="Créer un dossier (⌘K : toutes les actions)"
+            data-testid="ui-lab-list-primary"
+            onClick={createDossier}
+          />
+        ) : null
+      }
+    >
       <ScreenTitle title={title} description="Liste paginée avec filtres, tri et sélection." />
       {state === "loading" ? <ListLoading /> : null}
       {state === "empty" ? (
@@ -291,7 +367,7 @@ export function ListScreen({ state, onStateChange }: ScreenProps) {
           onRetry={() => onStateChange?.("ready")}
         />
       ) : null}
-      {state === "ready" ? <ListReady /> : null}
+      {state === "ready" ? <ListReady created={created} /> : null}
     </ScreenFrame>
   );
 }

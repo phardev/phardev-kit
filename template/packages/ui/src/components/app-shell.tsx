@@ -4,6 +4,8 @@ import { Ellipsis } from "lucide-react";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import {
+  RAIL_GAP_CLASS,
+  RAIL_LABEL_CLASS,
   isShellItemActive,
   shellChromeClasses,
   shellPositionClass,
@@ -17,6 +19,7 @@ import {
   DialogTitle,
 } from "./dialog.tsx";
 import { Skeleton } from "./skeleton.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.tsx";
 
 export type AppShellNavItem = {
   id: string;
@@ -31,7 +34,15 @@ export type AppShellPositionMode = "viewport" | "container";
 export type AppShellProps = {
   items: AppShellNavItem[];
   currentPath: string;
-  brand: ReactNode;
+  /**
+   * Rail brand as a single node. Prefer `brandMark` + `brandLabel` so the label can be
+   * clipped while the rail is collapsed (the mark stays centered). Fallback only.
+   */
+  brand?: ReactNode;
+  /** Rail brand mark (logo / initial) — always visible, centered in the collapsed rail. */
+  brandMark?: ReactNode;
+  /** Rail brand text — hidden (`max-w-0 opacity-0`) while collapsed, shown on hover / focus. */
+  brandLabel?: ReactNode;
   mobileTitle: string;
   /** `auto` follows the viewport (md+ = rail); `desktop` / `mobile` force the chrome. */
   layout?: AppShellLayout;
@@ -42,7 +53,14 @@ export type AppShellProps = {
    * (click is `preventDefault`-ed). Hash hrefs (`#…`) are always intercepted.
    */
   onNavigate?: (href: string) => void;
+  /** Rendered in the mobile header and the desktop header. */
   headerEnd?: ReactNode;
+  /** Desktop header only, before `headerEnd` (e.g. the screen's primary action). */
+  desktopHeaderEnd?: ReactNode;
+  /**
+   * Rail footer. Wrap its text with `RAIL_LABEL_CLASS` so it is clipped while the rail
+   * is collapsed.
+   */
   railFooter?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -58,11 +76,14 @@ export function AppShell({
   items,
   currentPath,
   brand,
+  brandMark,
+  brandLabel,
   mobileTitle,
   layout = "auto",
   positionMode = "viewport",
   onNavigate,
   headerEnd,
+  desktopHeaderEnd,
   railFooter,
   children,
   className,
@@ -101,34 +122,64 @@ export function AppShell({
         className={cn(
           pos,
           "group/rail inset-y-0 left-0 z-30 w-16 flex-col overflow-hidden border-r border-border bg-background",
-          "transition-[width,box-shadow] hover:w-56 hover:shadow-md focus-within:w-56 focus-within:shadow-md",
+          "transition-[width,box-shadow] duration-(--token-motion-normal) hover:w-56 hover:shadow-md focus-within:w-56 focus-within:shadow-md",
           chrome.rail,
         )}
       >
-        <div className="flex h-14 shrink-0 items-center overflow-hidden px-4 whitespace-nowrap">
-          {brand}
+        <div
+          className={cn(
+            "flex h-14 shrink-0 items-center overflow-hidden px-4 whitespace-nowrap",
+            brandMark ? RAIL_GAP_CLASS : null,
+          )}
+        >
+          {brandMark ? (
+            <>
+              <span
+                data-testid="app-shell-brand-mark"
+                className="flex shrink-0 items-center justify-center"
+              >
+                {brandMark}
+              </span>
+              {brandLabel ? (
+                <span data-testid="app-shell-brand-label" className={RAIL_LABEL_CLASS}>
+                  {brandLabel}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            brand
+          )}
         </div>
         <ul className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
           {items.map((item) => {
             const active = isShellItemActive(currentPath, item.href);
             return (
               <li key={item.id}>
-                <a
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  data-testid={`app-shell-nav-${item.id}`}
-                  onClick={(event) => handleClick(event, item.href)}
-                  className={cn(
-                    ITEM_BASE,
-                    "h-10 gap-3 px-3.5",
-                    active ? ITEM_ACTIVE : ITEM_INACTIVE,
-                  )}
-                >
-                  <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">
-                    {item.icon}
-                  </span>
-                  <span className="truncate whitespace-nowrap">{item.label}</span>
-                </a>
+                <Tooltip delayDuration={400}>
+                  <TooltipTrigger asChild>
+                    <a
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      data-testid={`app-shell-nav-${item.id}`}
+                      onClick={(event) => handleClick(event, item.href)}
+                      className={cn(
+                        ITEM_BASE,
+                        "h-10 justify-center px-3.5 group-hover/rail:justify-start group-focus-within/rail:justify-start",
+                        RAIL_GAP_CLASS,
+                        active ? ITEM_ACTIVE : ITEM_INACTIVE,
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="flex size-5 shrink-0 items-center justify-center"
+                      >
+                        {item.icon}
+                      </span>
+                      <span className={RAIL_LABEL_CLASS}>{item.label}</span>
+                    </a>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{item.label}</TooltipContent>
+                </Tooltip>
               </li>
             );
           })}
@@ -166,13 +217,15 @@ export function AppShell({
           chrome.content,
         )}
       >
-        {headerEnd ? (
+        {headerEnd || desktopHeaderEnd ? (
           <div
+            data-testid="app-shell-desktop-header"
             className={cn(
-              "sticky top-0 z-20 h-12 items-center justify-end gap-2 border-b border-border bg-background px-6",
+              "sticky top-0 z-20 h-12 items-center justify-end gap-3 border-b border-border bg-background px-6",
               chrome.desktopHeader,
             )}
           >
+            {desktopHeaderEnd}
             {headerEnd}
           </div>
         ) : null}

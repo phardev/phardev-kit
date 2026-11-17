@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Button,
   Checkbox,
   Combobox,
   DatePickerField,
@@ -18,11 +17,12 @@ import {
   StatusBanner,
   Switch,
   Textarea,
+  useToast,
 } from "@repo/ui";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { z } from "zod";
 import { SERVICES } from "./fake-data.ts";
-import { ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
+import { PrimaryAction, ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
 const formSchema = z.object({
@@ -50,6 +50,9 @@ const INITIAL: FormValues = {
   notifications: false,
 };
 
+/** The submit button lives in the screen's primary action slot (`form` attribute). */
+const FORM_ID = "ui-lab-form";
+
 const PRIORITES = [
   { value: "basse", label: "Basse" },
   { value: "normale", label: "Normale" },
@@ -58,7 +61,7 @@ const PRIORITES = [
 
 function FormLoading() {
   return (
-    <div className="grid max-w-xl gap-4" aria-busy="true" data-testid="ui-lab-form-loading">
+    <div className="ui-crossfade grid max-w-xl gap-4" aria-busy="true" data-testid="ui-lab-form-loading">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="flex flex-col gap-1.5">
           <Skeleton className="h-4 w-24" />
@@ -71,6 +74,7 @@ function FormLoading() {
 }
 
 function FormReady() {
+  const { toast } = useToast();
   const [values, setValues] = useState<FormValues>(INITIAL);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -86,6 +90,8 @@ function FormReady() {
     if (result.success) {
       setErrors({});
       setSubmitted(true);
+      // Optimistic: confirm right away, nothing is sent (demo).
+      toast({ title: "Dossier créé", description: "Enregistrement en cours…", variant: "success" });
       return;
     }
     const next: FieldErrors = {};
@@ -97,13 +103,22 @@ function FormReady() {
     setSubmitted(false);
   }
 
+  function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      event.currentTarget.requestSubmit();
+    }
+  }
+
   return (
     <form
+      id={FORM_ID}
       noValidate
       onSubmit={onSubmit}
+      onKeyDown={onKeyDown}
       data-testid="ui-lab-form"
       aria-label="Nouveau dossier"
-      className="grid max-w-xl gap-4"
+      className="ui-crossfade grid max-w-xl gap-4"
     >
       {submitted ? (
         <StatusBanner
@@ -193,12 +208,6 @@ function FormReady() {
         checked={values.notifications}
         onCheckedChange={(v) => set("notifications", v)}
       />
-
-      <div>
-        <Button type="submit" data-testid="ui-lab-form-submit">
-          Enregistrer le dossier
-        </Button>
-      </div>
     </form>
   );
 }
@@ -207,7 +216,21 @@ function FormReady() {
 export function FormScreen({ state, onStateChange }: ScreenProps) {
   const title = "Nouveau dossier";
   return (
-    <ScreenFrame screen="form" title={title}>
+    <ScreenFrame
+      screen="form"
+      title={title}
+      primaryAction={
+        state === "ready" ? (
+          <PrimaryAction
+            type="submit"
+            form={FORM_ID}
+            label="Enregistrer le dossier"
+            tooltip="Enregistrer (⌘↵)"
+            data-testid="ui-lab-form-submit"
+          />
+        ) : null
+      }
+    >
       <ScreenTitle title={title} description="Formulaire complet, validation à l'envoi." />
       {state === "loading" ? <FormLoading /> : null}
       {state === "empty" ? (

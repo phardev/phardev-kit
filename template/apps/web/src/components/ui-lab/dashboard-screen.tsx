@@ -11,6 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  useToast,
 } from "@repo/ui";
 import {
   DOSSIERS,
@@ -19,14 +20,14 @@ import {
   STATUS_LABELS,
   formatEuro,
 } from "./fake-data.ts";
-import { ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
+import { PrimaryAction, ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
 const RECENT = DOSSIERS.slice(0, 8);
 
 function DashboardLoading() {
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-dashboard-loading">
+    <div className="ui-crossfade flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-dashboard-loading">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-24 w-full rounded-lg" />
@@ -41,8 +42,8 @@ function DashboardLoading() {
 
 function DashboardReady() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="ui-lab-dashboard-kpis">
+    <div className="ui-crossfade flex flex-col gap-4">
+      <div className="ui-stagger-children grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="ui-lab-dashboard-kpis">
         {KPIS.map((kpi) => (
           <Card key={kpi.id} className="flex flex-col gap-1 p-4" data-testid={`ui-lab-kpi-${kpi.id}`}>
             <p className="text-sm text-foreground-muted">{kpi.label}</p>
@@ -64,7 +65,7 @@ function DashboardReady() {
             <TableHead className="h-8 text-right">Montant</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="ui-stagger-children">
           {RECENT.map((row) => (
             <TableRow key={row.id}>
               <TableCell className="py-2 font-mono">{row.reference}</TableCell>
@@ -86,9 +87,23 @@ function DashboardReady() {
 
 /** Dashboard: 4 KPI cards + dense table. */
 export function DashboardScreen({ state, onStateChange }: ScreenProps) {
+  const { toast } = useToast();
   const title = "Pilotage";
   return (
-    <ScreenFrame screen="dashboard" title={title}>
+    <ScreenFrame
+      screen="dashboard"
+      title={title}
+      primaryAction={
+        state === "ready" ? (
+          <PrimaryAction
+            label="Exporter"
+            tooltip="Exporter les indicateurs (⌘K : toutes les actions)"
+            data-testid="ui-lab-dashboard-primary"
+            onClick={() => toast({ title: "Export prêt", variant: "success" })}
+          />
+        ) : null
+      }
+    >
       <ScreenTitle title={title} description="Indicateurs clés et dossiers récents." />
       {state === "loading" ? <DashboardLoading /> : null}
       {state === "empty" ? (

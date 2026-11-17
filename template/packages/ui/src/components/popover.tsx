@@ -21,6 +21,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 w-72 max-w-sm rounded-md border border-border bg-background p-4 text-foreground shadow-md outline-none",
+          "origin-(--radix-popover-content-transform-origin) transition-[opacity,scale,transform] duration-200 starting:scale-95 starting:opacity-0",
           className,
         )}
         {...props}

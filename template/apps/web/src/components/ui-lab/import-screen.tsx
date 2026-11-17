@@ -13,9 +13,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  useToast,
 } from "@repo/ui";
 import { Upload } from "lucide-react";
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import {
   IMPORT_CLEAN_ROWS,
   IMPORT_ERROR_ROWS,
@@ -23,7 +24,7 @@ import {
   IMPORT_ROWS,
   type ImportRow,
 } from "./fake-data.ts";
-import { ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
+import { PrimaryAction, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
 function PreviewTable({ rows, label }: { rows: ImportRow[]; label: string }) {
@@ -38,7 +39,7 @@ function PreviewTable({ rows, label }: { rows: ImportRow[]; label: string }) {
           <TableHead>Contrôle</TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className="ui-stagger-children">
         {rows.map((row) => (
           <TableRow
             key={row.ligne}
@@ -67,11 +68,37 @@ function PreviewTable({ rows, label }: { rows: ImportRow[]; label: string }) {
   );
 }
 
+/** Whole zone is a drop target (fake drop = fake pick) and a click target. */
 function ImportEmpty({ onPick }: { onPick: () => void }) {
+  const [dragging, setDragging] = useState(false);
+
+  function onDragOver(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setDragging(true);
+  }
+
+  function onDragLeave(event: DragEvent<HTMLElement>) {
+    // Ignore `dragleave` fired when moving between children of the zone.
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+  }
+
+  function onDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setDragging(false);
+    onPick();
+  }
+
   return (
     <Card
       data-testid="ui-lab-import-drop"
-      className="flex flex-col items-center gap-4 border-2 border-dashed px-6 py-12 text-center shadow-none"
+      data-dragging={dragging ? "true" : undefined}
+      onDragEnter={onDragOver}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onClick={onPick}
+      className="ui-crossfade flex cursor-pointer flex-col items-center gap-4 border-2 border-dashed px-6 py-12 text-center shadow-none transition-colors hover:border-primary/40 hover:shadow-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-subtle/40"
     >
       <div
         aria-hidden
@@ -82,11 +109,21 @@ function ImportEmpty({ onPick }: { onPick: () => void }) {
       <div className="flex flex-col gap-1">
         <h3 className="text-lg font-semibold text-foreground">Importer un fichier CSV</h3>
         <p className="text-sm text-foreground-muted">
-          Déposez un fichier ici ou choisissez-le (sélection simulée, rien n&apos;est lu).
+          Déposez un fichier ici ou cliquez pour le choisir (sélection simulée, rien n&apos;est
+          lu).
         </p>
       </div>
-      <Button type="button" onClick={onPick} data-testid="ui-lab-import-pick">
-        Choisir un fichier
+      <Button
+        type="button"
+        variant="secondary"
+        data-testid="ui-lab-import-drop-pick"
+        onClick={(event) => {
+          // Stop the click here so the zone's own onClick does not pick twice.
+          event.stopPropagation();
+          onPick();
+        }}
+      >
+        Parcourir…
       </Button>
     </Card>
   );
@@ -94,7 +131,7 @@ function ImportEmpty({ onPick }: { onPick: () => void }) {
 
 function ImportLoading() {
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-import-loading">
+    <div className="ui-crossfade flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-import-loading">
       <ProgressBar label="Analyse du fichier" value={3} max={8} />
       {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} className="h-12 w-full" />
@@ -121,10 +158,9 @@ function ImportError({ onReset }: { onReset: () => void }) {
   );
 }
 
-function ImportReady() {
-  const [confirmed, setConfirmed] = useState(false);
+function ImportReady({ confirmed }: { confirmed: boolean }) {
   return (
-    <div className="flex flex-col gap-4" data-testid="ui-lab-import-ready">
+    <div className="ui-crossfade flex flex-col gap-4" data-testid="ui-lab-import-ready">
       {confirmed ? (
         <StatusBanner
           variant="success"
@@ -138,30 +174,59 @@ function ImportReady() {
         />
       )}
       <PreviewTable rows={IMPORT_CLEAN_ROWS} label="Aperçu de l'import" />
-      <div>
-        <Button
-          type="button"
-          disabled={confirmed}
-          onClick={() => setConfirmed(true)}
-          data-testid="ui-lab-import-confirm"
-        >
-          Confirmer l&apos;import
-        </Button>
-      </div>
     </div>
   );
 }
 
 /** Fake CSV import: drop zone → preview → confirm. No real upload / file read. */
 export function ImportScreen({ state, onStateChange }: ScreenProps) {
+  const { toast } = useToast();
   const title = "Import CSV";
+  const [confirmed, setConfirmed] = useState(false);
+
+  /** Optimistic: toast first, then move to the preview. */
+  function pickFile() {
+    toast({ title: "Fichier chargé", description: IMPORT_FILE_NAME, variant: "success" });
+    onStateChange?.("ready");
+  }
+
+  function confirmImport() {
+    setConfirmed(true);
+    toast({
+      title: "Lignes importées",
+      description: `${IMPORT_CLEAN_ROWS.length} lignes ajoutées`,
+      variant: "success",
+    });
+  }
+
   return (
-    <ScreenFrame screen="import" title={title}>
+    <ScreenFrame
+      screen="import"
+      title={title}
+      primaryAction={
+        state === "empty" ? (
+          <PrimaryAction
+            label="Choisir un fichier"
+            tooltip="Choisir un fichier CSV"
+            data-testid="ui-lab-import-pick"
+            onClick={pickFile}
+          />
+        ) : state === "ready" ? (
+          <PrimaryAction
+            label="Confirmer l'import"
+            tooltip="Confirmer l'import"
+            disabled={confirmed}
+            data-testid="ui-lab-import-confirm"
+            onClick={confirmImport}
+          />
+        ) : null
+      }
+    >
       <ScreenTitle title={title} description="Aperçu des lignes avant confirmation." />
-      {state === "empty" ? <ImportEmpty onPick={() => onStateChange?.("ready")} /> : null}
+      {state === "empty" ? <ImportEmpty onPick={pickFile} /> : null}
       {state === "loading" ? <ImportLoading /> : null}
       {state === "error" ? <ImportError onReset={() => onStateChange?.("empty")} /> : null}
-      {state === "ready" ? <ImportReady /> : null}
+      {state === "ready" ? <ImportReady confirmed={confirmed} /> : null}
     </ScreenFrame>
   );
 }

@@ -26,6 +26,7 @@ export function DropdownMenuContent({
         align={align}
         className={cn(
           "z-50 w-max min-w-(--radix-dropdown-menu-trigger-width) max-w-80 rounded-md border border-border bg-background p-1 text-foreground shadow-md",
+          "origin-(--radix-dropdown-menu-content-transform-origin) transition-[opacity,scale,transform] duration-200 starting:scale-95 starting:opacity-0",
           className,
         )}
         {...props}

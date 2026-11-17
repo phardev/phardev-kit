@@ -23,6 +23,11 @@ export {
 } from "./components/card.tsx";
 export { Checkbox, type CheckboxProps } from "./components/checkbox.tsx";
 export {
+  CommandPalette,
+  type CommandPaletteItem,
+  type CommandPaletteProps,
+} from "./components/command-palette.tsx";
+export {
   Combobox,
   type ComboboxOption,
   type ComboboxProps,
@@ -126,6 +131,7 @@ export {
   TooltipTrigger,
 } from "./components/tooltip.tsx";
 export { cn } from "./lib/cn.ts";
+export { RAIL_GAP_CLASS, RAIL_LABEL_CLASS } from "./lib/shell-layout.ts";
 export {
   OneButton,
   type OneButtonProps,

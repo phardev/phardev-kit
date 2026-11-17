@@ -1,9 +1,6 @@
 "use client";
 
 import {
-  AppShell,
-  AppShellSkeleton,
-  Avatar,
   Card,
   CardContent,
   CardDescription,
@@ -11,11 +8,11 @@ import {
   CardTitle,
   EmptyState,
   Skeleton,
+  useToast,
   type AppShellLayout,
 } from "@repo/ui";
-import { useState } from "react";
 import { KPIS } from "./fake-data.ts";
-import { SHELL_BRAND, SHELL_ITEMS, ScreenError, ScreenTitle } from "./screen-frame.tsx";
+import { PrimaryAction, ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
 export type ShellScreenProps = ScreenProps & {
@@ -52,7 +49,7 @@ function ShellContent({ state, onStateChange }: ScreenProps) {
     );
   }
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="ui-crossfade grid gap-4 md:grid-cols-2">
       {KPIS.map((kpi) => (
         <Card key={kpi.id}>
           <CardHeader>
@@ -70,36 +67,33 @@ function ShellContent({ state, onStateChange }: ScreenProps) {
 
 /** AppShell alone with placeholder cards; `layout` forces mobile / desktop chrome. */
 export function ShellScreen({ state, onStateChange, layout = "auto" }: ShellScreenProps) {
-  const [path, setPath] = useState("#accueil");
+  const { toast } = useToast();
   const title = "Accueil";
 
   return (
-    <div
-      data-testid="ui-lab-screen-shell"
-      className="relative h-160 overflow-hidden rounded-lg border border-border"
-    >
-      {state === "loading" ? (
-        <AppShellSkeleton layout={layout} positionMode="container">
-          <ShellContent state={state} />
-        </AppShellSkeleton>
-      ) : (
-        <AppShell
-          items={SHELL_ITEMS}
-          currentPath={path}
-          onNavigate={setPath}
-          brand={SHELL_BRAND}
-          mobileTitle={title}
-          layout={layout}
-          positionMode="container"
-          headerEnd={<Avatar name="Jeanne Martin" size="sm" />}
-        >
-          <ScreenTitle
-            title={title}
-            description="Coquille d'application : rail latéral en bureau, barre du bas en mobile."
+    <ScreenFrame
+      screen="shell"
+      title={title}
+      layout={layout}
+      chromeLoading={state === "loading"}
+      primaryAction={
+        state === "ready" ? (
+          <PrimaryAction
+            label="Nouveau"
+            tooltip="Créer un élément (⌘K : toutes les actions)"
+            data-testid="ui-lab-shell-primary"
+            onClick={() => toast({ title: "Élément créé", variant: "success" })}
           />
-          <ShellContent state={state} onStateChange={onStateChange} />
-        </AppShell>
+        ) : null
+      }
+    >
+      {state === "loading" ? null : (
+        <ScreenTitle
+          title={title}
+          description="Coquille d'application : rail latéral en bureau, barre du bas en mobile."
+        />
       )}
-    </div>
+      <ShellContent state={state} onStateChange={onStateChange} />
+    </ScreenFrame>
   );
 }

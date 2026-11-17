@@ -119,8 +119,8 @@ function ToastViewport({
             data-variant={variant}
             className={cn(
               "pointer-events-auto flex items-start gap-3 rounded-md border px-4 py-3 text-sm shadow-lg",
-              "transition-[opacity,translate] duration-200 starting:translate-y-2 starting:opacity-0",
-              item.closing && "translate-y-2 opacity-0",
+              "transition-[opacity,translate,transform] duration-200 starting:translate-y-3 starting:opacity-0",
+              item.closing && "translate-y-3 opacity-0",
               variant === "default"
                 ? "border-border bg-background text-foreground"
                 : cn(TONE_BORDER[variant], TONE_SURFACE[variant], TONE_TEXT[variant]),
