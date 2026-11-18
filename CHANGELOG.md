@@ -16,6 +16,12 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Revue PR #32 : Playwright `reuseExistingServer: false` + port 3100 ; `db:test:down` auto en fin de `pnpm test` ; mdp e2e aléatoire ; seed modèle `dbTest.modelSeed` ; timeout generate 10 min
 
 
+## [0.3.1] — 2026-11-18
+
+### Changed
+
+- **Récolte kit** : tests locaux = lint + typecheck + packages touchés (≤ 2 workers) ; suite / generate / Next / e2e = CI (AGENTS-core, start-issue, ADR-0015) ; revue une seule passe + issues différées (ADR-0019, pr-review, Closes #17) ; modèle fixe coding / autre famille pour revue (ADR-0018) ; pr-review distingue repo kit vs projet généré (Closes #23)
+
 ## [0.3.0] — 2026-11-12
 
 ### Added
