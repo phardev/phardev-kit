@@ -50,6 +50,12 @@ jobs:
       - name: Install kit dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Lint + typecheck (racine kit)
+        run: |
+          set -euo pipefail
+          pnpm lint
+          pnpm typecheck
+
       - name: Start disposable Postgres (pinned image)
         run: pnpm db:test:up
 
@@ -142,7 +148,9 @@ jobs:
           test -f "$OUT_DIR/renovate.json"
           test -f "$OUT_DIR/.kit/scripts/ci/risk.mjs"
           test -f "$OUT_DIR/.kit/scripts/ci/automerge.mjs"
+          test -f "$OUT_DIR/.kit/scripts/ci/github-repo-bootstrap.mjs"
           test -f "$OUT_DIR/docs/ci/guardrails.md"
+          test -f "$OUT_DIR/docs/ci/bootstrap.md"
 
       - name: Generate disposable DB password (generated project tests)
         run: |

@@ -13,6 +13,8 @@
     "expose:kit-skills": "node scripts/expose-kit-skills.mjs",
     "check:kit-skills": "node scripts/check-kit-skills-exposure.mjs",
     "check:integrations-docs": "node scripts/check-integrations-docs.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.kit.json",
     "db:test:up": "node scripts/db-test-up.mjs",
     "db:test:down": "node scripts/db-test-down.mjs",
     "generate:local": "node scripts/generate-local.mjs",

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Automerge 🟢 : squash + branche à jour (GitHub --auto attend les checks).
- * Appelé depuis governance (PR events) et après CI verte (workflow_run).
  *
- * Env : RISK_REPO, RISK_PR, GH_TOKEN
- * Sortie 0 si non éligible / checks encore en cours (automerge armé).
+ * Sur synchronize : d'abord --disable-auto, puis recalcul ; ré-arme seulement
+ * si toujours 🟢 éligible (voir governance-policy.mjs).
+ *
+ * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION (opened|synchronize|…)
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -12,6 +13,10 @@ import {
   RISK_LABELS,
   computeRisk,
 } from "./risk.mjs";
+import {
+  shouldArmAutomerge,
+  shouldDisableAutomergeOnSynchronize,
+} from "./governance-policy.mjs";
 import { fetchPrPayload, visualCheckFailed } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
@@ -19,12 +24,42 @@ function gh(args) {
   return spawnSync("gh", args, { encoding: "utf8" });
 }
 
+export function disableAutomerge(repo, pr) {
+  const r = gh([
+    "pr",
+    "merge",
+    String(pr),
+    "--repo",
+    repo,
+    "--disable-auto",
+  ]);
+  return r.status === 0;
+}
+
+export function armAutomerge(repo, pr) {
+  return gh([
+    "pr",
+    "merge",
+    String(pr),
+    "--repo",
+    repo,
+    "--squash",
+    "--auto",
+  ]);
+}
+
 function main() {
   const repo = process.env.RISK_REPO;
   const pr = Number(process.env.RISK_PR);
+  const action = process.env.PR_ACTION || "";
   if (!repo || !pr) {
     console.error("automerge — RISK_REPO / RISK_PR requis");
     process.exit(1);
+  }
+
+  if (shouldDisableAutomergeOnSynchronize(action)) {
+    disableAutomerge(repo, pr);
+    console.log("automerge — désarmé (synchronize)");
   }
 
   const payload = fetchPrPayload(repo, pr);
@@ -37,9 +72,11 @@ function main() {
     capturesDiff,
   });
 
-  if (!result.allowAutomerge || result.label !== RISK_LABELS.green) {
+  if (!shouldArmAutomerge(result)) {
+    // S'assurer que l'auto reste off si on n'est plus 🟢
+    disableAutomerge(repo, pr);
     console.log(
-      "automerge — non éligible (pas 🟢, justification, ou captures-diff)",
+      "automerge — non éligible (pas 🟢, justification, ou captures-diff) ; désarmé",
     );
     process.exit(0);
   }
@@ -77,16 +114,7 @@ function main() {
     );
   }
 
-  // --auto : GitHub merge quand checks verts + branche à jour ; squash only.
-  const merge = gh([
-    "pr",
-    "merge",
-    String(pr),
-    "--repo",
-    repo,
-    "--squash",
-    "--auto",
-  ]);
+  const merge = armAutomerge(repo, pr);
   console.log(merge.stdout || "");
   if (merge.stderr) console.error(merge.stderr);
   if (merge.status !== 0) {

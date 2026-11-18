@@ -79,12 +79,16 @@ jobs:
           fi
 
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event.action }}" = "synchronize" ]; then
-            gh api -X DELETE \
-              "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" \
-              2>/dev/null || echo "revue-ok déjà absent"
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1" PR_ACTION="${{ github.event.action }}"
+          # Décision pure testée (governance-policy.shouldClearRevueOkOnSynchronize).
+          CLEAR="$(node --input-type=module -e "
+            import { shouldClearRevueOkOnSynchronize } from './.kit/scripts/ci/governance-policy.mjs';
+            process.stdout.write(shouldClearRevueOkOnSynchronize(process.env.PR_ACTION) ? '1' : '0');
+          ")"
+          if [ "$CLEAR" = "1" ]; then
+            gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" 2>/dev/null || echo "revue-ok déjà absent"
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto 2>/dev/null || echo "automerge déjà désarmé"
           fi
-          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1"
           node .kit/scripts/ci/risk-from-api.mjs
 
   revue-ok:
@@ -139,6 +143,7 @@ jobs:
           RISK_PR: ${{ needs.risk.outputs.pr_number }}
           CI_CONCLUSION: ${{ github.event.workflow_run.conclusion || '' }}
           EVENT_NAME: ${{ github.event_name }}
+          PR_ACTION: ${{ github.event.action || '' }}
         run: |
           set -euo pipefail
           if [ -z "${RISK_PR}" ]; then

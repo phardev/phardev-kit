@@ -1,5 +1,7 @@
 # Nuit, release, Renovate (Lot 7)
 
+Branche par défaut du repo projet : **`dev`** (voir `bootstrap.md`) — `workflow_run` / `pull_request_target` lisent les workflows de cette base.
+
 ## Nightly (`.github/workflows/nightly.yml`)
 
 - `full-suite` : `pnpm test` + budgets repo entier  

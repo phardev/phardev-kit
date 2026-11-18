@@ -115,10 +115,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Sortie explicite si pas encore de baselines (pas de if: sur le job).
+          mark_diff() {
+            gh api -X POST \
+              "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels" \
+              -f "labels[]=captures-diff" 2>/dev/null || true
+            echo "visual — captures-diff (revue-ok requis, pas d'automerge)"
+          }
+          # Écran @visual sans PNG de référence = différence (pas un succès).
           if ! find e2e -type f -name '*.png' -path '*snapshots*' 2>/dev/null | grep -q .; then
-            echo "visual — aucune baseline PNG commitée ; compare reportée (générer en Linux puis commit)."
-            exit 0
+            echo "visual — aucune baseline PNG pour les écrans @visual → traité comme différence."
+            mark_diff
+            exit 1
           fi
           pnpm db:test:up
           pnpm exec playwright install chromium --with-deps
@@ -128,13 +135,9 @@ jobs:
           set -e
           pnpm db:test:down || true
           if [ "$status" -ne 0 ]; then
-            gh pr edit "$GITHUB_HEAD_REF" --add-label captures-diff 2>/dev/null \
-              || gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels" \
-                   -f "labels[]=captures-diff" || true
-            echo "visual — diff détectée ; label captures-diff (revue-ok requis, pas d'automerge)"
+            mark_diff
             exit "$status"
           fi
-          # clear label if clean
           gh api -X DELETE \
             "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/captures-diff" \
             2>/dev/null || true

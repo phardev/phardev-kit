@@ -3,11 +3,13 @@
  * Check revue-ok (option B) : succès seulement si le label « revue-ok »
  * a été ajouté par un login autorisé (REVUE_OK_LOGINS, défaut Piamias-Victor).
  *
- * Si require_revue_ok=false → succès explicite (pas de skip de job).
+ * Requis si require_revue_ok=1 OU label captures-diff (quel que soit le niveau).
  * Sur synchronize, le workflow retire le label avant d'appeler ce script.
  */
 import { spawnSync } from "node:child_process";
-import { REVUE_OK_LABEL } from "./risk.mjs";
+import { CAPTURES_DIFF_LABEL, REVUE_OK_LABEL } from "./risk.mjs";
+import { isRevueOkRequired } from "./governance-policy.mjs";
+import { visualCheckFailed } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
 function ghJson(args) {
@@ -33,7 +35,6 @@ function allowedLogins() {
  * @param {number} pr
  */
 export function findRevueOkAdder(repo, pr) {
-  // Issue timeline / events for labeled
   const events = ghJson([
     `repos/${repo}/issues/${pr}/events?per_page=100`,
   ]);
@@ -48,12 +49,6 @@ export function findRevueOkAdder(repo, pr) {
 }
 
 function main() {
-  const require = process.env.REQUIRE_REVUE_OK === "1";
-  if (!require) {
-    console.log("revue-ok — non requis pour cette PR (succès explicite)");
-    process.exit(0);
-  }
-
   const repo = process.env.RISK_REPO;
   const pr = Number(process.env.RISK_PR);
   if (!repo || !pr) {
@@ -62,7 +57,31 @@ function main() {
   }
 
   const meta = ghJson([`repos/${repo}/issues/${pr}`]);
-  const labels = (meta.labels ?? []).map((/** @type {{ name: string }} */ l) => l.name);
+  const labels = (meta.labels ?? []).map(
+    (/** @type {{ name: string }} */ l) => l.name,
+  );
+  const headSha = process.env.RISK_HEAD_SHA || "";
+  const capturesDiff =
+    labels.includes(CAPTURES_DIFF_LABEL) ||
+    (headSha ? visualCheckFailed(repo, headSha) : false) ||
+    process.env.RISK_CAPTURES_DIFF === "1";
+
+  const riskFlag = {
+    requireRevueOk: process.env.REQUIRE_REVUE_OK === "1",
+  };
+  const required = isRevueOkRequired(riskFlag, capturesDiff);
+
+  if (!required) {
+    console.log("revue-ok — non requis pour cette PR (succès explicite)");
+    process.exit(0);
+  }
+
+  if (capturesDiff) {
+    console.log(
+      "revue-ok — captures-diff détecté → relecture Victor obligatoire",
+    );
+  }
+
   if (!labels.includes(REVUE_OK_LABEL)) {
     console.error(
       "revue-ok — label absent. Victor doit ajouter « revue-ok » après pr-review.",
