@@ -1,26 +1,66 @@
 #!/usr/bin/env node
 /**
- * Toute action de liste sans paginationSchema ni plafond max → échec (#34 / #43).
- * Heuristique : fichiers d'actions dont le nom ou le defineAction name
- * contient list/search/findMany/index ; garde via paginationSchema() ou plafond maison.
+ * Action de liste sans garde pagination → échec (#34 / #43).
+ * Garde : `paginationSchema()` OU `.max(<littéral>)` sur limit/pageSize/take
+ * avec littéral ≤ maxPageSize (kit.config.ts, sinon constante kit = 100).
+ * `.max(variable|calcul)` → échec sauf justification garde-fou.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { parseGuardrailJustifications } from "./risk.mjs";
 
 const ROOT = process.cwd();
+/** Aligné sur `packages/core` `MAX_PAGE_SIZE` (KIT-0016). */
+export const KIT_MAX_PAGE_SIZE = 100;
+
 const LIST_NAME = /\b(list|search|findMany|index)\b/i;
 const ACTIONS_DIRS = [
   "packages/core/src/project/actions",
   "packages/core/src/project",
 ];
 
-/** Constante / helper de plafond partagé (KIT-0016). */
-const SHARED_CAP =
-  /\b(?:MAX_PAGE_SIZE|maxPageSize|maxLimit|MAX_[A-Z0-9_]*(?:PAGE|LIMIT|TAKE)[A-Z0-9_]*)\b/;
+/** Champ paginé suivi d'un `.max(…)`. */
+const FIELD_MAX_RE =
+  /\b(?:limit|pageSize|page_size|take)\b[\s\S]{0,160}?\.max\s*\(\s*([^)]+?)\s*\)/g;
 
-/** Champ limit/pageSize/take borné par `.max(...)`. */
-const FIELD_CAP =
-  /\b(?:limit|pageSize|page_size|take)\b[\s\S]{0,160}?\.max\s*\(/;
+/**
+ * @param {string} [root]
+ * @returns {number}
+ */
+export function loadMaxPageSize(root = ROOT) {
+  const candidates = [join(root, "kit.config.ts"), join(root, "kit.config.mjs")];
+  for (const c of candidates) {
+    if (!existsSync(c)) continue;
+    const src = readFileSync(c, "utf8");
+    const m = src.match(/\bmaxPageSize\s*:\s*(\d+)\b/);
+    if (m) return Number(m[1]);
+  }
+  return KIT_MAX_PAGE_SIZE;
+}
+
+/**
+ * @param {string} arg
+ * @returns {number | null} littéral numérique, sinon null
+ */
+export function parseMaxLiteral(arg) {
+  const t = arg.trim();
+  if (/^\d+$/.test(t)) return Number(t);
+  return null;
+}
+
+/**
+ * @param {string} src
+ * @returns {{ raw: string, literal: number | null }[]}
+ */
+export function findLimitMaxCalls(src) {
+  /** @type {{ raw: string, literal: number | null }[]} */
+  const out = [];
+  for (const m of src.matchAll(FIELD_MAX_RE)) {
+    const raw = m[1].trim();
+    out.push({ raw, literal: parseMaxLiteral(raw) });
+  }
+  return out;
+}
 
 /**
  * @param {string} dir
@@ -44,22 +84,15 @@ function walkTs(dir, acc = []) {
 }
 
 /**
- * Garde pagination : `paginationSchema()` ou plafond max maison / partagé.
- * @param {string} src
- */
-export function hasPaginationGuard(src) {
-  if (/paginationSchema\s*\(/.test(src)) return true;
-  if (SHARED_CAP.test(src)) return true;
-  if (FIELD_CAP.test(src)) return true;
-  return false;
-}
-
-/**
  * @param {string} src
  * @param {string} rel
+ * @param {{
+ *   maxPageSize?: number,
+ *   justifiedRefs?: Set<string>,
+ * }} [opts]
  * @returns {string[]}
  */
-export function findListActionsWithoutPagination(src, rel) {
+export function findListActionsWithoutPagination(src, rel, opts = {}) {
   /** @type {string[]} */
   const violations = [];
   if (!/define(?:Public)?Action\s*\(/.test(src)) return violations;
@@ -71,15 +104,49 @@ export function findListActionsWithoutPagination(src, rel) {
   const actionLooksList = nameMatches.some((n) => LIST_NAME.test(n));
   if (!fileLooksList && !actionLooksList) return violations;
 
-  if (!hasPaginationGuard(src)) {
+  if (/paginationSchema\s*\(/.test(src)) return violations;
+
+  const maxAllowed = opts.maxPageSize ?? KIT_MAX_PAGE_SIZE;
+  const justified = opts.justifiedRefs ?? new Set();
+  const caps = findLimitMaxCalls(src);
+
+  if (caps.length === 0) {
     violations.push(
       `${rel} — action de liste sans paginationSchema() ni plafond max (${nameMatches.join(", ") || "file"})`,
+    );
+    return violations;
+  }
+
+  for (const cap of caps) {
+    if (cap.literal != null) {
+      if (cap.literal > maxAllowed) {
+        violations.push(
+          `${rel} — plafond max(${cap.literal}) > maxPageSize ${maxAllowed}`,
+        );
+      }
+      continue;
+    }
+    const keys = [
+      `${rel}:pagination-nonliteral-max`,
+      "pagination-nonliteral-max",
+      rel,
+    ];
+    if (keys.some((k) => justified.has(k))) continue;
+    violations.push(
+      `${rel} — plafond non littéral (.max(${cap.raw})) ; justification garde-fou requise (\`${rel}:pagination-nonliteral-max\`)`,
     );
   }
   return violations;
 }
 
 function main() {
+  const maxPageSize = loadMaxPageSize(ROOT);
+  const prBody =
+    process.env.GUARDRAILS_PR_BODY ?? process.env.PAGINATION_PR_BODY ?? "";
+  const justifiedRefs = new Set(
+    parseGuardrailJustifications(prBody).map((j) => j.ref),
+  );
+
   /** @type {string[]} */
   const files = [];
   for (const d of ACTIONS_DIRS) walkTs(join(ROOT, d), files);
@@ -89,14 +156,21 @@ function main() {
   for (const abs of uniq) {
     const rel = relative(ROOT, abs).split("\\").join("/");
     const src = readFileSync(abs, "utf8");
-    violations.push(...findListActionsWithoutPagination(src, rel));
+    violations.push(
+      ...findListActionsWithoutPagination(src, rel, {
+        maxPageSize,
+        justifiedRefs,
+      }),
+    );
   }
   if (violations.length) {
     console.error("pagination-lint — échecs :");
     for (const v of violations) console.error(`  ${v}`);
     process.exit(1);
   }
-  console.log(`pagination-lint — OK (${uniq.length} fichier(s) scannés)`);
+  console.log(
+    `pagination-lint — OK (${uniq.length} fichier(s), maxPageSize≤${maxPageSize})`,
+  );
 }
 
 if (process.argv[1]?.endsWith("pagination-lint.mjs")) {
