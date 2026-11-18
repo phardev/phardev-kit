@@ -2,7 +2,6 @@
 # KIT-0023 — lecture seule. Testé au Lot 8.
 set -euo pipefail
 
-REGION="${AWS_REGION:-eu-west-3}"
 export AWS_PAGER=""
 
 if ! command -v aws >/dev/null 2>&1; then
