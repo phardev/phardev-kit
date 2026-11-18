@@ -64,26 +64,32 @@ export function requireForceRls<T extends PgTable>(table: T): T {
 }
 
 /**
+ * @returns {[schema, table]}
+ */
+function parseQualifiedTable(
+  qualifiedTable: string,
+  fn: string,
+): [string, string] {
+  if (!/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/i.test(qualifiedTable)) {
+    throw new Error(
+      `${fn}: expected schema.table identifier, got ${qualifiedTable}`,
+    );
+  }
+  const [schema, table] = qualifiedTable.split(".");
+  return [schema, table];
+}
+
+/**
  * FORCE ROW LEVEL SECURITY — required so even the table owner cannot bypass.
  * Emit in migrations alongside ENABLE (linter rule, step 4).
  */
 export function forceRlsSql(qualifiedTable: string): string {
-  if (!/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/i.test(qualifiedTable)) {
-    throw new Error(
-      `forceRlsSql: expected schema.table identifier, got ${qualifiedTable}`,
-    );
-  }
-  const [schema, table] = qualifiedTable.split(".");
+  const [schema, table] = parseQualifiedTable(qualifiedTable, "forceRlsSql");
   return `ALTER TABLE "${schema}"."${table}" FORCE ROW LEVEL SECURITY;`;
 }
 
 /** ENABLE ROW LEVEL SECURITY companion for migrations / fixtures. */
 export function enableRlsSql(qualifiedTable: string): string {
-  if (!/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/i.test(qualifiedTable)) {
-    throw new Error(
-      `enableRlsSql: expected schema.table identifier, got ${qualifiedTable}`,
-    );
-  }
-  const [schema, table] = qualifiedTable.split(".");
+  const [schema, table] = parseQualifiedTable(qualifiedTable, "enableRlsSql");
   return `ALTER TABLE "${schema}"."${table}" ENABLE ROW LEVEL SECURITY;`;
 }
