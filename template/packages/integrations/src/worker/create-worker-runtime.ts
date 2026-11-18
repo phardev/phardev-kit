@@ -1,4 +1,9 @@
-import { createDb, type KeyProvider, type Sql } from "@repo/db";
+import {
+  createDb,
+  memoryReencryptStore,
+  type KeyProvider,
+  type Sql,
+} from "@repo/db";
 import { mapToSafeOutboxCode, sanitizeLastError } from "../last-error.ts";
 import type { OutboundHandler } from "../outbox/dispatch.ts";
 import { loadWorkerEnv } from "./env.ts";
@@ -42,6 +47,7 @@ export function createWorkerRuntime(
   const timeoutMs = opts.timeoutMs ?? 5_000;
   const handlers = opts.handlers ?? {};
   const keyProvider = resolveWorkerKeyProvider(source, opts.keyProvider);
+  const reencryptStore = memoryReencryptStore();
 
   let running = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -70,6 +76,7 @@ export function createWorkerRuntime(
       timeoutMs,
       inboundRawRetentionDays,
       onDead,
+      reencryptStore,
     });
 
   function scheduleNext(): void {

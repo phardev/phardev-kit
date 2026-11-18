@@ -1,12 +1,5 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  randomBytes,
-} from "node:crypto";
+import { aesGcmOpen, aesGcmSeal } from "./aes-gcm.ts";
 
-const ALGO = "aes-256-gcm";
-const IV_LEN = 12;
-const TAG_LEN = 16;
 export const ENVELOPE_PREFIX = "phardev-env-v1:";
 
 export type ParsedEnvelope = {
@@ -22,15 +15,7 @@ export function sealWithDek(
   plaintext: string,
   aad: string,
 ): Uint8Array {
-  const iv = randomBytes(IV_LEN);
-  const cipher = createCipheriv(ALGO, dek, iv);
-  cipher.setAAD(Buffer.from(aad, "utf8"));
-  const enc = Buffer.concat([
-    cipher.update(plaintext, "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return new Uint8Array(Buffer.concat([iv, tag, enc]));
+  return aesGcmSeal(dek, Buffer.from(plaintext, "utf8"), Buffer.from(aad, "utf8"));
 }
 
 /** Open payload sealed by sealWithDek; fails if AAD mismatches. */
@@ -39,19 +24,9 @@ export function openWithDek(
   payload: Uint8Array,
   aad: string,
 ): string {
-  if (payload.byteLength < IV_LEN + TAG_LEN + 1) {
-    throw new Error("ciphertext payload too short");
-  }
-  const iv = payload.subarray(0, IV_LEN);
-  const tag = payload.subarray(IV_LEN, IV_LEN + TAG_LEN);
-  const data = payload.subarray(IV_LEN + TAG_LEN);
-  const decipher = createDecipheriv(ALGO, dek, iv);
-  decipher.setAAD(Buffer.from(aad, "utf8"));
-  decipher.setAuthTag(tag);
-  return Buffer.concat([
-    decipher.update(data),
-    decipher.final(),
-  ]).toString("utf8");
+  return Buffer.from(
+    aesGcmOpen(dek, payload, Buffer.from(aad, "utf8")),
+  ).toString("utf8");
 }
 
 export function formatEnvelope(parts: ParsedEnvelope): string {

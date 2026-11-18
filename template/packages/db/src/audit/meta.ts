@@ -5,6 +5,7 @@ export const AUDIT_META_KEYS = [
   "eventType",
   "subjectFingerprint",
   "keyId",
+  "sourceKeyId",
   "sensitiveColumns",
   "sensitiveRowCount",
   "errorCode",
@@ -28,6 +29,8 @@ export const auditMetaSchema = z
     eventType: z.string().min(1).max(64).optional(),
     subjectFingerprint: z.string().min(1).max(128).optional(),
     keyId: z.string().min(1).max(256).optional(),
+    /** Previous envelope keyId when rotating (crypto.reencrypt_batch). */
+    sourceKeyId: z.string().min(1).max(256).optional(),
     sensitiveColumns: z.array(z.string().min(1).max(128)).max(64).optional(),
     sensitiveRowCount: z.number().int().min(0).max(1_000_000).optional(),
     errorCode: z.string().min(1).max(64).optional(),

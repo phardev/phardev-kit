@@ -20,9 +20,11 @@ export type RunTickOptions = {
   timeoutMs: number;
   inboundRawRetentionDays: number;
   onDead?: (row: OutboxRow, error: string) => void;
+  /** Shared across ticks so re-encrypt resumes mid-run. */
+  reencryptStore?: import("@repo/db").ReencryptStateStore;
 };
 
-/** One outbox poll + scheduled purge cycle. */
+/** One outbox poll + scheduled purge / re-encrypt cycle. */
 export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
   await pollOutboxOnce({
     sql: opts.sql,
@@ -46,5 +48,7 @@ export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
   await runScheduledTasks({
     sql: opts.sql,
     inboundRawRetentionDays: opts.inboundRawRetentionDays,
+    keyProvider: opts.keyProvider,
+    reencryptStore: opts.reencryptStore,
   });
 }

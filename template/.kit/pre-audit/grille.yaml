@@ -317,6 +317,17 @@ rules:
       mode: revue-modele
     kit_adr:
       - KIT-0012
+  - id: PA-SEC-13
+    title: "Rotation des clés de chiffrement documentée et testée"
+    origin:
+      source: kit-interne
+      finding: "#26 / ADR-0008"
+    criticite: eleve
+    verification:
+      mode: auto-ci
+      check: "runbook docs/runbooks/rotation-cles.md + tests previousKeys / reencrypt_batch / CRYPTO_KEY_UNKNOWN (#26)"
+    kit_adr:
+      - KIT-0008
   - id: PA-BDD-01
     title: "Application connectée avec un compte DB à privilèges étendus (superuser)"
     origin:
