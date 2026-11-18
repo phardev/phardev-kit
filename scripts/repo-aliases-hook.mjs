@@ -13,6 +13,7 @@ const aliases = {
   "@repo/core": pkg("core/src/index.ts"),
   "@repo/core/project": pkg("core/src/project/index.ts"),
   "@repo/auth": pkg("auth/src/index.ts"),
+  "@repo/ui": pkg("ui/src/index.ts"),
   "@repo/integrations": pkg("integrations/src/index.ts"),
   "@repo/integrations/worker": pkg("integrations/src/worker/index.ts"),
   "@repo/integrations/ingest": pkg("integrations/src/ingest/create-ingest.ts"),

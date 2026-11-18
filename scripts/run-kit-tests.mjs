@@ -45,18 +45,46 @@ const unique = [...new Set(resolveTestPatterns(repoRoot, patterns))];
 const fullSuite =
   patterns.length === 0 || patterns[0] === "tests/**/*.test.mjs";
 
+/** Next-dev /ui-lab suites need process isolation + disposable DB (KIT-0015). */
+function needsDisposableDb(rel) {
+  return (
+    isDbFile(rel) ||
+    /^tests\/ui\/ui-lab-(browser|screens)\.test\.mjs$/.test(rel) ||
+    /^tests\/web\//.test(rel)
+  );
+}
+
 try {
   const password = resolveTestPassword();
-  const dbish = fullSuite || unique.some((f) => isDbFile(f));
+  const dbish = fullSuite || unique.some((f) => needsDisposableDb(f));
   if (dbish) await syncLoginPasswords();
 
   if (fullSuite) {
+    // Phase 1 — unit purs (pas de next-dev / DB).
     const unitStatus = runTestPhase(
       repoRoot,
-      unique.filter((f) => !isDbFile(f)),
+      unique.filter((f) => !needsDisposableDb(f)),
       { isolation: "process", conc: concurrency(8) },
     );
     if (unitStatus !== 0) shutdown(unitStatus);
+
+    // Phase 2 — /ui-lab + tests/web (next-dev) : sérialisé, DB up.
+    // Évite OOM / mort du serveur partagé sous concurrence 8 (Lot 9 + Lot 7).
+    const uiWeb = unique.filter((f) => needsDisposableDb(f) && !isDbFile(f));
+    if (uiWeb.length > 0) {
+      const uiStatus = runTestPhase(repoRoot, uiWeb, {
+        isolation: "process",
+        conc: 1,
+        env: {
+          PHARDEV_DB_TEST_PASSWORD: password,
+          PHARDEV_LOGINS_SYNCED: "1",
+          PHARDEV_TEST_CONCURRENCY: "1",
+        },
+      });
+      if (uiStatus !== 0) shutdown(uiStatus);
+    }
+
+    // Phase 3 — fichiers DB.
     shutdown(
       runTestPhase(repoRoot, unique.filter((f) => isDbFile(f)), {
         isolation: "process",

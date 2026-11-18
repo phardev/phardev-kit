@@ -12,7 +12,7 @@ const workspaceRoot = join(appRoot, "../..");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ["@repo/auth", "@repo/core", "@repo/db"],
+  transpilePackages: ["@repo/auth", "@repo/core", "@repo/db", "@repo/ui"],
   turbopack: { root: workspaceRoot },
   experimental: {
     /** Enables unauthorized() for protected pages (F-01). */

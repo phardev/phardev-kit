@@ -1,4 +1,6 @@
 # Self-test du kit (KIT-0020) : tests kit + génération Copier sur 2 combinaisons.
+# workflow_dispatch + update_baselines : génère les PNG /ui-lab (Linux) — voir aussi
+# ui-visual-baselines.yml (disponible une fois mergé sur la branche par défaut).
 name: Kit self-test
 
 on:
@@ -9,6 +11,16 @@ on:
   push:
     branches:
       - dev
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Generate and commit /ui-lab visual baselines (Linux Playwright image)
+        type: boolean
+        default: false
+      commit_baselines:
+        description: Commit and push PNG baselines to the branch tip
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,12 +31,20 @@ concurrency:
 
 env:
   COPIER_VERSION: "9.19.1"
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.56.1-jammy
 
 jobs:
   kit:
     name: kit
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.update_baselines }}
+    # Pin 24.04 — Playwright browser deps lag ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
+    # Kit tests + /ui-lab visual baselines (~3 min) — room above Lot 7 suite.
+    timeout-minutes: 25
+    env:
+      # CI owns db:test:up/down around the whole job — do not let pnpm test tear it down
+      # before Compare /ui-lab visual baselines.
+      PHARDEV_SKIP_DB_TEST_DOWN: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -50,6 +70,49 @@ jobs:
       - name: Install kit dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install template workspace (apps/web + @repo/*)
+        run: |
+          set -euo pipefail
+          if [ ! -f template/package.json ]; then
+            cat > template/package.json <<'EOF'
+          {
+            "name": "phardev-kit-template",
+            "private": true,
+            "packageManager": "pnpm@9.15.9",
+            "scripts": { "lint": "turbo run lint", "typecheck": "turbo run typecheck" },
+            "devDependencies": {
+              "@types/node": "22.15.29",
+              "@types/react": "19.2.18",
+              "@types/react-dom": "19.2.3",
+              "eslint": "9.27.0",
+              "next": "16.4.6",
+              "react": "19.2.0",
+              "react-dom": "19.2.0",
+              "turbo": "2.5.3",
+              "typescript": "5.8.3"
+            }
+          }
+          EOF
+          fi
+          (cd template && pnpm install)
+          test -e template/node_modules/next
+          test -e template/apps/web/node_modules/@repo/ui \
+            -o -e template/node_modules/@repo/ui
+          test -e template/packages/auth/node_modules/@repo/db \
+            -o -e template/node_modules/@repo/db
+
+      - name: Extract Chromium from official Playwright image (pinned)
+        run: |
+          set -euo pipefail
+          # Same browsers as baseline generation — host `playwright install` can diverge.
+          BROWSERS_DIR="$RUNNER_TEMP/ms-playwright"
+          docker pull "$PLAYWRIGHT_IMAGE"
+          docker create --name pw-browsers "$PLAYWRIGHT_IMAGE"
+          rm -rf "$BROWSERS_DIR"
+          docker cp pw-browsers:/ms-playwright "$BROWSERS_DIR"
+          docker rm pw-browsers
+          echo "PLAYWRIGHT_BROWSERS_PATH=$BROWSERS_DIR" >> "$GITHUB_ENV"
+
       - name: Lint + typecheck (racine kit)
         run: |
           set -euo pipefail
@@ -61,6 +124,17 @@ jobs:
 
       - name: Run kit tests
         run: pnpm test
+
+      # Compare only — never --update-snapshots (baselines committed; see docs/design/visual-baselines.md).
+      # Aligné Lot 7 : PNG manquant = différence (échec), pas un succès.
+      - name: Compare /ui-lab visual baselines
+        run: |
+          set -euo pipefail
+          if ! find tests/ui-visual/__screenshots__ -type f -name '*.png' 2>/dev/null | grep -q .; then
+            echo "ui-visual — aucune baseline PNG → traité comme différence (générer via workflow_dispatch)."
+            exit 1
+          fi
+          pnpm test:ui:visual
 
       - name: Check template kit.lock is up to date
         run: pnpm run check:kit-lock
@@ -75,8 +149,126 @@ jobs:
         if: always()
         run: pnpm db:test:down
 
+  baselines:
+    name: update /ui-lab baselines (Linux)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_baselines }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate disposable DB password
+        run: |
+          set -euo pipefail
+          echo "PHARDEV_DB_TEST_PASSWORD=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+        with:
+          version: 9.15.9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: template/.nvmrc
+          cache: pnpm
+
+      - name: Install kit dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install template workspace (apps/web + @repo/*)
+        run: |
+          set -euo pipefail
+          # Do not import tests/helpers/web-server here — it pulls @repo/auth before install.
+          if [ ! -f template/package.json ]; then
+            cat > template/package.json <<'EOF'
+          {
+            "name": "phardev-kit-template",
+            "private": true,
+            "packageManager": "pnpm@9.15.9",
+            "scripts": { "lint": "turbo run lint", "typecheck": "turbo run typecheck" },
+            "devDependencies": {
+              "@types/node": "22.15.29",
+              "@types/react": "19.2.18",
+              "@types/react-dom": "19.2.3",
+              "eslint": "9.27.0",
+              "next": "16.4.6",
+              "react": "19.2.0",
+              "react-dom": "19.2.0",
+              "turbo": "2.5.3",
+              "typescript": "5.8.3"
+            }
+          }
+          EOF
+          fi
+          (cd template && pnpm install)
+          # Workspace packages may nest under apps/*; next is hoisted to template/.
+          test -e template/node_modules/next
+          test -e template/apps/web/node_modules/@repo/ui \
+            -o -e template/node_modules/@repo/ui
+          test -e template/packages/auth/node_modules/@repo/db \
+            -o -e template/node_modules/@repo/db
+
+      - name: Start disposable Postgres (pinned image)
+        run: pnpm db:test:up
+
+      - name: Extract Chromium from official Playwright image (pinned)
+        run: |
+          set -euo pipefail
+          # Browsers from the frozen image; Node/pnpm/next stay on the host
+          # (pnpm workspace symlinks break inside the container).
+          BROWSERS_DIR="$RUNNER_TEMP/ms-playwright"
+          docker pull "$PLAYWRIGHT_IMAGE"
+          docker create --name pw-browsers "$PLAYWRIGHT_IMAGE"
+          rm -rf "$BROWSERS_DIR"
+          docker cp pw-browsers:/ms-playwright "$BROWSERS_DIR"
+          docker rm pw-browsers
+          echo "PLAYWRIGHT_BROWSERS_PATH=$BROWSERS_DIR" >> "$GITHUB_ENV"
+
+      - name: Generate baselines (Linux host + image browsers)
+        run: pnpm test:ui:visual:update
+
+      - name: Stop disposable Postgres
+        if: always()
+        run: pnpm db:test:down
+
+      - name: Upload baselines artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ui-lab-visual-baselines
+          path: tests/ui-visual/__screenshots__/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit and push baselines
+        if: ${{ inputs.commit_baselines }}
+        run: |
+          set -euo pipefail
+          git config user.name "phardev-kit-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/ui-visual/__screenshots__/
+          if git diff --cached --quiet; then
+            echo "No baseline PNG changes to commit."
+            exit 0
+          fi
+          git commit -m "$(cat <<'EOF'
+          chore(ui): refresh /ui-lab visual baselines (Linux CI)
+
+          Generated by Kit self-test workflow_dispatch (official Playwright image).
+          EOF
+          )"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
   generate:
     name: generate (${{ matrix.name }})
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.update_baselines }}
     runs-on: ubuntu-latest
     # + actionlint / shellcheck Lot 7 — au-dessus du budget 10 min des workflows template.
     timeout-minutes: 15

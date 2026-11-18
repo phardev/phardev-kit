@@ -1,0 +1,81 @@
+/*
+ * Motion utilities — CSS only (no animation library). Durations come from the
+ * motion tokens (--token-motion-fast 150ms / --token-motion-normal 200ms); easing is the
+ * strong ease-out --token-ease-out (cubic-bezier(0.23, 1, 0.32, 1)). Press feedback = scale 0.97.
+ * The prefers-reduced-motion kill-switch lives in styles.css.
+ */
+
+:root {
+  --ui-motion-distance: 0.5rem;
+  --ui-stagger-step: 40ms;
+}
+
+@keyframes ui-fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-motion-distance));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Screen content entering. */
+.ui-fade-slide-in {
+  animation: ui-fade-slide-in var(--token-motion-normal) var(--token-ease-out) both;
+}
+
+/* Skeleton → content: opacity only so layout never jumps. */
+.ui-crossfade {
+  animation: ui-fade-in var(--token-motion-normal) var(--token-ease-out) both;
+}
+
+/* Short cascade (40ms steps, capped at the 8th child). */
+.ui-stagger-children > * {
+  --ui-stagger-index: 8;
+  animation: ui-fade-slide-in var(--token-motion-normal) var(--token-ease-out) both;
+  animation-delay: calc(var(--ui-stagger-index) * var(--ui-stagger-step));
+}
+.ui-stagger-children > :nth-child(1) {
+  --ui-stagger-index: 0;
+}
+.ui-stagger-children > :nth-child(2) {
+  --ui-stagger-index: 1;
+}
+.ui-stagger-children > :nth-child(3) {
+  --ui-stagger-index: 2;
+}
+.ui-stagger-children > :nth-child(4) {
+  --ui-stagger-index: 3;
+}
+.ui-stagger-children > :nth-child(5) {
+  --ui-stagger-index: 4;
+}
+.ui-stagger-children > :nth-child(6) {
+  --ui-stagger-index: 5;
+}
+.ui-stagger-children > :nth-child(7) {
+  --ui-stagger-index: 6;
+}
+.ui-stagger-children > :nth-child(8) {
+  --ui-stagger-index: 7;
+}
+
+/* View Transitions (screen switches) — progressive enhancement. */
+::view-transition-group(ui-lab-screen) {
+  animation-duration: var(--token-motion-normal);
+}
+::view-transition-old(ui-lab-screen),
+::view-transition-new(ui-lab-screen) {
+  animation-duration: var(--token-motion-normal);
+}

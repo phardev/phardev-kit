@@ -3,7 +3,16 @@
  * Server is stopped in after(); never left running (KIT-0027).
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, writeFileSync, rmSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +23,59 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = join(__dirname, "../..");
 export const webRoot = join(repoRoot, "template/apps/web");
 export const templateRoot = join(repoRoot, "template");
+
+/** Next 16 refuses a second `next dev` in the same project dir — serialize starters. */
+const WEB_DEV_MUTEX = join(webRoot, ".phardev-web-dev.lock");
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Exclusive mutex for `next dev` on `webRoot` (parallel ui-lab-* suites).
+ * @returns {Promise<() => void>} release
+ */
+async function acquireWebDevMutex() {
+  const started = Date.now();
+  // Browser + screens suites can each hold next for several minutes.
+  while (Date.now() - started < 600_000) {
+    try {
+      const fd = openSync(WEB_DEV_MUTEX, "wx");
+      writeSync(fd, String(process.pid));
+      closeSync(fd);
+      return () => {
+        try {
+          unlinkSync(WEB_DEV_MUTEX);
+        } catch {
+          /* already released */
+        }
+      };
+    } catch {
+      let holder = 0;
+      try {
+        holder = Number(readFileSync(WEB_DEV_MUTEX, "utf8").trim());
+      } catch {
+        holder = 0;
+      }
+      if (!pidAlive(holder)) {
+        try {
+          unlinkSync(WEB_DEV_MUTEX);
+        } catch {
+          /* raced */
+        }
+        continue;
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  throw new Error("web-server: timed out waiting for next-dev mutex");
+}
 
 /**
  * Dogfood package.json for template/ (jinja is Copier source of truth).
@@ -51,22 +113,31 @@ function ensureTemplatePackageJson() {
   );
 }
 
+/** Resolve `pnpm` even when spawnSync PATH lacks the action-setup shim. */
+function pnpmBin() {
+  const home = process.env.PNPM_HOME;
+  if (home && existsSync(join(home, "pnpm"))) return join(home, "pnpm");
+  return "pnpm";
+}
+
 /** pnpm install in template workspace so Turbopack finds a real next package. */
 export function ensureWebDeps() {
   ensureTemplatePackageJson();
   const nextLink = join(templateRoot, "node_modules/next");
-  const nextPkg = join(nextLink, "package.json");
   // Reject kit-root symlinks — Turbopack root is template/ (hermetic).
-  if (existsSync(nextPkg)) {
+  if (existsSync(nextLink)) {
     const resolved = spawnSync("readlink", [nextLink], { encoding: "utf8" });
     const target = (resolved.stdout || "").trim();
-    if (target && !target.startsWith(".pnpm/") && !target.startsWith("node_modules/")) {
+    if (
+      target &&
+      !target.startsWith(".pnpm/") &&
+      !target.startsWith("node_modules/")
+    ) {
       rmSync(nextLink, { force: true });
-    } else {
-      return;
     }
   }
-  const result = spawnSync("pnpm", ["install"], {
+  // Always install — picks up new workspace packages (e.g. @repo/ui).
+  const result = spawnSync(pnpmBin(), ["install"], {
     cwd: templateRoot,
     encoding: "utf8",
     env: process.env,
@@ -74,6 +145,13 @@ export function ensureWebDeps() {
   if (result.status !== 0) {
     throw new Error(
       `template pnpm install failed:\n${result.stdout}\n${result.stderr}`,
+    );
+  }
+  // pnpm may nest workspace links under apps/*; next must resolve from template/.
+  const nextPkg = join(templateRoot, "node_modules/next");
+  if (!existsSync(nextPkg)) {
+    throw new Error(
+      `template pnpm install left next unlinked (expected ${nextPkg})`,
     );
   }
 }
@@ -167,6 +245,75 @@ export async function startWebServer(opts = {}) {
       child.kill("SIGTERM");
       await new Promise((r) => child.on("exit", r));
       rmSync(join(webRoot, ".next"), { recursive: true, force: true });
+    },
+  };
+}
+
+/**
+ * Start `next dev` (build mode = development) for /ui-lab render checks.
+ * @param {{ port?: number, env?: Record<string, string> }} [opts]
+ */
+export async function startWebDevServer(opts = {}) {
+  ensureWebDeps();
+  const releaseMutex = await acquireWebDevMutex();
+  const port = opts.port ?? (await freePort());
+  const env = {
+    ...process.env,
+    ...webTestEnv(port),
+    NODE_ENV: "development",
+    ...opts.env,
+  };
+
+  const nextBin = existsSync(join(templateRoot, "node_modules/next/dist/bin/next"))
+    ? join(templateRoot, "node_modules/next/dist/bin/next")
+    : join(repoRoot, "node_modules/next/dist/bin/next");
+
+  // Drop a stale Next lock so a leftover `next dev` (ui:preview / prior test)
+  // does not make this spawn exit immediately while our port stays dark.
+  rmSync(join(webRoot, ".next/dev/lock"), { force: true });
+
+  let serverOut = "";
+  const child = spawn(
+    process.execPath,
+    [nextBin, "dev", "-H", "127.0.0.1", "-p", String(port)],
+    { cwd: webRoot, env, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  child.stdout?.on("data", (c) => {
+    serverOut += c;
+  });
+  child.stderr?.on("data", (c) => {
+    serverOut += c;
+  });
+
+  let ready = false;
+  const started = Date.now();
+  while (!ready && Date.now() - started < 120_000) {
+    if (child.exitCode !== null) break;
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/ui-lab`);
+      if (res.status === 200) ready = true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  if (!ready) {
+    child.kill("SIGTERM");
+    releaseMutex();
+    throw new Error(
+      `web dev server did not become ready on /ui-lab (exit=${child.exitCode})\n${serverOut.slice(-4000)}`,
+    );
+  }
+
+  return {
+    port,
+    baseUrl: `http://127.0.0.1:${port}`,
+    async stop() {
+      try {
+        child.kill("SIGTERM");
+        await new Promise((r) => child.on("exit", r));
+      } finally {
+        releaseMutex();
+      }
     },
   };
 }

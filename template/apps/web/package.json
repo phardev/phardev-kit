@@ -16,13 +16,18 @@
     "next": "16.4.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "zod": "4.6.7"
+    "@repo/ui": "workspace:*",
+    "zod": "4.6.7",
+    "geist": "1.9.2",
+    "lucide-react": "1.73.0"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.3",
     "eslint": "9.27.0",
+    "tailwindcss": "4.3.3",
     "typescript": "5.8.3"
   }
 }

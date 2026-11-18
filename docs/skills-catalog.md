@@ -61,19 +61,20 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 
 ## 2. Skills externes sélectionnés
 
-Emplacement template : `template/.kit/skills/vendor/<éditeur>/` (embarqué dans les projets générés).
-Exception kit-only : `skills/kit/vendor/<éditeur>/` — exposé en dogfood dans ce repo seulement, **jamais** dans le template.
-
 | Éditeur | Source | Skills retenus | Exclus | Pourquoi | Commit figé | Relu le |
 |---|---|---|---|---|---|---|
-| Vercel | `github.com/vercel-labs/agent-skills` | `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-native-skills` | `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`, `vercel-deploy-claimable` ; **`web-design-guidelines`** (Lot 10 : déjà PR #31 / exception design) | perf / composition ; RN pour mobile ; prod = AWS (ADR-0009) | `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62` | **2026-11-18** |
-| Anthropic | `github.com/anthropics/skills` | `skill-creator` (**kit-only** : `skills/kit/vendor/anthropic/`, avec scripts) | le reste ; **`frontend-design`** (Lot 10 : déjà PR #31 / exception design) | écrire et tester les skills du kit ; pas dans les projets cédés | `e4bb5d960d87126ff3b3a8af1a104b7db67560ba` | **2026-11-18** |
-| Supabase | `github.com/supabase/agent-skills` | `supabase-postgres-best-practices` | notes / skill `supabase` propres à la plateforme | requêtes, connexions, RLS, schéma, verrous | `c9be0e931b7930f7d02126d04774d904c381e7d7` | **2026-11-18** |
-| Better Auth | `github.com/better-auth/skills` | — | **pack entier exclu** | **aucune licence** publiée (tous droits réservés par défaut) — risque pour projets cédés ; **à revérifier** si une licence apparaît | `20c9e88a5c007461a703f1c213572b073196113e` (relevé) | **2026-11-18** |
-| Expo | `github.com/expo/skills` | `expo-overview`, `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-upgrade`, `eas-app-stores`, `eas-update`, `eas-workflows` | `eas-hosting` | publication, OTA, signature (ADR-0026) — **v1.1** ; `eas-workflows` inclut `scripts/fetch.js` (doc) | `dfdebcc6c4c1bf7a9471cefd6b6f39c7ba6c884d` | **2026-11-18** |
-| AWS | `github.com/aws/agent-toolkit-for-aws` | `aws-iam`, `aws-serverless`, `aws-database`, `aws-cloudformation` | autres services / `aws-deployment` (CodePipeline) | IAM, serverless, RDS (via database), dépannage CloudFormation | `f361f552612dbeedc9583ac467fbc697cea7c32a` | **2026-11-18** |
-| Currents | `github.com/currents-dev/playwright-best-practices-skill` | `playwright-best-practices` | — | tests fiables, flaky, sharding (ADR-0015) | `0b75b5835a87de1fdd202ba965f3bc5a27738fdf` | **2026-11-18** |
-| Trail of Bits | `github.com/trailofbits/skills` | `differential-review`, `sharp-edges`, `agentic-actions-auditor`, `property-based-testing`, `second-opinion` | smart contracts, C/C++, Rust, reverse, malware ; **`supply-chain-risk-auditor`** (doublon osv-scanner, Lot 7) ; **`static-analysis`** / semgrep / codeql / sarif-parsing (Semgrep en CI, Lot 7) ; **`insecure-defaults`** (pas au format skill ; AGENTS-core + validation d'env + `pr-review`) | revue de sécurité ; audit workflows GitHub Actions | `149d7b21f4067765b82e67029730b42d228ef4b4` | **2026-11-18** |
+| Vercel | `github.com/vercel-labs/agent-skills` | `vercel-react-best-practices`, `web-design-guidelines`, `vercel-composition-patterns` ; **v1.1** : `vercel-react-native-skills` | `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`, `vercel-deploy-claimable` | perf / composition / a11y UI ; RN pour mobile ; prod = AWS (ADR-0009) | `web-design-guidelines` @ `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62` | **2026-11-16** (`web-design-guidelines`) |
+| Anthropic | `github.com/anthropics/skills` | `frontend-design`, `skill-creator` | le reste | design non générique ; écrire et tester nos skills | `frontend-design` @ `1780c5e5a552fd4d1c9d6a7b0cab26b0c2bef064` | **2026-11-16** (`frontend-design`) |
+| Emil Kowalski (**exception ADR-0028**) | `github.com/emilkowalski/skills` | `emil-design-eng` | les autres skills du dépôt | polish UI / motion — **sans script**, demande explicite Victor | `emil-design-eng` @ `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` | **2026-11-18** |
+| Jakub Krehel (**exception ADR-0028**) | `github.com/jakubkrehel/make-interfaces-feel-better` | `make-interfaces-feel-better` | — | détails UI (surfaces, typo, motion) — **sans script**, demande explicite Victor | `make-interfaces-feel-better` @ `6d9f2f1df10e8ce2ae1708598a73b0506fb98794` | **2026-11-18** |
+| Emil Kowalski (**exception ADR-0028**) | `github.com/emilkowalski/skills` | `emil-design-eng` | les autres skills du dépôt | polish UI / motion — **sans script**, demande explicite Victor | `emil-design-eng` @ `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` | **2026-11-18** |
+| Jakub Krehel (**exception ADR-0028**) | `github.com/jakubkrehel/make-interfaces-feel-better` | `make-interfaces-feel-better` | — | détails UI (surfaces, typo, motion) — **sans script**, demande explicite Victor | `make-interfaces-feel-better` @ `6d9f2f1df10e8ce2ae1708598a73b0506fb98794` | **2026-11-18** |
+| Supabase | `github.com/supabase/agent-skills` | `supabase-postgres-best-practices` | notes propres à Supabase | requêtes, connexions, RLS, schéma, verrous | | |
+| Better Auth | `github.com/better-auth/skills` | pack officiel | — | bonnes pratiques de la brique d'auth (ADR-0006) | | |
+| Expo | `github.com/expo/skills` | `expo-overview`, `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-upgrade`, `eas-app-stores`, `eas-update`, `eas-workflows` | `eas-hosting` | publication, OTA, signature (ADR-0026) — **v1.1** | | |
+| AWS | `github.com/aws/agent-toolkit-for-aws` | sélection : IAM, déploiement serverless, RDS, dépannage CloudFormation | services non utilisés | procédures testées, erreurs courantes | | |
+| Currents | `github.com/currents-dev/playwright-best-practices-skill` | `playwright-best-practices` | — | tests fiables, flaky, sharding (ADR-0015) | | |
+| Trail of Bits | `github.com/trailofbits/skills` | `differential-review`, `insecure-defaults`, `sharp-edges`, `supply-chain-risk-auditor`, `static-analysis`, `agentic-actions-auditor`, `property-based-testing`, `second-opinion` | smart contracts, C/C++, Rust, reverse, malware | revue de sécurité ; `insecure-defaults` vise les fallbacks type BE-06 ; audit des workflows GitHub Actions | | |
 
 **Hors socle (éditeurs non officiels, ADR-0028)** — à évaluer pour le preset `site-public` : `coreyhaines31/marketingskills` (`copywriting`, `cro`, `marketing-psychology`), `thisisahsaniqbal/nextjs-seo-audit` (ou skill Phardev `seo`).
 
@@ -92,7 +93,7 @@ Exception kit-only : `skills/kit/vendor/<éditeur>/` — exposé en dogfood dans
 | `recette` | jalon | — | 2 | v1.0 | écrit (2c) |
 | `client-report` | hebdo | — | 2 | v1.0 | écrit (2c) |
 | `security-baseline` | dev | 0006, 0007, 0008 | 4 | v1.0 | avec le code (Lot 4) |
-| `integration` | dev | 0022 | 6 | v1.0 | écrit (Lot 6) |
+| `integration` | dev | 0022 | 6 | v1.0 | avec le code (Lot 6) |
 | `ui-patterns` | dev | 0021 | 9 | v1.0 | avec le code (Lot 9) |
 | `perf-check` | revue | 0016 | 5 | v1.0 | à écrire |
 | `pre-audit` | jalon | 0025 | 3 | v1.0 | écrit (Lot 3) |
@@ -116,7 +117,7 @@ Exception kit-only : `skills/kit/vendor/<éditeur>/` — exposé en dogfood dans
 - **`caveman`** : activation explicite seulement ; niveaux `lite` (défaut) / `full` ; concis en chat seulement ; prose normale pour CR/PR, docs, client, erreurs citées, bases / déploiement / secrets / irréversible ; code intact ; français (ADR-0027).
 - **`scope-guard`** : compare chaque demande nouvelle au périmètre figé ; signale (ne refuse jamais) ; classement + référence + ligne d'avenant ; décision Victor.
 - **`start-issue`** : entrée unique pour travailler une issue (pas `implement-spec` seul) ; worktree Cursor ou `feature/<n>-<slug>` ; PR sans merge ; timebox / conditions d'arrêt ; CR standard.
-- **`pr-review`** : revue indépendante d'une PR (nouveau chat, autre famille de modèles) ; wrap Pocock `code-review` + vérifs Phardev ; seule écriture = commentaire PR ; remplace Bugbot (ADR-0018).
+- **`pr-review`** : revue indépendante d'une PR (nouveau chat, autre fournisseur) ; wrap Pocock `code-review` + vérifs Phardev ; seule écriture = commentaire PR ; remplace Bugbot (ADR-0018).
 - **`to-issues`** : wrap de `to-tickets` + risque + « bloquée par » + titres lus depuis `.kit/rules/issue-body-sections.md`.
 - **`recette`** : plan dans `docs/recette/<jalon>.md` sur staging (jamais prod) ; KO → `to-issues` ; KO isolé → issue directe avec titres `issue-body-sections.md`.
 - **`client-report`** : point hebdo client en prose FR ; l'agent rédige seulement, Victor envoie ; GitHub lecture seule ; aucun secret / PII / détail de faille.

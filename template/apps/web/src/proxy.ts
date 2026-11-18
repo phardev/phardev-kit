@@ -1,7 +1,7 @@
 import { hasSessionCookie } from "@repo/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import { comfortRedirectsEnabled } from "./env.ts";
-import { buildCspHeader } from "./security/csp.ts";
+import { buildCspHeader, isNextDevBuild } from "./security/csp.ts";
 
 function generateNonce(): string {
   const bytes = new Uint8Array(16);
@@ -21,7 +21,10 @@ function absolutePath(path: string, request: NextRequest): URL {
  */
 export function proxy(request: NextRequest) {
   const nonce = generateNonce();
-  const csp = buildCspHeader(nonce);
+  // Build mode only (ADR-0029): next dev → unsafe-eval; next build/start → never.
+  const csp = buildCspHeader(nonce, {
+    scriptUnsafeEval: isNextDevBuild(),
+  });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
