@@ -13,10 +13,15 @@ Les éditeurs publient désormais des skills officiels. Un skill tiers est un ri
 - **Uniquement des éditeurs de confiance** (éditeur officiel de l'outil ou Trail of Bits), copiés dans `.kit/skills/vendor/<éditeur>/` à un commit figé, relus avant ajout, mis à jour lors d'une récolte.
 - **Skills Matt Pocock (méthode)** : source `github.com/mattpocock/skills` @ `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` → `.kit/skills/pocock/`, intacts. Liste retenue / non retenue : `docs/skills-catalog.md` (à valider en revue).
 - Sélection Vercel (`github.com/vercel-labs/agent-skills`) :
-  - **retenus** : `vercel-react-best-practices`, `web-design-guidelines`, `vercel-composition-patterns` ;
-  - **v1.1 (mobile)** : `vercel-react-native-skills` ;
+  - **retenus (template)** : `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-native-skills` ;
+  - **`web-design-guidelines`** : hors Lot 10 template (PR #31 / exception design) ;
   - **exclus** : `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize` (prod sur AWS, ADR-0009), `vercel-deploy-claimable`.
-- Autres vendor : Anthropic (`frontend-design`, `skill-creator`), Supabase (`postgres-best-practices`), Better Auth (pack officiel), Expo (sélection), AWS Agent Toolkit (sélection), Currents (`playwright-best-practices`), Trail of Bits (sélection sécurité).
+- Autres vendor (détail SHA / exclusions : `docs/skills-catalog.md` §2) :
+  - Anthropic : `skill-creator` en **kit-only** (`skills/kit/`, jamais dans les projets générés) ; `frontend-design` hors Lot 10 template (PR #31) ;
+  - Supabase : `supabase-postgres-best-practices` ;
+  - Better Auth : **exclu** faute de licence publiée (à revérifier) ;
+  - Expo (sélection, sans `eas-hosting`) ; AWS (`aws-iam`, `aws-serverless`, `aws-database`, `aws-cloudformation`) ; Currents (`playwright-best-practices`) ;
+  - Trail of Bits (sélection sécurité sans `supply-chain-risk-auditor`, `static-analysis`, `insecure-defaults`).
 - **`caveman`** : skill **Phardev** uniquement (ADR-0027) — aucune version externe (Pocock retiré d'upstream ; JuliusBrussee = éditeur non officiel).
 - Skills Phardev additionnels : `scope-guard`, `recette`, `client-report`, `rgpd`, `incident`, `caveman`.
 - SEO / marketing tiers (ex. `coreyhaines31/marketingskills`, `thisisahsaniqbal/nextjs-seo-audit`) : **hors socle** ; à évaluer pour le preset `site-public` (skill Phardev `seo`).
@@ -37,4 +42,5 @@ Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-11-18** — Lot 10 : copies figées vendor ; `skill-creator` kit-only ; Better Auth exclu (licence) ; exclusions ToB / design documentées dans le catalogue.
 - **2026-11-11** — harvest 2026-11 : SHA Pocock `4ae2317…` ; sélection Vercel complétée (+ composition-patterns, RN v1.1, exclusions AWS) ; caveman = Phardev uniquement ; marketing/SEO hors socle.

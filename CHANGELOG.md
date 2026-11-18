@@ -11,6 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **Lot 10 (KIT-0028)** : skills vendor figés sous `template/.kit/skills/vendor/` (Vercel, Supabase, Expo, AWS, Currents, Trail of Bits) ; `skill-creator` Anthropic en kit-only (`skills/kit/`) ; catalogue SHA / relecture / exclusions
 - **Lot 6 (KIT-0022, Closes #21)** : `@repo/integrations` — outbox transactionnelle, webhooks (signature / horodatage / idempotence / whitelist), worker (retries, dead, timeouts, purge), rôles `worker`/`ingest` ; modèle `_template` ; adaptateurs SES (`EmailSender`) et HIBP k-anonymity (`LeakedPasswordChecker`, timeout fail-open) branchés sur `createAppAuth` ; check CI des fiches `docs/integrations/<service>.md` ; skill Phardev `integration` ; apps `api` / `worker`
 - **Lot 5 (KIT-0015 / KIT-0016, Closes #14 #15)** : harnais DB `CREATE DATABASE … TEMPLATE` par fichier, Vitest unit/intégration, concurrence kit configurable, lint schéma money/index/hashedToken, outils perf (seed volume, EXPLAIN, N+1, p95 nuit, k6), Playwright e2e (`storageState` via API auth, `@smoke`, `--only-changed`, sharding `PW_SHARD`, axe WCAG AA, captures 375/768/1440, `webServer` next build+start)
 - **AUTH_COOKIE_SECURE=0** : cookies non Secure pour e2e HTTP localhost uniquement (défaut Secure)

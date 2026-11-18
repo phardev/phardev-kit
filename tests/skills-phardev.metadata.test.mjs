@@ -48,7 +48,23 @@ function listSkillDirs(root) {
 }
 
 /**
- * Collecte name → { dir, frontmatter } pour pocock, phardev, vendor/*, skills/local.
+ * @param {Map<string, { folder: string, abs: string, name: string | null, description: string | null }[]>} byFolder
+ * @param {string} abs
+ * @param {string} folder
+ */
+function pushSkill(byFolder, abs, folder) {
+  const skillPath = join(abs, "SKILL.md");
+  const fm = existsSync(skillPath)
+    ? parseSkillFrontmatter(readFileSync(skillPath, "utf8"))
+    : { name: null, description: null };
+  byFolder.set(folder, [
+    ...(byFolder.get(folder) ?? []),
+    { folder, abs, ...fm },
+  ]);
+}
+
+/**
+ * Collecte name → entries pour pocock, phardev, vendor/*, skills/local, skills/kit.
  * @returns {Map<string, { folder: string, abs: string, name: string | null, description: string | null }[]>}
  */
 function collectAllSkills() {
@@ -59,15 +75,7 @@ function collectAllSkills() {
   for (const bucket of ["pocock", "phardev"]) {
     const bucketDir = join(kitSkills, bucket);
     for (const folder of listSkillDirs(bucketDir)) {
-      const abs = join(bucketDir, folder);
-      const skillPath = join(abs, "SKILL.md");
-      const fm = existsSync(skillPath)
-        ? parseSkillFrontmatter(readFileSync(skillPath, "utf8"))
-        : { name: null, description: null };
-      byFolder.set(folder, [
-        ...(byFolder.get(folder) ?? []),
-        { folder, abs, ...fm },
-      ]);
+      pushSkill(byFolder, join(bucketDir, folder), folder);
     }
   }
 
@@ -75,29 +83,29 @@ function collectAllSkills() {
   for (const editor of listSkillDirs(vendorRoot)) {
     const editorDir = join(vendorRoot, editor);
     for (const folder of listSkillDirs(editorDir)) {
-      const abs = join(editorDir, folder);
-      const skillPath = join(abs, "SKILL.md");
-      const fm = existsSync(skillPath)
-        ? parseSkillFrontmatter(readFileSync(skillPath, "utf8"))
-        : { name: null, description: null };
-      byFolder.set(folder, [
-        ...(byFolder.get(folder) ?? []),
-        { folder, abs, ...fm },
-      ]);
+      pushSkill(byFolder, join(editorDir, folder), folder);
     }
   }
 
   const localRoot = join(templateRoot, "skills", "local");
   for (const folder of listSkillDirs(localRoot)) {
-    const abs = join(localRoot, folder);
-    const skillPath = join(abs, "SKILL.md");
-    const fm = existsSync(skillPath)
-      ? parseSkillFrontmatter(readFileSync(skillPath, "utf8"))
-      : { name: null, description: null };
-    byFolder.set(folder, [
-      ...(byFolder.get(folder) ?? []),
-      { folder, abs, ...fm },
-    ]);
+    pushSkill(byFolder, join(localRoot, folder), folder);
+  }
+
+  // Repo kit seulement (hors projets générés) — ex. Anthropic skill-creator
+  const kitOnlyRoot = join(templateRoot, "..", "skills", "kit");
+  for (const bucket of ["pocock", "phardev"]) {
+    const bucketDir = join(kitOnlyRoot, bucket);
+    for (const folder of listSkillDirs(bucketDir)) {
+      pushSkill(byFolder, join(bucketDir, folder), folder);
+    }
+  }
+  const kitOnlyVendor = join(kitOnlyRoot, "vendor");
+  for (const editor of listSkillDirs(kitOnlyVendor)) {
+    const editorDir = join(kitOnlyVendor, editor);
+    for (const folder of listSkillDirs(editorDir)) {
+      pushSkill(byFolder, join(editorDir, folder), folder);
+    }
   }
 
   return byFolder;
