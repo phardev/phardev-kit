@@ -3,10 +3,9 @@ import type { Sql } from "../client.ts";
 import { createEnvelopeCrypto } from "./envelope-crypto.ts";
 import type { KeyProvider } from "./key-provider.ts";
 import { drainReencryptBatch } from "./reencrypt-drain.ts";
-import {
-  memoryReencryptStore,
-  type ReencryptCheckpoint,
-  type ReencryptStateStore,
+import type {
+  ReencryptCheckpoint,
+  ReencryptStateStore,
 } from "./reencrypt-store.ts";
 import type { ReencryptTarget } from "./reencrypt-targets.ts";
 

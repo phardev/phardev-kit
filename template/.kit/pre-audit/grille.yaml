@@ -321,7 +321,7 @@ rules:
     title: "Rotation des clés de chiffrement documentée et testée"
     origin:
       source: kit-interne
-      finding: "#26 / ADR-0008"
+      finding: ADR-0008
     criticite: eleve
     verification:
       mode: auto-ci

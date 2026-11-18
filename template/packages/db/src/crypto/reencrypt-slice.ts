@@ -3,8 +3,7 @@ import { createEnvelopeCrypto } from "./envelope-crypto.ts";
 import { parseEnvelope } from "./envelope.ts";
 import {
   fetchEnvelopeRows,
-  qualifyTarget,
-  type QualifiedTarget,
+  updateEnvelopeRow,
 } from "./reencrypt-fetch.ts";
 import type { ReencryptTarget } from "./reencrypt-targets.ts";
 
@@ -23,34 +22,20 @@ export async function reencryptTargetSlice(input: {
   afterId: string | null;
   limit: number;
 }): Promise<ReencryptSliceResult> {
-  const qual = qualifyTarget(input.target);
   const rows = await fetchEnvelopeRows(
     input.sql,
-    qual,
+    input.target,
     input.afterId,
     input.limit,
   );
-  return rewriteEnvelopeRows(input, qual, rows);
-}
-
-async function rewriteEnvelopeRows(
-  input: {
-    sql: Sql;
-    crypto: ReturnType<typeof createEnvelopeCrypto>;
-    currentKeyId: string;
-    limit: number;
-  },
-  q: QualifiedTarget,
-  rows: { id: string; ciphertext: string }[],
-): Promise<ReencryptSliceResult> {
   let reencrypted = 0;
   let lastId: string | null = null;
   const sourceKeyIds: string[] = [];
   for (const row of rows) {
     lastId = row.id;
-    const n = await maybeRewriteOne(input, q, row);
-    if (n) {
-      sourceKeyIds.push(n);
+    const source = await maybeRewrite(input, row);
+    if (source) {
+      sourceKeyIds.push(source);
       reencrypted += 1;
     }
   }
@@ -62,29 +47,29 @@ async function rewriteEnvelopeRows(
   };
 }
 
-async function maybeRewriteOne(
+async function maybeRewrite(
   input: {
     sql: Sql;
     crypto: ReturnType<typeof createEnvelopeCrypto>;
     currentKeyId: string;
+    target: ReencryptTarget;
   },
-  q: QualifiedTarget,
   row: { id: string; ciphertext: string },
 ): Promise<string | null> {
   const parsed = parseEnvelope(row.ciphertext);
   if (parsed.keyId === input.currentKeyId) return null;
   const ref = {
-    schema: q.schema,
-    table: q.table,
-    column: q.column,
+    schema: input.target.schema,
+    table: input.target.table,
+    column: input.target.column,
     rowId: row.id,
   };
   const plain = await input.crypto.decrypt(row.ciphertext, ref);
   const next = await input.crypto.encrypt(plain, ref);
-  await input.sql.unsafe(
-    `UPDATE "${q.schema}"."${q.table}" SET "${q.column}" = $1
-     WHERE "${q.idColumn}" = $2 AND "${q.column}" = $3`,
-    [next, row.id, row.ciphertext],
-  );
+  await updateEnvelopeRow(input.sql, input.target, {
+    id: row.id,
+    ciphertext: row.ciphertext,
+    next,
+  });
   return parsed.keyId;
 }
