@@ -72,7 +72,8 @@ jobs:
   generate:
     name: generate (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # + actionlint / shellcheck Lot 7 — au-dessus du budget 10 min des workflows template.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -133,6 +134,11 @@ jobs:
           test -f "$OUT_DIR/.kit/rules/issue-body-sections.md"
           test -d "$OUT_DIR/packages/db"
           test -f "$OUT_DIR/packages/db/migrations/0000_bootstrap.sql"
+          # Lot 7 — workflows de référence présents
+          test -f "$OUT_DIR/.github/workflows/ci.yml"
+          test -f "$OUT_DIR/.github/workflows/governance.yml"
+          test -f "$OUT_DIR/.kit/scripts/ci/risk.mjs"
+          test -f "$OUT_DIR/docs/ci/guardrails.md"
 
       - name: Generate disposable DB password (generated project tests)
         run: |
@@ -159,6 +165,25 @@ jobs:
           git add -A
           git commit -m "generated base"
           KIT_REFERENCE_BASE=base pnpm check-reference
+
+      - name: Lot 7 — actionlint + scripts CI (projet généré)
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash | bash -s -- 1.7.7
+          ./actionlint -color .github/workflows/ci.yml .github/workflows/governance.yml
+          node --input-type=module -e "
+            import { computeRisk, levelForPath } from './.kit/scripts/ci/risk.mjs';
+            if (levelForPath('unknown/x.ts') !== 'yellow') process.exit(1);
+            if (levelForPath('apps/web/src/components/A.tsx') !== 'green') process.exit(1);
+            if (levelForPath('.kit/scripts/ci/risk.mjs') !== 'red') process.exit(1);
+            const r = computeRisk({ files: [{ path: 'apps/web/src/components/A.tsx', patch: '+ \"use server\";\\n' }] });
+            if (r.level !== 'yellow') process.exit(1);
+            console.log('risk fixture OK');
+          "
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          pnpm ci:shell-eval
+          pnpm ci:pagination
 
       - name: Start disposable Postgres for generated project
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}

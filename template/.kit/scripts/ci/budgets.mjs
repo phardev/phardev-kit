@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+/**
+ * Budgets de taille / complexité (kit.config.ts — KIT-0020 / #18).
+ * Compte les lignes de fichier et de fonction (heuristique TS/JS).
+ * Complexité cognitive : approx. (if/for/while/case/&&/||/??/catch/ternary).
+ */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join, relative, extname } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const ROOT = process.cwd();
+const CODE_EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".next",
+  "coverage",
+  "e2e",
+  "__screenshots__",
+]);
+
+/**
+ * @returns {Promise<{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }>}
+ */
+export async function loadBudgets() {
+  const candidates = [join(ROOT, "kit.config.ts"), join(ROOT, "kit.config.mjs")];
+  const defaults = {
+    maxFileLines: 100,
+    maxFunctionLines: 30,
+    maxCognitiveComplexity: 15,
+  };
+  for (const c of candidates) {
+    if (!existsSync(c)) continue;
+    if (c.endsWith(".mjs")) {
+      const mod = await import(pathToFileURL(c).href);
+      const cfg = mod.kitConfig ?? mod.default;
+      return {
+        maxFileLines: cfg.maxFileLines ?? defaults.maxFileLines,
+        maxFunctionLines: cfg.maxFunctionLines ?? defaults.maxFunctionLines,
+        maxCognitiveComplexity:
+          cfg.maxCognitiveComplexity ?? defaults.maxCognitiveComplexity,
+      };
+    }
+    // kit.config.ts — parse literals without executing TS.
+    const src = readFileSync(c, "utf8");
+    const num = (key) => {
+      const m = src.match(new RegExp(`${key}\\s*:\\s*(\\d+)`));
+      return m ? Number(m[1]) : undefined;
+    };
+    return {
+      maxFileLines: num("maxFileLines") ?? defaults.maxFileLines,
+      maxFunctionLines: num("maxFunctionLines") ?? defaults.maxFunctionLines,
+      maxCognitiveComplexity:
+        num("maxCognitiveComplexity") ?? defaults.maxCognitiveComplexity,
+    };
+  }
+  return defaults;
+}
+
+/**
+ * @param {string} dir
+ * @param {string[]} acc
+ */
+function walk(dir, acc = []) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return acc;
+  }
+  for (const e of entries) {
+    if (SKIP_DIRS.has(e.name)) continue;
+    const abs = join(dir, e.name);
+    if (e.isDirectory()) walk(abs, acc);
+    else if (e.isFile() && CODE_EXT.has(extname(e.name))) acc.push(abs);
+  }
+  return acc;
+}
+
+/** @param {string} src */
+export function cognitiveScore(src) {
+  let score = 0;
+  const patterns = [
+    /\bif\b/g,
+    /\belse\b/g,
+    /\bfor\b/g,
+    /\bwhile\b/g,
+    /\bcase\b/g,
+    /\bcatch\b/g,
+    /\&\&/g,
+    /\|\|/g,
+    /\?\?/g,
+    /\?[^:]+:/g,
+  ];
+  for (const re of patterns) {
+    const m = src.match(re);
+    if (m) score += m.length;
+  }
+  return score;
+}
+
+/**
+ * Heuristique : blocs `function` / `=> {` avec comptage d'accolades.
+ * @param {string} src
+ * @returns {{ name: string, lines: number, complexity: number }[]}
+ */
+export function measureFunctions(src) {
+  /** @type {{ name: string, lines: number, complexity: number }[]} */
+  const out = [];
+  const lines = src.split("\n");
+  const startRe =
+    /(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_]+)|(?:const|let)\s+([A-Za-z0-9_]+)\s*=\s*(?:async\s*)?\(/;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(startRe);
+    if (!m) continue;
+    if (!lines[i].includes("{") && !lines.slice(i, i + 3).some((l) => l.includes("{"))) {
+      continue;
+    }
+    let depth = 0;
+    let started = false;
+    let end = i;
+    for (let j = i; j < lines.length; j++) {
+      for (const ch of lines[j]) {
+        if (ch === "{") {
+          depth++;
+          started = true;
+        } else if (ch === "}") depth--;
+      }
+      end = j;
+      if (started && depth === 0) break;
+    }
+    const body = lines.slice(i, end + 1).join("\n");
+    out.push({
+      name: m[1] || m[2] || "anonymous",
+      lines: end - i + 1,
+      complexity: cognitiveScore(body),
+    });
+  }
+  return out;
+}
+
+/**
+ * @param {{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }} budgets
+ * @param {string[]} [files]
+ */
+export function checkBudgets(budgets, files) {
+  const list = files ?? walk(ROOT);
+  /** @type {string[]} */
+  const violations = [];
+  for (const abs of list) {
+    const rel = relative(ROOT, abs).split("\\").join("/");
+    if (rel.startsWith(".kit/skills/vendor/")) continue;
+    if (rel.includes(".test.") || rel.includes(".spec.")) continue;
+    const src = readFileSync(abs, "utf8");
+    const lineCount = src.split("\n").length;
+    if (lineCount > budgets.maxFileLines) {
+      violations.push(
+        `${rel} — ${lineCount} lignes > maxFileLines ${budgets.maxFileLines}`,
+      );
+    }
+    for (const fn of measureFunctions(src)) {
+      if (fn.lines > budgets.maxFunctionLines) {
+        violations.push(
+          `${rel}:${fn.name} — ${fn.lines} lignes > maxFunctionLines ${budgets.maxFunctionLines}`,
+        );
+      }
+      if (fn.complexity > budgets.maxCognitiveComplexity) {
+        violations.push(
+          `${rel}:${fn.name} — complexité ${fn.complexity} > maxCognitiveComplexity ${budgets.maxCognitiveComplexity}`,
+        );
+      }
+    }
+  }
+  return violations;
+}
+
+async function main() {
+  const budgets = await loadBudgets();
+  const fromEnv = process.env.BUDGETS_FILES?.trim();
+  const files = fromEnv
+    ? fromEnv
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((p) => (p.startsWith("/") ? p : join(ROOT, p)))
+    : undefined;
+  // PR CI : fichiers touchés seulement (plein repo = nuit / après découpage #18).
+  const violations = checkBudgets(budgets, files);
+  if (violations.length) {
+    console.error("budgets — dépassements :");
+    for (const v of violations.slice(0, 50)) console.error(`  ${v}`);
+    if (violations.length > 50) {
+      console.error(`  … +${violations.length - 50} autres`);
+    }
+    process.exit(1);
+  }
+  console.log(
+    `budgets — OK (file≤${budgets.maxFileLines}, fn≤${budgets.maxFunctionLines}, cog≤${budgets.maxCognitiveComplexity})`,
+  );
+}
+
+if (process.argv[1]?.endsWith("budgets.mjs")) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -1,0 +1,4 @@
+title = "phardev project gitleaks"
+
+[extend]
+useDefault = true

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "apps/**/{main,index,proxy,layout,page,route}.{ts,tsx}",
+    "packages/**/src/index.ts",
+    "kit.config.ts"
+  ],
+  "project": ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}"],
+  "ignore": [".kit/**", "docs/**", "**/*.test.ts", "**/*.spec.ts"],
+  "ignoreDependencies": ["@repo/*"]
+}
