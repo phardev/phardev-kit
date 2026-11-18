@@ -126,24 +126,20 @@ jobs:
       - name: Start disposable Postgres (pinned image)
         run: pnpm db:test:up
 
-      - name: Pull official Playwright image (pinned)
-        run: docker pull "$PLAYWRIGHT_IMAGE"
-
-      - name: Generate baselines inside Playwright image
+      - name: Extract Chromium from official Playwright image (pinned)
         run: |
           set -euo pipefail
-          docker run --rm --network host \
-            -v "$PWD:/work" -w /work \
-            -e CI=1 \
-            -e PHARDEV_DB_TEST_PASSWORD \
-            -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-            -e HOME=/tmp \
-            -e PATH="/work/node_modules/.bin:/usr/local/bin:/usr/bin:/bin" \
-            "$PLAYWRIGHT_IMAGE" \
-            bash -lc '
-              set -euo pipefail
-              playwright test -c playwright.ui-visual.config.ts --update-snapshots
-            '
+          # Browsers from the frozen image; Node/pnpm/next stay on the host
+          # (pnpm workspace symlinks break inside the container).
+          docker pull "$PLAYWRIGHT_IMAGE"
+          docker create --name pw-browsers "$PLAYWRIGHT_IMAGE"
+          sudo rm -rf /ms-playwright
+          docker cp pw-browsers:/ms-playwright /ms-playwright
+          docker rm pw-browsers
+          echo "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright" >> "$GITHUB_ENV"
+
+      - name: Generate baselines (Linux host + image browsers)
+        run: pnpm test:ui:visual:update
 
       - name: Stop disposable Postgres
         if: always()

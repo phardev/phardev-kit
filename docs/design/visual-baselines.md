@@ -41,7 +41,7 @@ pnpm test:ui:visual
 2. Sur la branche concernée, déclencher un workflow manuel (`workflow_dispatch`) :
    - **Kit self-test** → Run workflow → cocher `update_baselines` (et `commit_baselines`, défaut true) → branche = la feature
    - ou **UI visual baselines** (même job) une fois ce workflow présent sur la branche par défaut
-   - Génère les PNG dans l’image `mcr.microsoft.com/playwright:v1.56.1-jammy`, les committe / pousse, et publie l’artefact `ui-lab-visual-baselines`
+   - Chromium extrait de l’image figée `mcr.microsoft.com/playwright:v1.56.1-jammy` ; génération sur le runner Linux (pnpm/next hors conteneur) ; commit / push + artefact `ui-lab-visual-baselines`
 3. Vérifier que le commit de baselines apparaît sur la branche, puis que la CI de PR (`Compare /ui-lab visual baselines`) est verte.
 
 Ne **pas** régénérer les PNG sur un Mac pour les committer : le rendu diverge (fonts / anti-aliasing).  
