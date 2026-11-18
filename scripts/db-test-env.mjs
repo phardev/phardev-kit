@@ -31,5 +31,6 @@ export const authTwoFactorSql = paths[3];
 export const authRateLimitLockoutSql = paths[4];
 export const authSession2faSql = paths[5];
 export const auditLogSql = paths[6];
+export const integrationsWorkerSql = paths[7];
 
 export { repoRoot } from "./db-test-repo-root.mjs";

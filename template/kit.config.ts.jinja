@@ -70,6 +70,21 @@ export const kitConfig = {
     p95Margin: 1.2,
     p95FailAfterNights: 2,
   },
+
+  /**
+   * Intégrations / outbox / webhooks (KIT-0022 / Lot 6).
+   * Baisser un timeout ou une rétention = affaiblir un garde-fou.
+   */
+  integrations: {
+    defaultTimeoutMs: 5_000,
+    outboxMaxAttempts: 8,
+    /** Bail: processing older than this reverts to pending. */
+    outboxBailMs: 60_000,
+    /** Purge inbound raw_body after status=processed and this many days. */
+    inboundRawRetentionDays: 14,
+    /** Reject webhooks whose provider timestamp is older than this. */
+    webhookTimestampToleranceSec: 300,
+  },
 } as const;
 
 export type KitConfig = typeof kitConfig;

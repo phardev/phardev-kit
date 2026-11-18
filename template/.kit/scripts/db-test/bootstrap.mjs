@@ -49,6 +49,8 @@ async function ensureLoginRoles(sql) {
     kit_app: "app",
     kit_lecture: "lecture",
     kit_auth: "auth_svc",
+    kit_worker: "worker",
+    kit_ingest: "ingest",
   };
   for (const [login, carrier] of Object.entries(carrierByLogin)) {
     await sql.unsafe(`

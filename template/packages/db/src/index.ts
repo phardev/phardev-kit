@@ -48,11 +48,14 @@ export {
   resetAppRolesForTests,
 } from "./roles.ts";
 export {
+  enableForceRls,
   enableRlsSql,
   forceRlsSql,
+  ingestInsertPolicy,
   requireForceRls,
   tenantIsolationPolicy,
   tenantOrgSql,
+  workerAllTenantsPolicy,
 } from "./rls.ts";
 export { requireDatabaseUrl } from "./require-database-url.ts";
 export { isTenantTable } from "./tenant-table.ts";
@@ -65,6 +68,7 @@ export { createLogger } from "./logger/create-logger.ts";
 export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
   analyticsSchema,
+  analyticsWorkerRun,
   appSchema,
   auditLog,
   auditSchema,
@@ -78,9 +82,13 @@ export {
   authVerification,
   authRateLimit,
   authLoginLockout,
+  externalRef,
   importSchema,
+  inboundEvent,
   organization,
+  outbox,
   refSchema,
+  syncCursor,
 } from "./schema.ts";
 export * as authTables from "./schemas/auth-tables.ts";
 export {

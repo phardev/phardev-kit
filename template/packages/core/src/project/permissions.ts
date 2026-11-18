@@ -6,4 +6,4 @@ export const PROJECT_PERMISSIONS = {
   admin: ["project.demoPing"],
 } as const;
 
-export const PROJECT_PUBLIC_ACTIONS = [] as const;
+export const PROJECT_PUBLIC_ACTIONS = ["system.health"] as const;

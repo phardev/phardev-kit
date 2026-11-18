@@ -16,6 +16,8 @@ ALTER ROLE ${LOGIN.migrator} WITH PASSWORD ${lit};
 ALTER ROLE ${LOGIN.app} WITH PASSWORD ${lit};
 ALTER ROLE ${LOGIN.lecture} WITH PASSWORD ${lit};
 ALTER ROLE ${LOGIN.auth} WITH PASSWORD ${lit};
+ALTER ROLE ${LOGIN.worker} WITH PASSWORD ${lit};
+ALTER ROLE ${LOGIN.ingest} WITH PASSWORD ${lit};
 `);
   return password;
 }

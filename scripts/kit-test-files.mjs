@@ -9,11 +9,18 @@ const DB_FILES = new Set([
   "tests/db/audit-resource.test.mjs",
   "tests/db/bootstrap.roles.test.mjs",
   "tests/db/harness.template-clone.test.mjs",
+  "tests/db/ingest.privileges.test.mjs",
+  "tests/db/org-fk-no-auth-access.test.mjs",
   "tests/db/tenant-rls.catalog.test.mjs",
   "tests/db/with-tenant.isolation.test.mjs",
+  "tests/db/worker.privileges.test.mjs",
   "tests/core/action-audit.test.mjs",
   "tests/core/action-tenant-isolation.test.mjs",
+  "tests/core/outbox-enqueue.test.mjs",
   "tests/core/required-audit-key.test.mjs",
+  "tests/integrations/dispatch.test.mjs",
+  "tests/integrations/purge.test.mjs",
+  "tests/integrations/webhook-receive.test.mjs",
 ]);
 
 const AUTH_UNIT = new Set([

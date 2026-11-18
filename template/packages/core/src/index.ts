@@ -29,3 +29,7 @@ export type {
   PrivateAction,
   PublicAction,
 } from "./engine/types.ts";
+export type {
+  EnqueueOutboundInput,
+  EnqueueOutboundResult,
+} from "./engine/enqueue-outbound.ts";

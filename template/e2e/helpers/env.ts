@@ -12,6 +12,8 @@ const LOGIN = {
   app: "kit_app",
   lecture: "kit_lecture",
   auth: "kit_auth",
+  worker: "kit_worker",
+  ingest: "kit_ingest",
 } as const;
 
 /** Generated-project disposable DB only (54330) — never kit :54329 or host Postgres. */
@@ -57,6 +59,8 @@ export function ensureE2eSecrets() {
   process.env.BETTER_AUTH_URL = E2E_ORIGIN;
   process.env.BETTER_AUTH_TRUSTED_ORIGINS = E2E_ORIGIN;
   process.env.AUTH_COOKIE_SECURE = "0";
+  // No real HIBP calls in e2e (Lot 6 fail-open still needs network).
+  process.env.HIBP_ENABLED ??= "0";
   process.env.WEB_COMFORT_REDIRECTS ??= "1";
   process.env.NODE_ENV ??= "production";
   return process.env;
