@@ -14,7 +14,9 @@ Toute dérive au-delà du seuil sur une PR → échec CI.
 
 - Animations désactivées (`reducedMotion: reduce` + `animations: "disabled"`).
 - Polices attendues via `document.fonts.ready` avant capture.
+- Suite : **un test Playwright par largeur** (composants + tous les écrans×états sur la même page) — évite 60+ navigations.
 - Fichiers : `tests/ui-visual/__screenshots__/ui-lab.visual.spec.ts/*.png` (**commités**, produits en CI).
+- Le commit bot (`GITHUB_TOKEN`) **ne relance pas** la CI de PR : pousser un commit suivant sur la branche (ou re-run workflow) pour lancer `Compare /ui-lab visual baselines`.
 
 ## Seuil
 
