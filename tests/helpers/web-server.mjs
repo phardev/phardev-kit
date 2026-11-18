@@ -147,10 +147,11 @@ export function ensureWebDeps() {
       `template pnpm install failed:\n${result.stdout}\n${result.stderr}`,
     );
   }
-  const dbPkg = join(templateRoot, "node_modules/@repo/db");
-  if (!existsSync(dbPkg)) {
+  // pnpm may nest workspace links under apps/*; next must resolve from template/.
+  const nextPkg = join(templateRoot, "node_modules/next");
+  if (!existsSync(nextPkg)) {
     throw new Error(
-      `template pnpm install left @repo/db unlinked (expected ${dbPkg})`,
+      `template pnpm install left next unlinked (expected ${nextPkg})`,
     );
   }
 }

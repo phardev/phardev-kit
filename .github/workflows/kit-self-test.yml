@@ -149,9 +149,12 @@ jobs:
           EOF
           fi
           (cd template && pnpm install)
-          test -e template/node_modules/@repo/db
-          test -e template/node_modules/@repo/ui
+          # Workspace packages may nest under apps/*; next is hoisted to template/.
           test -e template/node_modules/next
+          test -e template/apps/web/node_modules/@repo/ui \
+            -o -e template/node_modules/@repo/ui
+          test -e template/packages/auth/node_modules/@repo/db \
+            -o -e template/node_modules/@repo/db
 
       - name: Start disposable Postgres (pinned image)
         run: pnpm db:test:up
