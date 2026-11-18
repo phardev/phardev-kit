@@ -30,7 +30,7 @@ Le kit v1.0 est publié quand un **projet test généré depuis le kit** (multi-
 1. passe la grille de pré-audit **sans finding critique ni élevé** ;
 2. a une **CI de PR en moins de 10 minutes** (cible 3–5) ;
 3. se **déploie en une commande dans un compte AWS vierge** ;
-4. passe une **revue par un modèle d'un autre fournisseur** que celui qui l'a codé.
+4. passe une **revue par un modèle d'une autre famille de modèles** que celui qui l'a codé.
 
 ## 4. Utilisateurs
 
@@ -160,7 +160,7 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 - Workflows : PR (lint, typecheck, intégration, e2e smoke, gitleaks, osv-scanner, Semgrep, headers / CSP, check kit, calcul du niveau de risque, merge auto 🟢), nuit (suite complète, ZAP, Prowler, perf), release (`dev` → `main`, approbation, déploiement prod).
 - Actions épinglées par SHA, Renovate (dépendances + PR `copier update`).
 - `CODEOWNERS` généré pour les chemins 🔴.
-- Skill `pr-review` (nouveau chat, autre fournisseur) ; revue approfondie sur 🔴 (ADR-0018).
+- Skill `pr-review` (nouveau chat, autre famille de modèles) ; revue approfondie sur 🔴 (ADR-0018).
 
 **Critères** : une PR qui ne touche que `apps/web/components/` est mergée seule ; une PR qui touche `packages/db/migrations/` exige la revue de Victor.
 

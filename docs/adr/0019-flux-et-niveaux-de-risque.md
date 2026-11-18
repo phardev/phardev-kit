@@ -15,19 +15,28 @@ Le goulot est la capacité de revue de Victor, seul développeur. Les prompts `p
 - Découpage avec graphe de dépendances (« bloquée par ») → 3 à 4 agents en parallèle.
 - **Niveau de risque calculé à partir des fichiers modifiés**, pas déclaré par l'agent :
 
-| Niveau | Exemples | Traitement |
+| Niveau | Exemples | Traitement avant merge |
 |---|---|---|
-| 🟢 faible | UI, textes, styles, composants sans logique | CI verte + `pr-review` sans bloquant → merge auto vers `dev` |
-| 🟡 normal | logique `core`, écran avec données | CI + `pr-review` + revue d'intention par Victor |
-| 🔴 sensible | auth, permissions, RLS, schéma / migrations, paiements, données sensibles, intégrations | `pr-review` approfondi + revue détaillée obligatoire (CODEOWNERS) |
+| 🟢 faible | UI, textes, styles, composants sans logique | CI verte ; **pas de revue** obligatoire |
+| 🟡 normal | logique `core`, écran avec données | CI + `pr-review` : **bloquants** corrigés dans la même PR |
+| 🔴 sensible | auth, permissions, RLS, schéma / migrations, paiements, données sensibles, intégrations | CI + `pr-review` : **bloquants** et **importants de sécurité** corrigés ; CODEOWNERS |
+
+**Revue en une seule passe** (skill `pr-review`) :
+
+- Revue **avant merge** uniquement.
+- Corrections dans la **même PR**.
+- Nouvelle passe **seulement** s'il y avait un **bloquant**, limitée aux changements depuis la passe précédente.
+- Le reste (hors seuils ci-dessus) → issues `à-traiter-plus-tard` ; le rapport `pr-review` en propose titres et corps.
 
 - Branches : `feature/*` → PR → `dev` (déploiement auto en staging) ; `dev` → `main` par release (suite complète) → prod après approbation.
-- Labels de triage conservés : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+- Labels de triage conservés : `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, `à-traiter-plus-tard`.
 - Relais inter-sessions : **commentaire** sur l'issue ou la PR. Pas de dossier `docs/handoffs/`.
+
 
 ## Conséquences
 
-- Du code 🟢 arrive en staging sans lecture humaine ; filet : CI, skill `pr-review`, recette, release approuvée.
+- Du code 🟢 arrive en staging sans revue humaine obligatoire ; filet : CI, recette, release approuvée.
+- 🟡 / 🔴 : une passe de revue suffit dans le cas nominal ; la file Victor ne se multiplie pas en re-revues.
 
 ## Alternatives rejetées
 
@@ -40,5 +49,6 @@ Session 1 — contradictions doc ↔ réel. Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-11-18** — Récolte kit : revue une seule passe ; corrections in-PR ; seuils 🟢 sans revue / 🟡 bloquants / 🔴 bloquants + importants sécurité ; différé en issues proposées par `pr-review` (Closes #17). (demande Victor)
 - **2026-11-11** — harvest 2026-11 : abandon explicite de `docs/handoffs/` au profit des commentaires GitHub.
 - **2026-11-11** — remplacement de Bugbot par le skill `pr-review` (ADR-0018, demande explicite de Victor).

@@ -17,6 +17,12 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Revue PR #32 : Playwright `reuseExistingServer: false` + port 3100 ; `db:test:down` auto en fin de `pnpm test` ; mdp e2e aléatoire ; seed modèle `dbTest.modelSeed` ; timeout generate 10 min
 
 
+## [0.3.1] — 2026-11-18
+
+### Changed
+
+- **Récolte kit** : tests locaux = lint + typecheck + packages touchés (≤ 2 workers) ; suite / generate / Next / e2e = CI (AGENTS-core, start-issue, ADR-0015) ; revue une seule passe + issues différées (ADR-0019, pr-review, Closes #17) ; modèle fixe coding / autre famille pour revue (ADR-0018) ; pr-review distingue repo kit vs projet généré (Closes #23)
+
 ## [0.3.0] — 2026-11-12
 
 ### Added
@@ -34,7 +40,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
-- ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre fournisseur ; pas de coût supplémentaire)
+- ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre famille de modèles ; pas de coût supplémentaire)
 - CI kit : mot de passe DB de test généré (`openssl rand`), image Postgres figée (17.7 + digest), plus de service GHA hardcodé
 - `kit.lock` verrouille aussi `packages/core/src/engine/**` (socle core, ADR-0020) ; `project/**` reste libre
 

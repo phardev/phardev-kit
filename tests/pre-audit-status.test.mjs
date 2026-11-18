@@ -125,7 +125,7 @@ test("skill : revue externe obligatoire + non vérifiées dans le rapport", () =
     join(templateRoot, ".kit", "skills", "phardev", "pre-audit", "SKILL.md"),
     "utf8",
   );
-  assert.match(skill, /autre fournisseur que celui qui a codé/);
+  assert.match(skill, /autre famille de modèles que celui qui a codé/);
   assert.match(skill, /\(\*\*obligatoire\*\*, KIT-0025\)/);
   assert.doesNotMatch(skill, /si possible/);
   assert.match(skill, /Non vérifiées : N/);

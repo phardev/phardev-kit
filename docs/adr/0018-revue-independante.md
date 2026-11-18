@@ -10,9 +10,10 @@ Un modèle qui écrit et relit son propre code a les mêmes angles morts.
 
 ## Décision
 
-- **Revue par le skill `pr-review`**, dans un **nouveau chat** Cursor, avec un **modèle d'un autre fournisseur** que celui qui a codé ; **pas de coût supplémentaire**.
+- **Coding** : un **modèle fixe** (jamais le mode « Auto »).
+- **Revue par le skill `pr-review`**, dans un **nouveau chat** Cursor, avec un **modèle d'une autre famille** que celui qui a codé ; **pas de coût supplémentaire**.
 - Effort / profondeur accrue sur les PR 🔴 (voir ADR-0019).
-- **Pré-audit de jalon par un modèle d'un autre fournisseur** que celui qui code (ADR-0025).
+- **Pré-audit de jalon par un modèle d'une autre famille** que celui qui code (ADR-0025).
 
 ## Conséquences
 
@@ -29,4 +30,5 @@ Un modèle qui écrit et relit son propre code a les mêmes angles morts.
 
 ## Historique
 
+- **2026-11-18** — Récolte kit : modèle fixe pour coder (jamais Auto) ; relecture avec un modèle d'une autre famille. (demande Victor)
 - **2026-11-11** — remplacement de Bugbot, demande explicite de Victor (coût).

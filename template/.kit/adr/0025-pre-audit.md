@@ -15,7 +15,7 @@ Un client multi-tenant a fait auditer le projet audité antérieur par l’audit
 - **À chaque PR** : gitleaks, osv-scanner, Semgrep (règles OWASP), lint, headers / CSP.
 - **Chaque nuit** : OWASP ZAP sur staging, Prowler sur le compte staging.
 - **À chaque jalon** : SonarQube Community, objectif maintenabilité > 80/100.
-- **Rituel de jalon** : grille complète ; revue par un modèle d'un autre fournisseur en posture d'auditeur ; rapport au format « criticité / preuve / correction » (audit externe A) ; **zéro critique / élevé ouvert** pour franchir le jalon ; moyens et faibles en issues datées.
+- **Rituel de jalon** : grille complète ; revue par un modèle d'une autre famille de modèles en posture d'auditeur ; rapport au format « criticité / preuve / correction » (audit externe A) ; **zéro critique / élevé ouvert** pour franchir le jalon ; moyens et faibles en issues datées.
 - Les rapports de pré-audit sont partageables avec le client.
 
 ## Conséquences

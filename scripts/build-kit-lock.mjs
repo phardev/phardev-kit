@@ -36,7 +36,7 @@ const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "0.3.0";
+const KIT_VERSION = "0.3.1";
 
 /**
  * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
