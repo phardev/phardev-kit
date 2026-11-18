@@ -7,13 +7,17 @@
  *
  * - Branche par défaut : **dev** (workflow_run / pull_request_target lisent
  *   les workflows de la branche par défaut / de base — voir docs/ci/bootstrap.md)
- * - Rulesets main + dev : PR obligatoire, checks requis, pas de force push
+ * - Rulesets main + dev : PR obligatoire, checks requis (intégration GitHub Actions),
+ *   pas de force push
  * - Labels risque + revue-ok + captures-diff
- * - Environnement prod (approbation manuelle)
+ * - Environnement prod avec reviewers issus de REVUE_OK_LOGINS (échec sinon)
  *
- * Env : GH_TOKEN (ou gh auth), REVUE_OK_LOGINS (optionnel)
+ * Env : GH_TOKEN (ou gh auth), REVUE_OK_LOGINS (optionnel, défaut Piamias-Victor)
  */
 import { spawnSync } from "node:child_process";
+
+/** GitHub Actions App — https://github.com/apps/github-actions */
+export const GITHUB_ACTIONS_INTEGRATION_ID = 15368;
 
 const REQUIRED_CHECKS = [
   "quality",
@@ -49,11 +53,79 @@ function gh(args, input) {
 }
 
 /**
- * @param {string} repo
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string[]}
+ */
+export function parseRevueOkLogins(env = process.env) {
+  const raw = env.REVUE_OK_LOGINS || "Piamias-Victor";
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * @param {string[]} logins
+ * @param {(args: string[]) => string} [ghFn]
+ * @returns {{ type: "User", id: number }[]}
+ */
+export function resolveProdReviewers(logins, ghFn = gh) {
+  /** @type {{ type: "User", id: number }[]} */
+  const reviewers = [];
+  /** @type {string[]} */
+  const unresolved = [];
+  for (const login of logins) {
+    try {
+      const user = JSON.parse(ghFn(["api", `users/${login}`]));
+      if (typeof user?.id !== "number") {
+        unresolved.push(login);
+        continue;
+      }
+      reviewers.push({ type: "User", id: user.id });
+    } catch {
+      unresolved.push(login);
+    }
+  }
+  if (reviewers.length === 0) {
+    const listed = logins.length > 0 ? logins.join(", ") : "(liste vide)";
+    const hint =
+      unresolved.length > 0
+        ? ` Logins non résolus : ${unresolved.join(", ")}.`
+        : "";
+    throw new Error(
+      `environnement prod : aucun reviewer résolu depuis REVUE_OK_LOGINS (${listed}).${hint} Refuse de créer prod sans approbateur.`,
+    );
+  }
+  return reviewers;
+}
+
+/**
+ * @param {{ type: "User", id: number }[]} reviewers
+ */
+export function buildProdEnvPayload(reviewers) {
+  if (reviewers.length === 0) {
+    throw new Error(
+      "environnement prod : reviewers vides — refuse de créer prod sans approbateur.",
+    );
+  }
+  return {
+    wait_timer: 0,
+    prevent_self_review: false,
+    reviewers,
+    deployment_branch_policy: null,
+  };
+}
+
+/**
  * @param {string} branch
  * @param {string[]} checks
+ * @param {number} [integrationId]
  */
-export function buildRulesetPayload(branch, checks) {
+export function buildRulesetPayload(
+  branch,
+  checks,
+  integrationId = GITHUB_ACTIONS_INTEGRATION_ID,
+) {
   return {
     name: `phardev-protect-${branch}`,
     target: "branch",
@@ -81,7 +153,7 @@ export function buildRulesetPayload(branch, checks) {
           do_not_enforce_on_create: false,
           required_status_checks: checks.map((context) => ({
             context,
-            integration_id: 0,
+            integration_id: integrationId,
           })),
         },
       },
@@ -93,92 +165,68 @@ export function buildRulesetPayload(branch, checks) {
 function ensureLabels(repo) {
   for (const l of LABELS) {
     try {
-      gh([
-        "api",
-        "-X",
-        "POST",
-        `repos/${repo}/labels`,
-        "--input",
-        "-",
-      ], JSON.stringify(l));
+      gh(
+        ["api", "-X", "POST", `repos/${repo}/labels`, "--input", "-"],
+        JSON.stringify(l),
+      );
       console.log(`label créé : ${l.name}`);
     } catch {
-      gh([
-        "api",
-        "-X",
-        "PATCH",
-        `repos/${repo}/labels/${encodeURIComponent(l.name)}`,
-        "--input",
-        "-",
-      ], JSON.stringify({ color: l.color, description: l.description }));
+      gh(
+        [
+          "api",
+          "-X",
+          "PATCH",
+          `repos/${repo}/labels/${encodeURIComponent(l.name)}`,
+          "--input",
+          "-",
+        ],
+        JSON.stringify({ color: l.color, description: l.description }),
+      );
       console.log(`label à jour : ${l.name}`);
     }
   }
 }
 
 function ensureDefaultBranchDev(repo) {
-  gh([
-    "api",
-    "-X",
-    "PATCH",
-    `repos/${repo}`,
-    "--input",
-    "-",
-  ], JSON.stringify({ default_branch: "dev" }));
+  gh(
+    ["api", "-X", "PATCH", `repos/${repo}`, "--input", "-"],
+    JSON.stringify({ default_branch: "dev" }),
+  );
   console.log("branche par défaut → dev");
 }
 
 function ensureRuleset(repo, branch) {
   const payload = buildRulesetPayload(branch, REQUIRED_CHECKS);
-  const existing = JSON.parse(
-    gh(["api", `repos/${repo}/rulesets`]) || "[]",
+  const existing = JSON.parse(gh(["api", `repos/${repo}/rulesets`]) || "[]");
+  const found = existing.find(
+    (/** @type {{ name: string }} */ r) => r.name === payload.name,
   );
-  const found = existing.find((/** @type {{ name: string }} */ r) => r.name === payload.name);
   if (found) {
-    gh([
-      "api",
-      "-X",
-      "PUT",
-      `repos/${repo}/rulesets/${found.id}`,
-      "--input",
-      "-",
-    ], JSON.stringify(payload));
+    gh(
+      ["api", "-X", "PUT", `repos/${repo}/rulesets/${found.id}`, "--input", "-"],
+      JSON.stringify(payload),
+    );
     console.log(`ruleset à jour : ${payload.name}`);
   } else {
-    gh([
-      "api",
-      "-X",
-      "POST",
-      `repos/${repo}/rulesets`,
-      "--input",
-      "-",
-    ], JSON.stringify(payload));
+    gh(
+      ["api", "-X", "POST", `repos/${repo}/rulesets`, "--input", "-"],
+      JSON.stringify(payload),
+    );
     console.log(`ruleset créé : ${payload.name}`);
   }
 }
 
 function ensureProdEnv(repo) {
-  try {
-    gh([
-      "api",
-      "-X",
-      "PUT",
-      `repos/${repo}/environments/prod`,
-      "--input",
-      "-",
-    ], JSON.stringify({
-      wait_timer: 0,
-      prevent_self_review: false,
-      reviewers: [],
-      deployment_branch_policy: null,
-    }));
-    console.log("environnement prod créé/à jour (ajouter l'approbateur Victor dans Settings → Environments)");
-  } catch (err) {
-    console.warn(
-      "environnement prod : à créer manuellement si l'API refuse —",
-      err instanceof Error ? err.message : err,
-    );
-  }
+  const logins = parseRevueOkLogins();
+  const reviewers = resolveProdReviewers(logins);
+  const payload = buildProdEnvPayload(reviewers);
+  gh(
+    ["api", "-X", "PUT", `repos/${repo}/environments/prod`, "--input", "-"],
+    JSON.stringify(payload),
+  );
+  console.log(
+    `environnement prod créé/à jour (reviewers : ${logins.join(", ")})`,
+  );
 }
 
 function main() {
@@ -189,6 +237,9 @@ function main() {
   }
   console.log(`Bootstrap GitHub — ${repo}`);
   console.log(`Checks requis : ${REQUIRED_CHECKS.join(", ")}`);
+  console.log(
+    `integration_id checks : ${GITHUB_ACTIONS_INTEGRATION_ID} (GitHub Actions)`,
+  );
   ensureDefaultBranchDev(repo);
   ensureLabels(repo);
   ensureRuleset(repo, "dev");

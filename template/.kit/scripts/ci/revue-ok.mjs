@@ -31,19 +31,39 @@ function allowedLogins() {
 }
 
 /**
+ * Parcourt **toutes** les pages d'events et retourne le **dernier**
+ * ajout du label `revue-ok` (ordre chronologique API).
+ *
  * @param {string} repo
  * @param {number} pr
+ * @param {{
+ *   fetchEventsPage?: (repo: string, pr: number, page: number) => unknown[],
+ * }} [opts]
+ * @returns {{ login: string, at: string } | null}
  */
-export function findRevueOkAdder(repo, pr) {
-  const events = ghJson([
-    `repos/${repo}/issues/${pr}/events?per_page=100`,
-  ]);
+export function findRevueOkAdder(repo, pr, opts = {}) {
+  const fetchEventsPage =
+    opts.fetchEventsPage ??
+    ((r, p, page) => {
+      const data = ghJson([
+        `repos/${r}/issues/${p}/events?per_page=100&page=${page}`,
+      ]);
+      return Array.isArray(data) ? data : [];
+    });
+
   /** @type {{ login: string, at: string } | null} */
   let last = null;
-  for (const ev of events ?? []) {
-    if (ev.event !== "labeled") continue;
-    if (ev.label?.name !== REVUE_OK_LABEL) continue;
-    last = { login: ev.actor?.login ?? "", at: ev.created_at };
+  let page = 1;
+  for (;;) {
+    const events = fetchEventsPage(repo, pr, page);
+    if (!Array.isArray(events) || events.length === 0) break;
+    for (const ev of events) {
+      if (ev.event !== "labeled") continue;
+      if (ev.label?.name !== REVUE_OK_LABEL) continue;
+      last = { login: ev.actor?.login ?? "", at: ev.created_at };
+    }
+    if (events.length < 100) break;
+    page += 1;
   }
   return last;
 }

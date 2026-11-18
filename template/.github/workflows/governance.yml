@@ -89,6 +89,10 @@ jobs:
             gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" 2>/dev/null || echo "revue-ok déjà absent"
             gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto 2>/dev/null || echo "automerge déjà désarmé"
           fi
+          # Anti-usurpation : workflows modifiés (API, pas d'exec HEAD) ne doivent
+          # pas déclarer risk / revue-ok / automerge hors governance.yml.
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER"
+          node .kit/scripts/ci/reserved-check-names.mjs pr-api
           node .kit/scripts/ci/risk-from-api.mjs
 
   revue-ok:

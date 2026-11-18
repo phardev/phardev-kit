@@ -18,7 +18,8 @@ Après bootstrap : pousser `dev` en premier, ouvrir les PR vers `dev`, merger `d
 
 - PR obligatoire, pas de force-push / suppression de branche  
 - Branche à jour (`strict_required_status_checks_policy`)  
-- Checks requis : `quality`, `integration`, `e2e-smoke`, **`visual`**, `security`, `kit-guards`, `budgets-size`, `pagination-lint`, `guardrails`, `risk`, **`revue-ok`**
+- Checks requis **épinglés sur l'intégration GitHub Actions** (`integration_id: 15368`) : `quality`, `integration`, `e2e-smoke`, **`visual`**, `security`, `kit-guards`, `budgets-size`, `pagination-lint`, `guardrails`, `risk`, **`revue-ok`**
+- Anti-usurpation : hors `governance.yml`, un workflow ne peut pas déclarer les jobs / `name:` `risk`, `revue-ok`, `automerge` (détecté en kit-guards + governance via API)
 
 `revue-ok` échoue si `captures-diff` (ou check `visual` en failure) sans label `revue-ok` posé par un login autorisé (`REVUE_OK_LOGINS`, défaut `Piamias-Victor`).
 
@@ -28,4 +29,4 @@ Après bootstrap : pousser `dev` en premier, ouvrir les PR vers `dev`, merger `d
 
 ## Environnement `prod`
 
-Créé pour le workflow Release ; ajouter Victor comme approbateur dans Settings → Environments (l’API ne pose pas toujours les reviewers selon le plan org).
+Créé avec **reviewers obligatoires** = logins de `REVUE_OK_LOGINS` (résolus via l'API users). Si aucun reviewer n'est résolu, le bootstrap **échoue** — jamais d'environnement `prod` sans approbateur.

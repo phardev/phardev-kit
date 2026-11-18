@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdtempSync,
   mkdirSync,
   rmSync,
@@ -26,6 +27,10 @@ export function createProjectFixture() {
   cpSync(join(templateRoot, ".github"), join(dir, ".github"), {
     recursive: true,
   });
+  // Lot 7 — renovate.json verrouillé hors .github/
+  if (existsSync(join(templateRoot, "renovate.json"))) {
+    cpSync(join(templateRoot, "renovate.json"), join(dir, "renovate.json"));
+  }
   mkdirSync(join(dir, ".cursor", "skills"), { recursive: true });
   mkdirSync(join(dir, ".claude", "skills"), { recursive: true });
   mkdirSync(join(dir, "skills", "local"), { recursive: true });
