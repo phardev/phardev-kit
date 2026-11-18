@@ -63,12 +63,13 @@ jobs:
           set -euo pipefail
           # Browsers from the frozen image; Node/pnpm/next stay on the host
           # (pnpm workspace symlinks break inside the container).
+          BROWSERS_DIR="$RUNNER_TEMP/ms-playwright"
           docker pull "$PLAYWRIGHT_IMAGE"
           docker create --name pw-browsers "$PLAYWRIGHT_IMAGE"
-          sudo rm -rf /ms-playwright
-          docker cp pw-browsers:/ms-playwright /ms-playwright
+          rm -rf "$BROWSERS_DIR"
+          docker cp pw-browsers:/ms-playwright "$BROWSERS_DIR"
           docker rm pw-browsers
-          echo "PLAYWRIGHT_BROWSERS_PATH=/ms-playwright" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$BROWSERS_DIR" >> "$GITHUB_ENV"
 
       - name: Generate baselines (Linux host + image browsers)
         run: pnpm test:ui:visual:update
