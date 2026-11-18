@@ -40,7 +40,7 @@
     ".kit/adr/0028-skills-externes.md": "dd341fe0987ced28865e90a1da43000efab4504c2982b241e5a18a79abe5dd44",
     ".kit/adr/0029-csp-style-src-attr.md": "7712d070c2e7cf61095b5df7aa1dddef8833842fc0b86e3fffc5e245427680ad",
     ".kit/adr/README.md": "05eebcb3b3276b1f7c93a1c21e3a6296411e7e48423b421507e3628a96fd50eb",
-    ".kit/pre-audit/grille.yaml": "13c88ef5c59c2a6b123743c96c320a8bc41da09ae126096c0ac5ff85f888d369",
+    ".kit/pre-audit/grille.yaml": "3636b0b72b270e1b505c4282aa75ca68cd572126417e2d6920c3fae9d48fb8a6",
     ".kit/rules/AGENTS-core.md": "704ff189cb460bd2b7c57b8c384b4db86b4237e1b5cebdd40508597b112c4f5a",
     ".kit/rules/issue-body-sections.md": "878092721556af71c9c6ff8f20f8eba21d1632cec54b8b665f7a6f4fad7cf2f4",
     ".kit/scripts/check-integrations-docs.mjs": "1ada899be8ca855697e8f5a4e1188dfafd14e75a9ea9ae64ac19e7772de11ce4",

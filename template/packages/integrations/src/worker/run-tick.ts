@@ -45,10 +45,11 @@ export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
       reads.drain();
     },
   });
-  await runScheduledTasks({
+  const scheduled: Parameters<typeof runScheduledTasks>[0] = {
     sql: opts.sql,
     inboundRawRetentionDays: opts.inboundRawRetentionDays,
-    keyProvider: opts.keyProvider,
-    reencryptStore: opts.reencryptStore,
-  });
+  };
+  if (opts.keyProvider) scheduled.keyProvider = opts.keyProvider;
+  if (opts.reencryptStore) scheduled.reencryptStore = opts.reencryptStore;
+  await runScheduledTasks(scheduled);
 }
