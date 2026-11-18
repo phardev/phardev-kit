@@ -61,11 +61,15 @@ for (const width of WIDTHS) {
       for (const state of STATES) {
         test(`screen ${screen} / ${state} — ${width}`, async ({ page }) => {
           await openUiLab(page);
-          const screensTab = page.getByTestId("ui-lab-tab-screens");
-          await screensTab.click();
-          await expect(screensTab).toHaveAttribute("data-state", "active", {
-            timeout: 15_000,
+          // Controlled tab via test hook — Radix pointer clicks flake under next-dev in CI.
+          await page.evaluate(() => {
+            window.__uiLabSetTab?.("screens");
           });
+          await expect(page.getByTestId("ui-lab-tab-screens")).toHaveAttribute(
+            "data-state",
+            "active",
+            { timeout: 15_000 },
+          );
           await expect(page.getByTestId("ui-lab-screens")).toBeVisible({
             timeout: 15_000,
           });

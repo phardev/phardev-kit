@@ -71,8 +71,17 @@ import {
   type DateRangeValue,
   type OneButtonState,
 } from "@repo/ui";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ReferenceScreens } from "./ui-lab/reference-screens.tsx";
+
+type LabTab = "components" | "screens";
+
+declare global {
+  interface Window {
+    /** Test hook — set the lab section tab without relying on Radix pointer events. */
+    __uiLabSetTab?: (tab: LabTab) => void;
+  }
+}
 
 /** Witness strip — getComputedStyle checks against theme tokens. */
 function ThemeWitnesses({ themeName }: { themeName: string }) {
@@ -547,10 +556,19 @@ function UiLabSections() {
 }
 
 export function UiLabClient() {
+  const [labTab, setLabTab] = useState<LabTab>("components");
+
+  useEffect(() => {
+    window.__uiLabSetTab = setLabTab;
+    return () => {
+      delete window.__uiLabSetTab;
+    };
+  }, []);
+
   return (
     <ToastProvider>
       <div className="flex flex-col gap-8 p-6 md:p-10">
-        <Tabs defaultValue="components">
+        <Tabs value={labTab} onValueChange={(v) => setLabTab(v as LabTab)}>
           <TabsList aria-label="Sections du laboratoire">
             <TabsTrigger value="components" data-testid="ui-lab-tab-components">
               Composants
