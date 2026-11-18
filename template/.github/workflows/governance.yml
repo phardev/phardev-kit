@@ -1,15 +1,23 @@
-# Gouvernance PR — pull_request_target (Lot 7 option B).
+# Gouvernance PR — pull_request_target + workflow_run (Lot 7 option B).
 #
 # Anti-falsification : checkout UNIQUEMENT la branche de base (défaut).
-# Les fichiers modifiés sont lus via l'API GitHub — jamais d'exécution du
-# code de la PR, aucun secret projet exposé au HEAD PR.
+# Fichiers / check « visual » lus via l'API — jamais le HEAD PR.
 #
-# Contient : risk (labels + commentaire), revue-ok, automerge 🟢.
+# Captures-diff : label posé par le job CI « visual » OU conclusion failure
+# du check-run « visual » sur le head SHA (risk-from-api.visualCheckFailed).
+#
+# Automerge : armé sur les events PR ; re-déclenché quand le workflow CI
+# se termine (workflow_run). Si des checks sont encore en cours,
+# `gh pr merge --squash --auto` arme l'automerge GitHub (attend le vert
+# + branche à jour) sans merger tout de suite.
 name: Governance
 
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -18,20 +26,22 @@ permissions:
   statuses: write
 
 concurrency:
-  group: governance-${{ github.event.pull_request.number || github.event.check_suite.head_sha }}
+  group: governance-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   risk:
     name: risk
+    # Job toujours exécuté sur pull_request_target (pas de skip if: pour un check requis).
+    # Sur workflow_run : sortie explicite « non applicable ».
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
-      level: ${{ steps.calc.outputs.level }}
-      require_revue_ok: ${{ steps.calc.outputs.require_revue_ok }}
-      allow_automerge: ${{ steps.calc.outputs.allow_automerge }}
+      level: ${{ steps.out.outputs.level }}
+      require_revue_ok: ${{ steps.out.outputs.require_revue_ok }}
+      allow_automerge: ${{ steps.out.outputs.allow_automerge }}
+      pr_number: ${{ steps.out.outputs.pr_number }}
     steps:
-      # Défaut = SHA de la base (trusted). Ne JAMAIS passer head.sha.
       - name: Checkout base branch only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
@@ -39,24 +49,43 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Retirer revue-ok à chaque synchronize
-        if: github.event.action == 'synchronize'
+      - name: Risk / skip explicite si workflow_run
+        id: out
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh api -X DELETE \
-            "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/revue-ok" \
-            2>/dev/null || echo "revue-ok déjà absent"
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # Résoudre la PR depuis le head SHA du run CI.
+            pr="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')"
+            if [ -z "$pr" ]; then
+              echo "risk — workflow_run sans PR (push direct ?) ; succès explicite"
+              {
+                echo "level=green"
+                echo "require_revue_ok=false"
+                echo "allow_automerge=false"
+                echo "pr_number="
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "pr_number=$pr" >> "$GITHUB_OUTPUT"
+            export RISK_REPO="$REPO" RISK_PR="$pr" RISK_APPLY="1"
+            node .kit/scripts/ci/risk-from-api.mjs
+            exit 0
+          fi
 
-      - name: Calcul risque via API (pas de checkout PR)
-        id: calc
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RISK_REPO: ${{ github.repository }}
-          RISK_PR: ${{ github.event.pull_request.number }}
-          RISK_APPLY: "1"
-        run: node .kit/scripts/ci/risk-from-api.mjs
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event.action }}" = "synchronize" ]; then
+            gh api -X DELETE \
+              "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" \
+              2>/dev/null || echo "revue-ok déjà absent"
+          fi
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1"
+          node .kit/scripts/ci/risk-from-api.mjs
 
   revue-ok:
     name: revue-ok
@@ -75,17 +104,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RISK_REPO: ${{ github.repository }}
-          RISK_PR: ${{ github.event.pull_request.number }}
+          RISK_PR: ${{ needs.risk.outputs.pr_number }}
           REQUIRE_REVUE_OK: ${{ needs.risk.outputs.require_revue_ok == 'true' && '1' || '0' }}
           REVUE_OK_LOGINS: ${{ vars.REVUE_OK_LOGINS }}
-        run: node .kit/scripts/ci/revue-ok.mjs
+        run: |
+          set -euo pipefail
+          if [ -z "${RISK_PR}" ]; then
+            echo "revue-ok — pas de PR (succès explicite)"
+            exit 0
+          fi
+          node .kit/scripts/ci/revue-ok.mjs
 
   automerge:
     name: automerge
     needs: [risk, revue-ok]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # write contents pour merge squash
     permissions:
       contents: write
       pull-requests: write
@@ -94,26 +128,25 @@ jobs:
       - name: Checkout base branch only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
       - name: Automerge 🟢 (squash, branche à jour)
         env:
           GH_TOKEN: ${{ github.token }}
-          ALLOW: ${{ needs.risk.outputs.allow_automerge }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
+          RISK_REPO: ${{ github.repository }}
+          RISK_PR: ${{ needs.risk.outputs.pr_number }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion || '' }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          # Sortie explicite — pas de if: sur le job.
-          if [ "$ALLOW" != "true" ]; then
-            echo "automerge — non éligible (niveau ≠ 🟢, justification, ou captures-diff)"
+          if [ -z "${RISK_PR}" ]; then
+            echo "automerge — pas de PR (succès explicite)"
             exit 0
           fi
-
-          # --auto : attend checks verts + branche à jour ; squash uniquement.
-          state="$(gh pr view "$PR" --repo "$REPO" --json mergeStateStatus,state -q '.mergeStateStatus + " " + .state')"
-          echo "automerge — état: $state"
-          if gh pr merge "$PR" --repo "$REPO" --squash --auto; then
-            echo "automerge — squash auto armé / effectué"
-          else
-            echo "automerge — impossible d'armer (droits, conflict, ou checks). Sortie 0 : pas bloquant pour governance."
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$CI_CONCLUSION" != "success" ]; then
+            echo "automerge — CI non verte ($CI_CONCLUSION) ; pas d'armement"
             exit 0
           fi
+          node .kit/scripts/ci/automerge.mjs

@@ -1,0 +1,21 @@
+# Nuit, release, Renovate (Lot 7)
+
+## Nightly (`.github/workflows/nightly.yml`)
+
+- `full-suite` : `pnpm test` + budgets repo entier  
+- `perf` : `PHARDEV_PERF_NIGHT=1` (marge + streak p95)  
+- `e2e` : sharding `PW_SHARD=n/4`  
+- **ZAP** / **Prowler** : jobs présents, message « en attente du Lot 8 », **pas** dans les checks requis du ruleset
+
+## Release (`.github/workflows/release.yml`)
+
+- `workflow_dispatch` (confirm=`release`) ou push `main`  
+- Suite complète requise  
+- Environnement GitHub **`prod`** (approbation Victor)  
+- Étape **deploy** : message « en attente du Lot 8 », pas de déploiement réel
+
+## Renovate (`renovate.json`)
+
+- Dépendances npm (pin)  
+- Actions GitHub : `pinDigests: true`  
+- Custom manager sur `.copier-answers.yml` `_commit` → PR **copier update** (`phardev/phardev-kit`)

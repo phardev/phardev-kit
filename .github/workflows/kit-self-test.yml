@@ -137,7 +137,11 @@ jobs:
           # Lot 7 — workflows de référence présents
           test -f "$OUT_DIR/.github/workflows/ci.yml"
           test -f "$OUT_DIR/.github/workflows/governance.yml"
+          test -f "$OUT_DIR/.github/workflows/nightly.yml"
+          test -f "$OUT_DIR/.github/workflows/release.yml"
+          test -f "$OUT_DIR/renovate.json"
           test -f "$OUT_DIR/.kit/scripts/ci/risk.mjs"
+          test -f "$OUT_DIR/.kit/scripts/ci/automerge.mjs"
           test -f "$OUT_DIR/docs/ci/guardrails.md"
 
       - name: Generate disposable DB password (generated project tests)
@@ -171,7 +175,11 @@ jobs:
         run: |
           set -euo pipefail
           curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash | bash -s -- 1.7.7
-          ./actionlint -color .github/workflows/ci.yml .github/workflows/governance.yml
+          ./actionlint -color \
+            .github/workflows/ci.yml \
+            .github/workflows/governance.yml \
+            .github/workflows/nightly.yml \
+            .github/workflows/release.yml
           node --input-type=module -e "
             import { computeRisk, levelForPath } from './.kit/scripts/ci/risk.mjs';
             if (levelForPath('unknown/x.ts') !== 'yellow') process.exit(1);
