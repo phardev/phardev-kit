@@ -27,14 +27,14 @@ const RECENT = DOSSIERS.slice(0, 8);
 
 function DashboardLoading() {
   return (
-    <div className="ui-crossfade flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-dashboard-loading">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="ui-crossfade flex flex-col gap-6" aria-busy="true" data-testid="ui-lab-dashboard-loading">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-lg" />
+          <Skeleton key={i} className="h-32 w-full rounded-2xl" />
         ))}
       </div>
       {Array.from({ length: 5 }, (_, i) => (
-        <Skeleton key={i} className="h-9 w-full" />
+        <Skeleton key={i} className="h-14 w-full rounded-2xl" />
       ))}
     </div>
   );
@@ -42,10 +42,10 @@ function DashboardLoading() {
 
 function DashboardReady() {
   return (
-    <div className="ui-crossfade flex flex-col gap-4">
-      <div className="ui-stagger-children grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="ui-lab-dashboard-kpis">
+    <div className="ui-crossfade flex flex-col gap-8">
+      <div className="ui-stagger-children grid grid-cols-2 gap-6 lg:grid-cols-4" data-testid="ui-lab-dashboard-kpis">
         {KPIS.map((kpi) => (
-          <Card key={kpi.id} className="flex flex-col gap-1 p-4" data-testid={`ui-lab-kpi-${kpi.id}`}>
+          <Card key={kpi.id} className="flex flex-col gap-2 p-6" data-testid={`ui-lab-kpi-${kpi.id}`}>
             <p className="text-sm text-foreground-muted">{kpi.label}</p>
             <p className="font-mono text-lg font-semibold text-foreground">{kpi.value}</p>
             <Badge variant={kpi.tone} size="sm" className="self-start">
@@ -58,25 +58,25 @@ function DashboardReady() {
       <Table aria-label="Dossiers récents" data-testid="ui-lab-dashboard-table">
         <TableHeader>
           <TableRow>
-            <TableHead className="h-8">Référence</TableHead>
-            <TableHead className="h-8">Libellé</TableHead>
-            <TableHead className="h-8">Responsable</TableHead>
-            <TableHead className="h-8">Statut</TableHead>
-            <TableHead className="h-8 text-right">Montant</TableHead>
+            <TableHead>Référence</TableHead>
+            <TableHead>Libellé</TableHead>
+            <TableHead>Responsable</TableHead>
+            <TableHead>Statut</TableHead>
+            <TableHead className="text-right">Montant</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="ui-stagger-children">
           {RECENT.map((row) => (
             <TableRow key={row.id}>
-              <TableCell className="py-2 font-mono">{row.reference}</TableCell>
-              <TableCell className="py-2">{row.libelle}</TableCell>
-              <TableCell className="py-2">{row.responsable}</TableCell>
-              <TableCell className="py-2">
+              <TableCell className="font-mono">{row.reference}</TableCell>
+              <TableCell>{row.libelle}</TableCell>
+              <TableCell>{row.responsable}</TableCell>
+              <TableCell>
                 <Badge variant={STATUS_BADGE[row.statut]} size="sm" dot>
                   {STATUS_LABELS[row.statut]}
                 </Badge>
               </TableCell>
-              <TableCell className="py-2 text-right font-mono">{formatEuro(row.montant)}</TableCell>
+              <TableCell className="text-right font-mono">{formatEuro(row.montant)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -85,7 +85,7 @@ function DashboardReady() {
   );
 }
 
-/** Dashboard: 4 KPI cards + dense table. */
+/** Dashboard: 4 airy KPI cards + comfortable table. */
 export function DashboardScreen({ state, onStateChange }: ScreenProps) {
   const { toast } = useToast();
   const title = "Pilotage";

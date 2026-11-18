@@ -61,10 +61,10 @@ function normalize(text: string): string {
 
 function ListLoading() {
   return (
-    <div className="ui-crossfade flex flex-col gap-3" aria-busy="true" data-testid="ui-lab-list-loading">
-      <Skeleton className="h-10 w-full" />
+    <div className="ui-crossfade flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-list-loading">
+      <Skeleton className="h-12 w-full rounded-full" />
       {Array.from({ length: 6 }, (_, i) => (
-        <Skeleton key={i} className="h-12 w-full" />
+        <Skeleton key={i} className="h-16 w-full rounded-2xl" />
       ))}
     </div>
   );
@@ -134,12 +134,12 @@ function ListReady({ created }: { created: DossierRow[] }) {
   }
 
   return (
-    <div className="ui-crossfade flex flex-col gap-4">
+    <div className="ui-crossfade flex flex-col gap-6">
       <div
         role="group"
         aria-label="Filtres"
         data-testid="ui-lab-list-filters"
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-4"
       >
         {(Object.keys(STATUS_LABELS) as DossierStatus[]).map((status) => (
           <FilterChip
@@ -151,6 +151,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
             {STATUS_LABELS[status]}
           </FilterChip>
         ))}
+        {/* type="search" → pill field + leading search icon (airy default). */}
         <Input
           label="Recherche"
           size="sm"
@@ -204,7 +205,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
                     type="button"
                     onClick={() => toggleSort(col.key)}
                     data-testid={`ui-lab-list-sort-${col.key}`}
-                    className="inline-flex items-center gap-1 rounded-sm uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="inline-flex items-center gap-1 rounded-full px-1 uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     {col.label}
                     <Icon className="size-3.5" aria-hidden />
@@ -220,7 +221,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
         <TableBody className="ui-stagger-children">
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={COLUMNS.length + 2} className="py-8 text-center text-foreground-muted">
+              <TableCell colSpan={COLUMNS.length + 2} className="py-16 text-center text-foreground-muted">
                 Aucun dossier ne correspond aux filtres.
               </TableCell>
             </TableRow>
@@ -255,7 +256,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
                 </TableCell>
                 <TableCell className="font-mono">{row.date}</TableCell>
                 <TableCell className="text-right font-mono">{formatEuro(row.montant)}</TableCell>
-                <TableCell className="py-1 text-right" onClick={(event) => event.stopPropagation()}>
+                <TableCell className="py-3 text-right" onClick={(event) => event.stopPropagation()}>
                   <Button
                     type="button"
                     variant="ghost"
@@ -280,7 +281,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
       <nav
         aria-label="Pagination"
         data-testid="ui-lab-list-pagination"
-        className="flex items-center justify-end gap-3"
+        className="flex items-center justify-end gap-4"
       >
         <Button
           type="button"
@@ -312,7 +313,7 @@ function ListReady({ created }: { created: DossierRow[] }) {
   );
 }
 
-/** Paginated list: filter chips, search, date range, sortable columns, row selection. */
+/** Paginated list (airy, comfortable rows — compact density lives in the components lab): filter chips, search, date range, sortable columns, row selection. */
 export function ListScreen({ state, onStateChange }: ScreenProps) {
   const { toast } = useToast();
   const title = "Dossiers";

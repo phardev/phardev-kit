@@ -20,6 +20,9 @@ importers:
       '@eslint/js':
         specifier: 9.27.0
         version: 9.27.0
+      '@playwright/test':
+        specifier: 1.56.1
+        version: 1.56.1
       '@types/node':
         specifier: 22.15.29
         version: 22.15.29
@@ -31,7 +34,7 @@ importers:
         version: 19.2.3(@types/react@19.2.18)
       better-auth:
         specifier: 1.7.21
-        version: 1.7.21(drizzle-orm@0.45.4(kysely@0.29.8)(postgres@3.4.7))(next@16.4.6(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.4(@types/node@22.15.29))
+        version: 1.7.21(drizzle-orm@0.45.4(kysely@0.29.8)(postgres@3.4.7))(next@16.4.6(@playwright/test@1.56.1)(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.4(@types/node@22.15.29))
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(kysely@0.29.8)(postgres@3.4.7)
@@ -46,7 +49,7 @@ importers:
         version: 4.10.4
       next:
         specifier: 16.4.6
-        version: 16.4.6(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        version: 16.4.6(@playwright/test@1.56.1)(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       pino:
         specifier: 9.14.0
         version: 9.14.0
@@ -721,6 +724,11 @@ packages:
 
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
+
+  '@playwright/test@1.56.1':
+    resolution: {integrity: sha512-vSMYtL/zOcFpvJCW71Q/OEGQb7KYBPAdKh35WNSkaZA75JlAO8ED8UN6GUNTm3drWomcbcqRPFqQbLae8yBTdg==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   '@rollup/rollup-android-arm-eabi@4.68.3':
     resolution: {integrity: sha512-mqfypgH/liYjaSCoPI4erckUcROgZtmFUUmyOJ05oyayi/tVqOEYAzWP7ufqCoCT3xB31Fw4XIVO/jX42hYvKA==}
@@ -2732,6 +2740,10 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
+  '@playwright/test@1.56.1':
+    dependencies:
+      playwright: 1.56.1
+
   '@rollup/rollup-android-arm-eabi@4.68.3':
     optional: true
 
@@ -3164,7 +3176,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.36: {}
 
-  better-auth@1.7.21(drizzle-orm@0.45.4(kysely@0.29.8)(postgres@3.4.7))(next@16.4.6(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.4(@types/node@22.15.29)):
+  better-auth@1.7.21(drizzle-orm@0.45.4(kysely@0.29.8)(postgres@3.4.7))(next@16.4.6(@playwright/test@1.56.1)(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@3.2.4(@types/node@22.15.29)):
     dependencies:
       '@better-auth/core': 1.7.21(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.17)(kysely@0.29.8)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.21(@better-auth/core@1.7.21(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.17)(kysely@0.29.8)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(kysely@0.29.8)(postgres@3.4.7))
@@ -3185,7 +3197,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       drizzle-orm: 0.45.4(kysely@0.29.8)(postgres@3.4.7)
-      next: 16.4.6(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      next: 16.4.6(@playwright/test@1.56.1)(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
       vitest: 3.2.4(@types/node@22.15.29)
@@ -3527,7 +3539,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next@16.4.6(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  next@16.4.6(@playwright/test@1.56.1)(@types/node@22.15.29)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@next/env': 16.4.6
       '@swc/helpers': 0.5.23
@@ -3546,6 +3558,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.4.6
       '@next/swc-win32-arm64-msvc': 16.4.6
       '@next/swc-win32-x64-msvc': 16.4.6
+      '@playwright/test': 1.56.1
       sharp: 0.35.5(@types/node@22.15.29)
     transitivePeerDependencies:
       - '@babel/core'

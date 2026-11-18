@@ -9,13 +9,21 @@ const SIZES = {
 
 export type SpinnerProps = HTMLAttributes<HTMLSpanElement> & {
   size?: keyof typeof SIZES | undefined;
+  /** Hidden from assistive tech (e.g. inside a `loading` Button that carries `aria-busy`). */
+  decorative?: boolean | undefined;
 };
 
-export function Spinner({ size = "md", className, ...props }: SpinnerProps) {
+export function Spinner({
+  size = "md",
+  decorative = false,
+  className,
+  ...props
+}: SpinnerProps) {
   return (
     <span
-      role="status"
-      aria-label="Chargement"
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "status", "aria-label": "Chargement" })}
       className={cn(
         "inline-block rounded-full border-border border-t-primary motion-safe:animate-spin",
         SIZES[size],

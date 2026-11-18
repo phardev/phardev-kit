@@ -27,7 +27,7 @@ import type { ScreenId } from "./screen-types.ts";
 
 const ICON = "size-5";
 
-/** Fake nav (Comptoir density): 4 items in the bottom bar, the 5th in the overflow sheet. */
+/** Fake nav (v1.1 tactile et aéré): 4 items in the bottom bar, the 5th in the overflow sheet. */
 export const SHELL_ITEMS: AppShellNavItem[] = [
   { id: "accueil", label: "Accueil", href: "#accueil", icon: <House className={ICON} />, showInBottomBar: true },
   { id: "liste", label: "Liste", href: "#liste", icon: <List className={ICON} />, showInBottomBar: true },
@@ -48,7 +48,7 @@ const SCREEN_NAV: Record<ScreenId, string> = {
 export const SHELL_BRAND_MARK = (
   <span
     aria-hidden
-    className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-fg"
+    className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-fg"
   >
     K
   </span>
@@ -141,7 +141,7 @@ export function ScreenFrame({
   return (
     <div
       data-testid={`ui-lab-screen-${screen}`}
-      className="relative h-160 overflow-hidden rounded-lg border border-border"
+      className="relative h-160 overflow-hidden rounded-2xl border border-transparent bg-background shadow-lg"
     >
       {chromeLoading ? (
         <AppShellSkeleton layout={layout} positionMode="container">
@@ -169,7 +169,7 @@ export function ScreenFrame({
           {primaryAction && !desktop ? (
             <div
               data-testid="ui-lab-primary-action"
-              className="sticky bottom-16 z-10 -mx-4 mt-6 border-t border-border bg-background p-3 pb-[max(var(--token-space-3),env(safe-area-inset-bottom))]"
+              className="sticky bottom-16 z-10 -mx-5 mt-8 border-t border-border/40 bg-surface p-4 pb-[max(var(--token-space-3),env(safe-area-inset-bottom))]"
             >
               {primaryAction}
             </div>
@@ -190,7 +190,7 @@ export function ScreenTitle({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-4 flex flex-col gap-1", className)}>
+    <div className={cn("mb-8 flex flex-col gap-2", className)}>
       <h2 className="text-lg font-semibold text-foreground">{title}</h2>
       {description ? <p className="text-sm text-foreground-muted">{description}</p> : null}
     </div>
@@ -206,7 +206,7 @@ export function ScreenError({
   onRetry?: (() => void) | undefined;
 }) {
   return (
-    <div className="flex flex-col items-start gap-4" data-testid="ui-lab-error">
+    <div className="flex flex-col items-start gap-6" data-testid="ui-lab-error">
       <StatusBanner
         variant="destructive"
         title="Une erreur est survenue"

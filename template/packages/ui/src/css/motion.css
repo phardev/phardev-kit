@@ -1,6 +1,7 @@
 /*
  * Motion utilities — CSS only (no animation library). Durations come from the
- * motion tokens (--token-motion-fast 150ms / --token-motion-normal 200ms).
+ * motion tokens (--token-motion-fast 150ms / --token-motion-normal 200ms); easing is the
+ * strong ease-out --token-ease-out (cubic-bezier(0.23, 1, 0.32, 1)). Press feedback = scale 0.97.
  * The prefers-reduced-motion kill-switch lives in styles.css.
  */
 
@@ -31,18 +32,18 @@
 
 /* Screen content entering. */
 .ui-fade-slide-in {
-  animation: ui-fade-slide-in var(--token-motion-normal) ease-out both;
+  animation: ui-fade-slide-in var(--token-motion-normal) var(--token-ease-out) both;
 }
 
 /* Skeleton → content: opacity only so layout never jumps. */
 .ui-crossfade {
-  animation: ui-fade-in var(--token-motion-normal) ease-out both;
+  animation: ui-fade-in var(--token-motion-normal) var(--token-ease-out) both;
 }
 
 /* Short cascade (40ms steps, capped at the 8th child). */
 .ui-stagger-children > * {
   --ui-stagger-index: 8;
-  animation: ui-fade-slide-in var(--token-motion-normal) ease-out both;
+  animation: ui-fade-slide-in var(--token-motion-normal) var(--token-ease-out) both;
   animation-delay: calc(var(--ui-stagger-index) * var(--ui-stagger-step));
 }
 .ui-stagger-children > :nth-child(1) {

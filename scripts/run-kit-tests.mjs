@@ -45,9 +45,18 @@ const unique = [...new Set(resolveTestPatterns(repoRoot, patterns))];
 const fullSuite =
   patterns.length === 0 || patterns[0] === "tests/**/*.test.mjs";
 
+/** Next-dev /ui-lab suites need process isolation + disposable DB (KIT-0015). */
+function needsDisposableDb(rel) {
+  return (
+    isDbFile(rel) ||
+    /^tests\/ui\/ui-lab-(browser|screens)\.test\.mjs$/.test(rel) ||
+    /^tests\/web\//.test(rel)
+  );
+}
+
 try {
   const password = resolveTestPassword();
-  const dbish = fullSuite || unique.some((f) => isDbFile(f));
+  const dbish = fullSuite || unique.some((f) => needsDisposableDb(f));
   if (dbish) await syncLoginPasswords();
 
   if (fullSuite) {

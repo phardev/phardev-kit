@@ -10,8 +10,8 @@ export default function UiLabPage() {
   }
 
   return (
-    <main>
-      <h1 className="p-6 text-lg font-semibold">Laboratoire UI</h1>
+    <main className="ui-page-grid min-h-dvh">
+      <h1 className="px-6 pt-8 text-lg font-semibold md:px-10 md:pt-10">Laboratoire UI</h1>
       <UiLabClient />
     </main>
   );

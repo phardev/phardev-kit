@@ -59,14 +59,10 @@ export function resolveTestPatterns(repoRoot, patterns) {
   }
   return patterns.flatMap((p) => {
     if (!p.includes("*")) return [p];
-    if (p.startsWith("tests/db/")) {
-      return listTestFiles(repoRoot, join(repoRoot, "tests/db"));
-    }
-    if (p.startsWith("tests/auth/")) {
-      return listTestFiles(repoRoot, join(repoRoot, "tests/auth"));
-    }
-    if (p.startsWith("tests/core/")) {
-      return listTestFiles(repoRoot, join(repoRoot, "tests/core"));
+    // Scope globs to the first path segment under tests/ (e.g. tests/ui/** → tests/ui only).
+    const scoped = p.match(/^tests\/([^/*]+)\//);
+    if (scoped) {
+      return listTestFiles(repoRoot, join(repoRoot, "tests", scoped[1]));
     }
     return listTestFiles(repoRoot, join(repoRoot, "tests"));
   });

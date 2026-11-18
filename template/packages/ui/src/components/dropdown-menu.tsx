@@ -15,7 +15,7 @@ export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
  */
 export function DropdownMenuContent({
   className,
-  sideOffset = 4,
+  sideOffset = 8,
   align = "start",
   ...props
 }: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>) {
@@ -25,8 +25,8 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 w-max min-w-(--radix-dropdown-menu-trigger-width) max-w-80 rounded-md border border-border bg-background p-1 text-foreground shadow-md",
-          "origin-(--radix-dropdown-menu-content-transform-origin) transition-[opacity,scale,transform] duration-200 starting:scale-95 starting:opacity-0",
+          "z-50 w-max min-w-(--radix-dropdown-menu-trigger-width) max-w-80 rounded-xl border border-transparent bg-surface p-1 text-foreground shadow-lg",
+          "origin-(--radix-dropdown-menu-content-transform-origin) transition-[opacity,scale,transform] duration-200 ease-(--token-ease-out) starting:scale-95 starting:opacity-0",
           className,
         )}
         {...props}
@@ -42,7 +42,7 @@ export function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none",
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2.5 text-sm outline-none",
         "focus:bg-primary-subtle/50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}

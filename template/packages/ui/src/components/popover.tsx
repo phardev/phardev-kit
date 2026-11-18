@@ -11,7 +11,7 @@ export const PopoverAnchor = PopoverPrimitive.Anchor;
 export function PopoverContent({
   className,
   align = "center",
-  sideOffset = 4,
+  sideOffset = 8,
   ...props
 }: ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>) {
   return (
@@ -20,8 +20,8 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-72 max-w-sm rounded-md border border-border bg-background p-4 text-foreground shadow-md outline-none",
-          "origin-(--radix-popover-content-transform-origin) transition-[opacity,scale,transform] duration-200 starting:scale-95 starting:opacity-0",
+          "z-50 w-72 max-w-sm rounded-xl border border-transparent bg-surface p-4 text-foreground shadow-lg outline-none",
+          "origin-(--radix-popover-content-transform-origin) transition-[opacity,scale,transform] duration-200 ease-(--token-ease-out) starting:scale-95 starting:opacity-0",
           className,
         )}
         {...props}

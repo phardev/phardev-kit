@@ -13,7 +13,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex items-center gap-1 rounded-md bg-background-subtle p-1",
+        "inline-flex items-center gap-1 rounded-full bg-background-subtle p-1",
         className,
       )}
       {...props}
@@ -28,10 +28,10 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-sm px-3 text-sm font-medium text-foreground-muted",
-        "transition-colors hover:text-foreground",
+        "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-medium text-foreground-muted",
+        "transition-[color,background-color,box-shadow] duration-150 hover:text-foreground active:scale-[0.97] motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-        "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
@@ -47,7 +47,7 @@ export function TabsContent({
   return (
     <TabsPrimitive.Content
       className={cn(
-        "mt-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+        "mt-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
         className,
       )}
       {...props}

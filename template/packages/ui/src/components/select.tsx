@@ -17,7 +17,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "inline-flex h-12 min-w-48 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-sm text-foreground",
+        "inline-flex h-12 min-w-48 items-center justify-between gap-2 rounded-xl border border-border/60 bg-surface px-4 text-sm text-foreground shadow-sm",
         "transition-[border-color,box-shadow]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         "data-placeholder:text-foreground-muted disabled:cursor-not-allowed disabled:opacity-50",
@@ -46,7 +46,7 @@ export function SelectContent({
         position={position}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-border bg-background text-foreground shadow-md",
+          "z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-xl border border-transparent bg-surface p-1 text-foreground shadow-lg",
           className,
         )}
         {...props}
@@ -79,7 +79,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex cursor-pointer select-none items-center rounded-sm py-2 pr-8 pl-2 text-sm outline-none",
+        "relative flex cursor-pointer select-none items-center rounded-lg py-2 pr-8 pl-3 text-sm outline-none",
         "data-highlighted:bg-primary-subtle/50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}

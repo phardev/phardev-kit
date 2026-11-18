@@ -61,14 +61,14 @@ const PRIORITES = [
 
 function FormLoading() {
   return (
-    <div className="ui-crossfade grid max-w-xl gap-4" aria-busy="true" data-testid="ui-lab-form-loading">
+    <div className="ui-crossfade grid max-w-xl gap-6" aria-busy="true" data-testid="ui-lab-form-loading">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="flex flex-col gap-1.5">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full rounded-xl" />
         </div>
       ))}
-      <Skeleton className="h-12 w-40" />
+      <Skeleton className="h-12 w-40 rounded-full" />
     </div>
   );
 }
@@ -118,7 +118,7 @@ function FormReady() {
       onKeyDown={onKeyDown}
       data-testid="ui-lab-form"
       aria-label="Nouveau dossier"
-      className="ui-crossfade grid max-w-xl gap-4"
+      className="ui-crossfade grid max-w-xl gap-6"
     >
       {submitted ? (
         <StatusBanner

@@ -69,7 +69,7 @@ export function DatePicker({
   return (
     <div
       className={cn(
-        "w-72 rounded-lg border border-border bg-background p-3 text-foreground shadow-md",
+        "w-72 rounded-xl border border-transparent bg-surface p-3 text-foreground shadow-lg",
         className,
       )}
     >

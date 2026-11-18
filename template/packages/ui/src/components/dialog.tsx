@@ -19,8 +19,8 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm transition-opacity duration-200 starting:opacity-0" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-background p-6 text-foreground shadow-lg outline-none",
-          "transition-[opacity,scale,transform] duration-200 starting:scale-95 starting:opacity-0",
+          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-6 rounded-2xl border border-transparent bg-surface p-8 text-foreground shadow-lg outline-none",
+          "transition-[opacity,scale,transform] duration-200 ease-(--token-ease-out) starting:scale-95 starting:opacity-0",
           className,
         )}
         {...props}
@@ -28,7 +28,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Fermer"
-          className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md text-foreground-muted transition-colors hover:bg-background-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="absolute top-5 right-5 inline-flex size-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-background-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           <X className="size-4" aria-hidden />
         </DialogPrimitive.Close>
@@ -41,7 +41,7 @@ export function DialogHeader({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1.5 pr-10", className)} {...props} />;
 }
 
 export function DialogFooter({

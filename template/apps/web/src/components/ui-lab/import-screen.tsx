@@ -98,11 +98,11 @@ function ImportEmpty({ onPick }: { onPick: () => void }) {
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={onPick}
-      className="ui-crossfade flex cursor-pointer flex-col items-center gap-4 border-2 border-dashed px-6 py-12 text-center shadow-none transition-colors hover:border-primary/40 hover:shadow-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-subtle/40"
+      className="ui-crossfade flex cursor-pointer flex-col items-center gap-6 border-2 border-dashed border-border px-8 py-16 text-center shadow-none transition-colors hover:border-primary/40 hover:shadow-none data-[dragging=true]:border-primary data-[dragging=true]:bg-primary-subtle/40"
     >
       <div
         aria-hidden
-        className="flex size-16 items-center justify-center rounded-lg bg-background-subtle"
+        className="flex size-16 items-center justify-center rounded-2xl bg-background-subtle"
       >
         <Upload className="size-8 text-foreground-muted" strokeWidth={1.75} />
       </div>
@@ -131,10 +131,10 @@ function ImportEmpty({ onPick }: { onPick: () => void }) {
 
 function ImportLoading() {
   return (
-    <div className="ui-crossfade flex flex-col gap-4" aria-busy="true" data-testid="ui-lab-import-loading">
+    <div className="ui-crossfade flex flex-col gap-6" aria-busy="true" data-testid="ui-lab-import-loading">
       <ProgressBar label="Analyse du fichier" value={3} max={8} />
       {Array.from({ length: 4 }, (_, i) => (
-        <Skeleton key={i} className="h-12 w-full" />
+        <Skeleton key={i} className="h-16 w-full rounded-2xl" />
       ))}
     </div>
   );
@@ -142,7 +142,7 @@ function ImportLoading() {
 
 function ImportError({ onReset }: { onReset: () => void }) {
   return (
-    <div className="flex flex-col gap-4" data-testid="ui-lab-import-errors">
+    <div className="flex flex-col gap-6" data-testid="ui-lab-import-errors">
       <StatusBanner
         variant="destructive"
         title={`${IMPORT_ERROR_ROWS.length} lignes en erreur`}
@@ -160,7 +160,7 @@ function ImportError({ onReset }: { onReset: () => void }) {
 
 function ImportReady({ confirmed }: { confirmed: boolean }) {
   return (
-    <div className="ui-crossfade flex flex-col gap-4" data-testid="ui-lab-import-ready">
+    <div className="ui-crossfade flex flex-col gap-6" data-testid="ui-lab-import-ready">
       {confirmed ? (
         <StatusBanner
           variant="success"

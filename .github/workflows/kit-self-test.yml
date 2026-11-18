@@ -25,7 +25,8 @@ jobs:
     name: kit
     # Pin 24.04 — Playwright browser deps lag ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Kit tests + /ui-lab visual baselines (~3 min) — room above 15.
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -59,6 +60,10 @@ jobs:
 
       - name: Run kit tests
         run: pnpm test
+
+      # Compare only — never --update-snapshots (baselines committed; see docs/design/visual-baselines.md).
+      - name: Compare /ui-lab visual baselines
+        run: pnpm test:ui:visual
 
       - name: Check template kit.lock is up to date
         run: pnpm run check:kit-lock

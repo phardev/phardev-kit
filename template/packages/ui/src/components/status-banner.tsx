@@ -19,12 +19,12 @@ export function StatusBanner({
 }: StatusBannerProps) {
   const tone =
     variant === "default"
-      ? "border-border bg-background text-foreground"
+      ? "border-transparent bg-surface text-foreground shadow-sm"
       : cn(TONE_BORDER[variant], TONE_SURFACE[variant], TONE_TEXT[variant]);
   return (
     <div
       role={variant === "destructive" ? "alert" : "status"}
-      className={cn("rounded-md border px-4 py-3 text-sm", tone, className)}
+      className={cn("rounded-xl border px-5 py-4 text-sm", tone, className)}
     >
       {title ? <p className="font-semibold">{title}</p> : null}
       <p className={title ? "mt-0.5" : undefined}>{message}</p>

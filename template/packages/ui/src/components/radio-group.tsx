@@ -35,7 +35,7 @@ export function RadioGroupItem({
     <RadioGroupPrimitive.Item
       id={itemId}
       className={cn(
-        "inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-background",
+        "inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-surface",
         "transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[state=checked]:border-primary",

@@ -118,7 +118,7 @@ export function CommandPalette({
         <DialogDescription className="sr-only">
           Tapez pour filtrer, flèches pour naviguer, Entrée pour lancer, Échap pour fermer.
         </DialogDescription>
-        <div className="flex items-center gap-3 border-b border-border px-4 pr-14">
+        <div className="flex items-center gap-3 border-b border-border/40 px-5 pr-14">
           <Search className="size-4 shrink-0 text-foreground-muted" aria-hidden />
           <input
             ref={inputRef}
@@ -165,7 +165,7 @@ export function CommandPalette({
                   onMouseMove={() => setActive(index)}
                   onClick={() => run(item)}
                   className={cn(
-                    "flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 text-sm text-foreground",
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm text-foreground",
                     selected && "bg-primary-subtle/50",
                   )}
                 >

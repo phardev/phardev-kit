@@ -50,7 +50,7 @@ export function EmptyState({
 
   return (
     <Card
-      className={cn("flex flex-col items-center px-6 py-12 text-center", className)}
+      className={cn("flex flex-col items-center px-8 py-16 text-center", className)}
     >
       {icon ? (
         <div aria-hidden className="mb-4">
@@ -59,7 +59,7 @@ export function EmptyState({
       ) : (
         <div
           aria-hidden
-          className="mb-4 flex size-16 items-center justify-center rounded-lg bg-background-subtle"
+          className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-background-subtle"
         >
           <Inbox className="size-8 text-foreground-muted" strokeWidth={1.75} />
         </div>

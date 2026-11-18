@@ -7,3 +7,10 @@ node_modules/
 template/package.json
 template/pnpm-lock.yaml
 template/apps/web/.next/
+template/apps/web/.phardev-web-dev.lock
+
+# Visual baselines (tests/ui-visual/__screenshots__) are committed; run output is not.
+tests/ui-visual/.test-results/
+tests/ui-visual/.report/
+playwright-report/
+test-results/

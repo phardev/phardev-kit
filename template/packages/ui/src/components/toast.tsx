@@ -118,11 +118,11 @@ function ToastViewport({
             data-testid="toast"
             data-variant={variant}
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-md border px-4 py-3 text-sm shadow-lg",
-              "transition-[opacity,translate,transform] duration-200 starting:translate-y-3 starting:opacity-0",
+              "pointer-events-auto flex items-start gap-3 rounded-2xl border px-5 py-4 text-sm shadow-lg",
+              "transition-[opacity,translate,transform] duration-200 ease-(--token-ease-out) starting:translate-y-3 starting:opacity-0",
               item.closing && "translate-y-3 opacity-0",
               variant === "default"
-                ? "border-border bg-background text-foreground"
+                ? "border-transparent bg-surface text-foreground"
                 : cn(TONE_BORDER[variant], TONE_SURFACE[variant], TONE_TEXT[variant]),
             )}
           >
@@ -136,7 +136,7 @@ function ToastViewport({
               type="button"
               aria-label="Fermer la notification"
               onClick={() => onDismiss(item.id)}
-              className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <X className="size-4" aria-hidden />
             </button>

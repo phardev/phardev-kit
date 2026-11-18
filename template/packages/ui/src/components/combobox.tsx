@@ -143,12 +143,12 @@ export function Combobox({
               }
             }}
             className={cn(
-              "inline-flex h-12 items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm",
+              "inline-flex h-12 items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-sm shadow-sm",
               "transition-[border-color,box-shadow]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
               "disabled:cursor-not-allowed disabled:opacity-50",
               fullWidth ? "w-full" : "min-w-48",
-              error ? "border-destructive" : "border-border",
+              error ? "border-destructive" : "border-border/60",
               selected ? "text-foreground" : "text-foreground-muted",
               className,
             )}
@@ -179,7 +179,7 @@ export function Combobox({
               setActive(0);
             }}
             onKeyDown={onSearchKeyDown}
-            className="mb-2 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="mb-2 h-10 w-full rounded-lg border border-border/60 bg-surface px-3 text-sm text-foreground placeholder:text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           />
           <ul
             id={listId}
@@ -204,7 +204,7 @@ export function Combobox({
                   onMouseEnter={() => setActive(index)}
                   onClick={() => choose(option)}
                   className={cn(
-                    "flex cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm text-foreground",
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground",
                     index === activeIndex && "bg-primary-subtle/50",
                   )}
                 >

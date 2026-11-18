@@ -58,7 +58,15 @@ test("default theme uses Phardev oklch tokens and the monorepo vocabulary", () =
   ]) {
     assert.ok(key in defaultTheme.color, `missing color.${key}`);
   }
-  assert.equal(defaultTheme.radius.md, "8px");
+  // v1.1 « tactile et aéré » radius scale (10 / 14 / 16 / 20 / 24 / full).
+  assert.deepEqual(defaultTheme.radius, {
+    sm: "10px",
+    md: "14px",
+    lg: "16px",
+    xl: "20px",
+    "2xl": "24px",
+    full: "9999px",
+  });
   assert.match(defaultTheme.font.sans, /--font-geist-sans/);
 });
 
@@ -66,7 +74,8 @@ test("themeToCssVars emits --token-* variables (not circular @theme names)", () 
   const css = themeToCssVars(defaultTheme);
   assert.match(css, /--token-color-primary:/);
   assert.match(css, /--token-space-4:/);
-  assert.match(css, /--token-radius-md:/);
+  assert.match(css, /--token-radius-md:\s*14px/);
+  assert.match(css, /--token-radius-2xl:\s*24px/);
   assert.match(css, /--token-font-sans:/);
   assert.doesNotMatch(css, /--color-primary:/);
   assert.ok(css.includes(`--token-color-primary: ${defaultTheme.color.primary};`));
@@ -96,6 +105,40 @@ test("styles.css maps theme utilities to --token-* (no circular self-ref)", asyn
     /--color-background:\s*var\(--color-background\)/,
   );
   assert.doesNotMatch(styles, /--color-primary:\s*var\(--color-primary\)/);
+});
+
+test("v1.1: Phardev primary palette unchanged; page gray / surface white", () => {
+  assert.equal(defaultTheme.color.primary, "oklch(0.467 0.078 149)");
+  assert.equal(defaultTheme.color.primaryHover, "oklch(0.395 0.072 149)");
+  assert.equal(defaultTheme.color.primarySubtle, "oklch(0.865 0.066 147)");
+  assert.equal(defaultTheme.color.primaryFg, "oklch(0.99 0 0)");
+  assert.equal(defaultTheme.color.brandAccent, "oklch(0.802 0.113 84)");
+  assert.equal(defaultTheme.color.surface, "oklch(1 0 0)");
+  assert.notEqual(defaultTheme.color.background, defaultTheme.color.surface);
+  assert.notEqual(defaultTheme.color.backgroundSubtle, defaultTheme.color.background);
+});
+
+test("v1.1: styles.css exposes radius-2xl, soft shadows, strong ease-out, page grid", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+  const styles = readFileSync(
+    join(root, "template/packages/ui/src/css/styles.css"),
+    "utf8",
+  );
+  const motion = readFileSync(
+    join(root, "template/packages/ui/src/css/motion.css"),
+    "utf8",
+  );
+  assert.match(styles, /--radius-2xl:\s*var\(--token-radius-2xl\)/);
+  for (const size of ["sm", "md", "lg"]) {
+    assert.match(styles, new RegExp(`--token-shadow-${size}:`));
+    assert.match(styles, new RegExp(`--shadow-${size}:\\s*var\\(--token-shadow-${size}\\)`));
+  }
+  assert.match(styles, /--token-ease-out:\s*cubic-bezier\(0\.23, 1, 0\.32, 1\)/);
+  assert.match(styles, /\.ui-page-grid\s*\{/);
+  assert.match(motion, /var\(--token-ease-out\)/);
 });
 
 test("themeToNativeWind is stubbed for v1.1", () => {

@@ -93,14 +93,21 @@ export {
   SelectTrigger,
   SelectValue,
 } from "./components/select.tsx";
+export {
+  SegmentedControl,
+  type SegmentedControlOption,
+  type SegmentedControlProps,
+} from "./components/segmented-control.tsx";
 export { Separator } from "./components/separator.tsx";
 export { Skeleton } from "./components/skeleton.tsx";
+export { Slider, type SliderProps } from "./components/slider.tsx";
 export { Spinner, type SpinnerProps } from "./components/spinner.tsx";
 export {
   StatusBanner,
   type StatusBannerProps,
   type StatusBannerVariant,
 } from "./components/status-banner.tsx";
+export { Stepper, type StepperProps } from "./components/stepper.tsx";
 export { Switch, type SwitchProps } from "./components/switch.tsx";
 export {
   Table,
@@ -109,6 +116,8 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  type TableDensity,
+  type TableProps,
 } from "./components/table.tsx";
 export {
   Tabs,

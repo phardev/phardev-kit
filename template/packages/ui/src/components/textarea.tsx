@@ -46,7 +46,7 @@ export function Textarea({
         aria-invalid={invalid || undefined}
         aria-describedby={[describedBy, errorId].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "w-full rounded-md border bg-background px-3 text-sm placeholder:text-foreground-muted",
+          "w-full rounded-xl border bg-surface px-4 text-sm shadow-sm placeholder:text-foreground-muted",
           "transition-[border-color,box-shadow]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
           "disabled:cursor-not-allowed disabled:opacity-50",
@@ -54,7 +54,7 @@ export function Textarea({
           SIZES[size],
           invalid
             ? "border-destructive text-foreground"
-            : "border-border text-foreground",
+            : "border-border/60 text-foreground",
           className,
         )}
         {...props}

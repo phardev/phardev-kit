@@ -24,11 +24,12 @@ export function FilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors",
+        "inline-flex h-10 items-center rounded-full px-5 text-sm font-medium select-none",
+        "transition-[color,background-color,box-shadow,transform,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "border-primary bg-primary font-semibold text-primary-fg"
-          : "border-border bg-background font-medium text-foreground hover:bg-background-subtle",
+          ? "bg-primary font-semibold text-primary-fg shadow-sm"
+          : "bg-surface font-medium text-foreground shadow-sm hover:bg-background-subtle",
         className,
       )}
       {...props}

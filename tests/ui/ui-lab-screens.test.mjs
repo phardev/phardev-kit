@@ -72,13 +72,13 @@ async function selectScreenState(page, screen, state) {
   await assert.ok(
     await page.getByTestId(`ui-lab-screen-${screen}`).isVisible(),
   );
-  // Wait until the active state control paints primary (avoid mid-transition axe flakes).
+  // Segmented controls are radiogroups: wait until the segment is checked (and its
+  // selection pill has painted the white surface — avoid mid-transition axe flakes).
   await page.waitForFunction((id) => {
     const el = document.querySelector(`[data-testid="ui-lab-state-${id}"]`);
-    if (!el || el.getAttribute("aria-pressed") !== "true") return false;
+    if (!el || el.getAttribute("aria-checked") !== "true") return false;
     const bg = getComputedStyle(el).backgroundColor;
-    // Primary is a saturated green — not near-white background tokens.
-    return !/^rgba?\(255/.test(bg) && !/oklab\(0\.9/.test(bg) && bg !== "transparent";
+    return bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)";
   }, state);
 }
 
@@ -516,6 +516,66 @@ test("import: whole zone is a drop target (data-dragging), drop confirms optimis
   await page.getByTestId("ui-lab-import-confirm").click();
   await page.getByTestId("toast").filter({ hasText: "Lignes importées" }).waitFor({ state: "visible" });
   await assert.ok(await page.getByText("Import confirmé").isVisible());
+
+  await page.close();
+});
+
+test("toolbar SegmentedControl: radiogroup, roving tabindex, arrows select + move focus", async () => {
+  assert.ok(context);
+  const page = await context.newPage();
+  await openScreensTab(page);
+  await selectScreenState(page, "list", "ready");
+
+  const group = page.getByTestId("ui-lab-state-select");
+  assert.equal(await group.getAttribute("role"), "radiogroup");
+  assert.equal(await group.getAttribute("aria-label"), "État");
+
+  // Roving tabindex: only the checked segment is in the tab order.
+  const tabIndexes = await group.getByRole("radio").evaluateAll((els) =>
+    els.map((el) => el.getAttribute("tabindex")),
+  );
+  assert.deepEqual(tabIndexes, ["-1", "-1", "0", "-1"]);
+
+  await page.getByTestId("ui-lab-state-ready").focus();
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await activeTestId(page), "ui-lab-state-loading");
+  assert.equal(
+    await page.getByTestId("ui-lab-state-loading").getAttribute("aria-checked"),
+    "true",
+  );
+  await page.keyboard.press("Home");
+  assert.equal(await activeTestId(page), "ui-lab-state-empty");
+  await page.keyboard.press("End");
+  assert.equal(await activeTestId(page), "ui-lab-state-error");
+  await page.keyboard.press("ArrowRight"); // wraps
+  assert.equal(await activeTestId(page), "ui-lab-state-empty");
+  await assertAxeClean(page, "toolbar segmented");
+
+  await page.close();
+});
+
+test("list screen: comfortable rows by default, airy search with icon", async () => {
+  assert.ok(context);
+  const page = await context.newPage();
+  await openScreensTab(page);
+  await selectScreenState(page, "list", "ready");
+
+  const table = page.getByTestId("ui-lab-list-table");
+  const row = page.getByTestId("ui-lab-list-row").first();
+  const box = await row.boundingBox();
+  assert.ok(box && box.height >= 64, `comfortable row height ${box?.height}`);
+  assert.equal(
+    await table.evaluate((el) => el.closest("[data-density]")?.getAttribute("data-density")),
+    "comfortable",
+  );
+
+  const search = page.getByTestId("ui-lab-list-search");
+  assert.equal(await search.getAttribute("type"), "search");
+  assert.ok(
+    (await search.evaluate((el) => Number.parseFloat(getComputedStyle(el).borderTopLeftRadius))) > 100,
+    "search is a pill",
+  );
+  assert.equal(await page.locator('[data-slot="input-leading"] svg').count(), 1);
 
   await page.close();
 });

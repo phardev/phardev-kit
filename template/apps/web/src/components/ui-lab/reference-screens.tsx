@@ -96,8 +96,8 @@ export function ReferenceScreens() {
   );
 
   return (
-    <div className="flex flex-col gap-4" data-testid="ui-lab-screens">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex flex-col gap-8" data-testid="ui-lab-screens">
+      <div className="flex flex-wrap items-start justify-between gap-6">
         <ScreenToolbar
           screen={screen}
           onScreenChange={changeScreen}
@@ -115,7 +115,7 @@ export function ReferenceScreens() {
           onClick={() => setPaletteOpen(true)}
         >
           Commandes
-          <kbd className="rounded-sm border border-border bg-background-subtle px-1.5 py-0.5 font-mono text-xs text-foreground-muted">
+          <kbd className="rounded-full bg-background-subtle px-2 py-0.5 font-mono text-xs text-foreground-muted">
             ⌘K
           </kbd>
         </Button>

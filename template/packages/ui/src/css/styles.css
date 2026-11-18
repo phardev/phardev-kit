@@ -2,6 +2,37 @@
 @import "./motion.css";
 
 /*
+ * Soft diffuse elevation (v1.1 « tactile et aéré »): layered, low-alpha, cool-tinted
+ * shadows replace hard borders on cards / tables / overlays. The first layer is a
+ * 1px ring at ~5% alpha so edges stay defined without a visible stroke.
+ */
+:root {
+  --token-shadow-ring: 0 0 0 1px oklch(0.25 0.02 250 / 0.05);
+  --token-shadow-sm:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.04), 0 1px 2px oklch(0.25 0.02 250 / 0.04),
+    0 4px 12px oklch(0.25 0.02 250 / 0.05);
+  --token-shadow-md:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.04), 0 2px 4px oklch(0.25 0.02 250 / 0.04),
+    0 10px 28px -4px oklch(0.25 0.02 250 / 0.1);
+  --token-shadow-lg:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.05), 0 4px 8px oklch(0.25 0.02 250 / 0.05),
+    0 24px 56px -8px oklch(0.25 0.02 250 / 0.18);
+  /* Strong ease-out (Emil): responsive start, soft landing. UI motion stays < 300ms. */
+  --token-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --token-press-scale: 0.97;
+}
+
+/* Page grid utility — very light grid on the page background (decorative). */
+.ui-page-grid {
+  background-color: var(--token-color-background);
+  background-image:
+    linear-gradient(oklch(0.25 0.02 250 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.25 0.02 250 / 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/*
  * Map Tailwind v4 theme keys → token values.
  * Tokens use --token-* so utilities never self-reference (circular @theme bug).
  */
@@ -41,13 +72,19 @@
   --radius-md: var(--token-radius-md);
   --radius-lg: var(--token-radius-lg);
   --radius-xl: var(--token-radius-xl);
+  --radius-2xl: var(--token-radius-2xl);
   --radius-full: var(--token-radius-full);
   --font-sans: var(--token-font-sans);
   --font-mono: var(--token-font-mono);
   --text-sm: var(--token-font-size-sm);
   --text-md: var(--token-font-size-md);
   --text-lg: var(--token-font-size-lg);
+  --shadow-sm: var(--token-shadow-sm);
+  --shadow-md: var(--token-shadow-md);
+  --shadow-lg: var(--token-shadow-lg);
+  --ease-out-soft: var(--token-ease-out);
   --default-transition-duration: var(--token-motion-normal);
+  --default-transition-timing-function: var(--token-ease-out);
 }
 
 /* Respect user motion preferences — CSS transitions only, no JS animation lib. */

@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-background p-6 text-foreground shadow-sm transition-shadow hover:shadow-md",
+        "rounded-2xl border border-transparent bg-surface p-8 text-foreground shadow-sm transition-shadow hover:shadow-md",
         className,
       )}
       {...props}
@@ -17,7 +17,7 @@ export function CardHeader({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col gap-1.5", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-2", className)} {...props} />;
 }
 
 export function CardTitle({
@@ -45,5 +45,5 @@ export function CardContent({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("pt-4", className)} {...props} />;
+  return <div className={cn("pt-6", className)} {...props} />;
 }

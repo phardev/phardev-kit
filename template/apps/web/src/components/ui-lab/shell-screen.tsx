@@ -23,9 +23,9 @@ export type ShellScreenProps = ScreenProps & {
 function ShellContent({ state, onStateChange }: ScreenProps) {
   if (state === "loading") {
     return (
-      <div className="grid gap-4 md:grid-cols-2" aria-busy="true">
+      <div className="grid gap-6 md:grid-cols-2" aria-busy="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-lg" />
+          <Skeleton key={i} className="h-36 w-full rounded-2xl" />
         ))}
       </div>
     );
@@ -49,7 +49,7 @@ function ShellContent({ state, onStateChange }: ScreenProps) {
     );
   }
   return (
-    <div className="ui-crossfade grid gap-4 md:grid-cols-2">
+    <div className="ui-crossfade grid gap-6 md:grid-cols-2">
       {KPIS.map((kpi) => (
         <Card key={kpi.id}>
           <CardHeader>

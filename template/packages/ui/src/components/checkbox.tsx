@@ -20,7 +20,7 @@ export function Checkbox({ className, label, id, ...props }: CheckboxProps) {
     <CheckboxPrimitive.Root
       id={checkboxId}
       className={cn(
-        "peer inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-border bg-background text-primary-fg",
+        "peer inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-primary-fg",
         "transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary",

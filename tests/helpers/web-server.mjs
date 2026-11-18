@@ -3,7 +3,16 @@
  * Server is stopped in after(); never left running (KIT-0027).
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, writeFileSync, rmSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +23,59 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = join(__dirname, "../..");
 export const webRoot = join(repoRoot, "template/apps/web");
 export const templateRoot = join(repoRoot, "template");
+
+/** Next 16 refuses a second `next dev` in the same project dir — serialize starters. */
+const WEB_DEV_MUTEX = join(webRoot, ".phardev-web-dev.lock");
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Exclusive mutex for `next dev` on `webRoot` (parallel ui-lab-* suites).
+ * @returns {Promise<() => void>} release
+ */
+async function acquireWebDevMutex() {
+  const started = Date.now();
+  // Browser + screens suites can each hold next for several minutes.
+  while (Date.now() - started < 600_000) {
+    try {
+      const fd = openSync(WEB_DEV_MUTEX, "wx");
+      writeSync(fd, String(process.pid));
+      closeSync(fd);
+      return () => {
+        try {
+          unlinkSync(WEB_DEV_MUTEX);
+        } catch {
+          /* already released */
+        }
+      };
+    } catch {
+      let holder = 0;
+      try {
+        holder = Number(readFileSync(WEB_DEV_MUTEX, "utf8").trim());
+      } catch {
+        holder = 0;
+      }
+      if (!pidAlive(holder)) {
+        try {
+          unlinkSync(WEB_DEV_MUTEX);
+        } catch {
+          /* raced */
+        }
+        continue;
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  throw new Error("web-server: timed out waiting for next-dev mutex");
+}
 
 /**
  * Dogfood package.json for template/ (jinja is Copier source of truth).
@@ -179,6 +241,7 @@ export async function startWebServer(opts = {}) {
  */
 export async function startWebDevServer(opts = {}) {
   ensureWebDeps();
+  const releaseMutex = await acquireWebDevMutex();
   const port = opts.port ?? (await freePort());
   const env = {
     ...process.env,
@@ -221,6 +284,7 @@ export async function startWebDevServer(opts = {}) {
   }
   if (!ready) {
     child.kill("SIGTERM");
+    releaseMutex();
     throw new Error(
       `web dev server did not become ready on /ui-lab (exit=${child.exitCode})\n${serverOut.slice(-4000)}`,
     );
@@ -230,8 +294,12 @@ export async function startWebDevServer(opts = {}) {
     port,
     baseUrl: `http://127.0.0.1:${port}`,
     async stop() {
-      child.kill("SIGTERM");
-      await new Promise((r) => child.on("exit", r));
+      try {
+        child.kill("SIGTERM");
+        await new Promise((r) => child.on("exit", r));
+      } finally {
+        releaseMutex();
+      }
     },
   };
 }

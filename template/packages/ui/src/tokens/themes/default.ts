@@ -2,14 +2,15 @@ import type { Theme } from "../types.ts";
 
 /**
  * Default Phardev theme (oklch) — aligned with monorepo foundation + theme-phardev.
+ * v1.1 « tactile et aéré » : page gris froid, surfaces blanches, rayons 10–24.
  * Swap file to rebrand (KIT-0021).
  */
 export const defaultTheme = {
   name: "default",
   color: {
-    background: "oklch(0.99 0 0)",
-    backgroundSubtle: "oklch(0.974 0.008 240)",
-    surface: "oklch(0.974 0.008 240)",
+    background: "oklch(0.962 0.005 250)",
+    backgroundSubtle: "oklch(0.935 0.009 250)",
+    surface: "oklch(1 0 0)",
     border: "oklch(0.88 0.012 240)",
     foreground: "oklch(0.13 0 0)",
     foregroundMuted: "oklch(0.44 0 0)",
@@ -42,10 +43,11 @@ export const defaultTheme = {
     16: "4rem",
   },
   radius: {
-    sm: "6px",
-    md: "8px",
-    lg: "12px",
-    xl: "16px",
+    sm: "10px",
+    md: "14px",
+    lg: "16px",
+    xl: "20px",
+    "2xl": "24px",
     full: "9999px",
   },
   font: {

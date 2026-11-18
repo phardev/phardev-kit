@@ -67,7 +67,7 @@ export type AppShellProps = {
 };
 
 const ITEM_BASE =
-  "flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
+  "flex items-center rounded-xl text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
 const ITEM_ACTIVE = "bg-primary-subtle text-primary-hover";
 const ITEM_INACTIVE =
   "text-foreground-muted hover:bg-background-subtle hover:text-foreground";
@@ -110,7 +110,7 @@ export function AppShell({
       data-layout={layout}
       data-position-mode={positionMode}
       className={cn(
-        "bg-background-subtle text-foreground",
+        "bg-background text-foreground",
         container ? "relative h-full min-h-128 overflow-hidden" : "min-h-dvh",
         className,
       )}
@@ -121,7 +121,7 @@ export function AppShell({
         data-testid="app-shell-rail"
         className={cn(
           pos,
-          "group/rail inset-y-0 left-0 z-30 w-16 flex-col overflow-hidden border-r border-border bg-background",
+          "group/rail inset-y-0 left-0 z-30 w-16 flex-col overflow-hidden border-r border-border/40 bg-surface",
           "transition-[width,box-shadow] duration-(--token-motion-normal) hover:w-56 hover:shadow-md focus-within:w-56 focus-within:shadow-md",
           chrome.rail,
         )}
@@ -185,7 +185,7 @@ export function AppShell({
           })}
         </ul>
         {railFooter ? (
-          <div className="shrink-0 overflow-hidden border-t border-border p-2">
+          <div className="shrink-0 overflow-hidden border-t border-border/40 p-2">
             {railFooter}
           </div>
         ) : null}
@@ -196,7 +196,7 @@ export function AppShell({
         data-testid="app-shell-mobile-header"
         className={cn(
           pos,
-          "inset-x-0 top-0 z-30 h-14 items-center justify-between gap-3 border-b border-border bg-background px-4",
+          "inset-x-0 top-0 z-30 h-14 items-center justify-between gap-3 border-b border-border/40 bg-surface px-4",
           chrome.mobileChrome,
         )}
       >
@@ -221,7 +221,7 @@ export function AppShell({
           <div
             data-testid="app-shell-desktop-header"
             className={cn(
-              "sticky top-0 z-20 h-12 items-center justify-end gap-3 border-b border-border bg-background px-6",
+              "sticky top-0 z-20 h-14 items-center justify-end gap-4 border-b border-border/40 bg-surface px-8",
               chrome.desktopHeader,
             )}
           >
@@ -229,7 +229,7 @@ export function AppShell({
             {headerEnd}
           </div>
         ) : null}
-        <main className="p-4 md:p-6">{children}</main>
+        <main className="p-5 md:p-10">{children}</main>
       </div>
 
       {/* Mobile bottom bar. */}
@@ -238,7 +238,7 @@ export function AppShell({
         data-testid="app-shell-bottom-bar"
         className={cn(
           pos,
-          "inset-x-0 bottom-0 z-30 h-16 items-stretch border-t border-border bg-background px-1",
+          "inset-x-0 bottom-0 z-30 h-16 items-stretch border-t border-border/40 bg-surface px-1",
           chrome.mobileChrome,
         )}
       >
@@ -345,7 +345,7 @@ export function AppShellSkeleton({
       aria-busy="true"
       data-testid="app-shell-skeleton"
       className={cn(
-        "bg-background-subtle",
+        "bg-background",
         container ? "relative h-full min-h-128 overflow-hidden" : "min-h-dvh",
         className,
       )}
@@ -353,7 +353,7 @@ export function AppShellSkeleton({
       <div
         className={cn(
           pos,
-          "inset-y-0 left-0 z-30 w-16 flex-col gap-2 border-r border-border bg-background p-3",
+          "inset-y-0 left-0 z-30 w-16 flex-col gap-2 border-r border-border/40 bg-surface p-3",
           chrome.rail,
         )}
       >
@@ -365,7 +365,7 @@ export function AppShellSkeleton({
       <div
         className={cn(
           pos,
-          "inset-x-0 top-0 z-30 h-14 items-center border-b border-border bg-background px-4",
+          "inset-x-0 top-0 z-30 h-14 items-center border-b border-border/40 bg-surface px-4",
           chrome.mobileChrome,
         )}
       >
@@ -377,7 +377,7 @@ export function AppShellSkeleton({
         tabIndex={0}
         className={cn(container ? "absolute inset-0 overflow-y-auto" : "min-h-dvh", chrome.content)}
       >
-        <div className="p-4 md:p-6">{children}</div>
+        <div className="p-5 md:p-10">{children}</div>
       </div>
     </div>
   );

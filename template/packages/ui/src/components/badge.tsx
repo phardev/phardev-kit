@@ -28,8 +28,8 @@ const VARIANTS: Record<BadgeVariant, string> = {
 };
 
 const SIZES = {
-  sm: "gap-1 px-1.5 py-0 text-xs leading-5",
-  md: "gap-1.5 px-2 py-0.5 text-sm",
+  sm: "gap-1 px-2 py-0 text-xs leading-5",
+  md: "gap-1.5 px-2.5 py-0.5 text-sm",
 } as const;
 
 export function Badge({
@@ -43,7 +43,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm font-medium",
+        "inline-flex items-center rounded-full font-medium",
         SIZES[size],
         VARIANTS[variant],
         className,

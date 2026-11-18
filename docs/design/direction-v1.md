@@ -224,3 +224,55 @@ Valider ou amender avant code :
 - [ ] Correctifs contraste + largeur menu + test axe en étape 2  
 
 **STOP** — aucune implémentation UI tant que cette direction n’est pas validée.
+
+---
+
+## 8. v1.1 « tactile et aéré »
+
+> **Statut : en attente de validation visuelle de Victor.** Les baselines d'étape 4 (`tests/ui-visual`) sont en pause et **ne sont pas régénérées** tant que ce restyle n'est pas validé.
+
+**Cette section remplace la densité Comptoir** (§2 : « densité & one-button » et la case « Densité = shell + listes Comptoir » du §7). Le pattern **one-button** (une action principale par écran, 4 états) est conservé ; seule la densité change : on passe d'une interface compacte à une interface **aérée et tactile**.
+
+### Principes
+
+| Sujet | Règle v1.1 |
+|---|---|
+| Espacement | Aéré partout : écarts de page `gap-6/8` (sections `gap-12`), contenu `p-5` mobile / `p-10` bureau, cartes `p-8`, champs `h-12`, lignes de liste hautes. Fin du `py-2` forcé sur les cellules. |
+| Surfaces | Page gris froid (`background`), cartes / tableaux / overlays **blancs** (`surface`), rayons **16–24** (`rounded-2xl` = 24 pour cartes, tableaux, dialogues, écrans de référence). |
+| Bordures | Presque aucune bordure dure sur cartes / tableaux / overlays : **ombres douces diffuses** (`--token-shadow-sm/md/lg`, premier calque = anneau 1 px à ~4 % d'opacité). Les champs gardent une bordure atténuée (`border/60`). |
+| Contrôles | **Pilule** : `Button` (`rounded-full`, icône ronde 44 px), `FilterChip`, `Tabs`, `Badge`, `Switch` (48×28), `SegmentedControl`, `Stepper`, champ de recherche (`rounded-full` + icône loupe). |
+| Rayons concentriques | `rayon intérieur = rayon extérieur − marge` (ex. menu `rounded-xl` 20 + `p-1` → items `rounded-lg` 16 ; carte 24 → éléments 16). |
+| Palette | **Inchangée** : `primary`, `primaryHover`, `primarySubtle`, `primaryFg`, `brandAccent` (Phardev oklch). Seuls `background` / `backgroundSubtle` / `surface` changent (gris froid ↔ blanc). |
+
+### Tokens
+
+- Rayons : `sm 10` · `md 14` · `lg 16` · `xl 20` · **`2xl 24`** (nouveau) · `full 9999` (`--token-radius-*`, `--radius-2xl` dans `@theme`).
+- Couleurs : `background ≈ oklch(0.962 0.005 250)`, `backgroundSubtle ≈ oklch(0.935 0.009 250)`, `surface = oklch(1 0 0)`.
+- Ombres douces : `--token-shadow-sm|md|lg` → utilitaires `shadow-sm|md|lg` (`styles.css`).
+- Mouvement : `--token-ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (ease-out marqué), durées 150 / 200 ms (< 300 ms), **press = `scale(0.97)`**, CSS uniquement (pas de framer-motion), kill-switch `prefers-reduced-motion` conservé.
+- Utilitaire `.ui-page-grid` : grille très légère sur le fond de page (utilisé par `/ui-lab`).
+
+### Composants
+
+- **Button** : pilule, ombre douce, `loading` (Spinner inline décoratif, `aria-busy`, pointeur et clic inertes, reste focusable).
+- **Card** : blanche, `rounded-2xl`, ombre douce, bordure transparente.
+- **Input** : plus arrondi (`rounded-xl`, pilule pour `type="search"` + loupe automatique), `leadingIcon` / `trailingIcon`, prop `shape`.
+- **Table** : `density?: "comfortable" | "compact"` — **`comfortable` par défaut** (lignes hautes, `px-6 py-6`), `compact` en **opt-in** ; `TableHead` / `TableCell` héritent par contexte React ; conteneur `rounded-2xl`, ombre douce, sans bordure dure.
+- **Switch** : pilule plus grande, thumb blanc avec ombre.
+- **Nouveaux** : `SegmentedControl` (radiogroup, tabindex itinérant, ←/→/↑/↓/Home/End, `testId` par segment), `Stepper` (− / valeur / +, contrôlé, `aria-disabled` aux bornes pour garder le focus), `Slider` (`@radix-ui/react-slider`, piste douce, pouce rond).
+- **Adoucis** : Dialog, Popover, DropdownMenu, Select, Combobox, DatePicker, Toast, Tabs, FilterChip, StatusBanner, AppShell (ombre douce + rayons plus grands, bordures atténuées).
+
+### `/ui-lab`
+
+Fond de page `ui-page-grid`, écarts `gap-6/8`, tableau confortable **et** compact côte à côte (onglet Composants), démos `SegmentedControl` / `Stepper` / `Slider` / champ de recherche avec icône / `Button loading`, barre d'outils des écrans en `SegmentedControl`, liste confortable par défaut (le compact reste dans le labo composants), tableau de bord aéré.
+
+### Skills appliqués
+
+- `emilkowalski/emil-design-eng` : press `scale(0.97)`, ease-out personnalisé, mouvement < 300 ms, CSS uniquement.
+- `jakubkrehel/make-interfaces-feel-better` : rayons concentriques, ombres douces plutôt que bordures dures, alignement optique, transitions CSS interruptibles.
+
+### À valider par Victor
+
+- [ ] Rendu visuel `/ui-lab` (composants + écrans) — gris froid / blanc, ombres, pilules
+- [ ] Densité « aérée » acceptable pour les listes métier (sinon `Table density="compact"` en opt-in)
+- [ ] Puis seulement : régénération des baselines `tests/ui-visual` (étape 4)
