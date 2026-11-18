@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Toute action de liste sans paginationSchema → échec (#34).
+ * Toute action de liste sans paginationSchema ni plafond max → échec (#34 / #43).
  * Heuristique : fichiers d'actions dont le nom ou le defineAction name
- * contient list/search/findMany, et le fichier n'appelle pas paginationSchema.
+ * contient list/search/findMany/index ; garde via paginationSchema() ou plafond maison.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -14,9 +14,17 @@ const ACTIONS_DIRS = [
   "packages/core/src/project",
 ];
 
+/** Constante / helper de plafond partagé (KIT-0016). */
+const SHARED_CAP =
+  /\b(?:MAX_PAGE_SIZE|maxPageSize|maxLimit|MAX_[A-Z0-9_]*(?:PAGE|LIMIT|TAKE)[A-Z0-9_]*)\b/;
+
+/** Champ limit/pageSize/take borné par `.max(...)`. */
+const FIELD_CAP =
+  /\b(?:limit|pageSize|page_size|take)\b[\s\S]{0,160}?\.max\s*\(/;
+
 /**
  * @param {string} dir
- * @param {string[]} acc
+ * @param {string[]} [acc]
  */
 function walkTs(dir, acc = []) {
   let entries;
@@ -36,6 +44,17 @@ function walkTs(dir, acc = []) {
 }
 
 /**
+ * Garde pagination : `paginationSchema()` ou plafond max maison / partagé.
+ * @param {string} src
+ */
+export function hasPaginationGuard(src) {
+  if (/paginationSchema\s*\(/.test(src)) return true;
+  if (SHARED_CAP.test(src)) return true;
+  if (FIELD_CAP.test(src)) return true;
+  return false;
+}
+
+/**
  * @param {string} src
  * @param {string} rel
  * @returns {string[]}
@@ -52,9 +71,9 @@ export function findListActionsWithoutPagination(src, rel) {
   const actionLooksList = nameMatches.some((n) => LIST_NAME.test(n));
   if (!fileLooksList && !actionLooksList) return violations;
 
-  if (!/paginationSchema\s*\(/.test(src)) {
+  if (!hasPaginationGuard(src)) {
     violations.push(
-      `${rel} — action de liste sans paginationSchema() (${nameMatches.join(", ") || "file"})`,
+      `${rel} — action de liste sans paginationSchema() ni plafond max (${nameMatches.join(", ") || "file"})`,
     );
   }
   return violations;
@@ -64,7 +83,6 @@ function main() {
   /** @type {string[]} */
   const files = [];
   for (const d of ACTIONS_DIRS) walkTs(join(ROOT, d), files);
-  // Also scan packages/core/src/project/*.ts that define actions
   const uniq = [...new Set(files)];
   /** @type {string[]} */
   const violations = [];

@@ -53,7 +53,7 @@
     ".kit/scripts/ci/github-repo-bootstrap.mjs": "4397af16063f3dc0d81b0dd76f1212775ced9a5910d4e35cf4504319f2a305e1",
     ".kit/scripts/ci/governance-policy.mjs": "1821b38a8e1fe1f84d14620ee11845ade859fd4b444fa58a50af135469c2bbef",
     ".kit/scripts/ci/guardrails.mjs": "1c1f4ff448167b94d07b21ad4636ae5de3627023eb20980bb4e57bbbd3eb6db1",
-    ".kit/scripts/ci/pagination-lint.mjs": "796d7ce0a7ae8ac67a41b9288942c439dcfeae63a9f6e55cd692126e5aaab4c9",
+    ".kit/scripts/ci/pagination-lint.mjs": "d87ab2ca4632f9b1f350bf771a73ae6565593d9aff51c120f40686b24267c322",
     ".kit/scripts/ci/reserved-check-names.mjs": "151af3f4551a574a60721c767beed1fd852f4dbbca9b8593fb6bdb9c58a16a5a",
     ".kit/scripts/ci/revue-ok.mjs": "14a998bc06ce72dae75490c1ba2586f34fc0a6124c1e315eaa095689f4eab814",
     ".kit/scripts/ci/risk-from-api.mjs": "500720953c5423fd0c948ac252b028b34748d821be4da6a920836c8c26f32daa",
