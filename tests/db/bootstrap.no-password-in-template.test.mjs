@@ -29,6 +29,11 @@ test("template has no LOGIN PASSWORD and no password literals in db bootstrap", 
   for (const file of files) {
     // Disposable harness may CREATE LOGIN roles at runtime (never in migrations).
     if (file.includes(`${join(".kit", "scripts", "db-test")}`)) continue;
+    // Vendor / exposés : docs de skills (ex. Supabase) peuvent citer l'anti-pattern
+    // « LOGIN PASSWORD » sans l'embarquer dans le bootstrap.
+    if (file.includes(`${join(".kit", "skills")}`)) continue;
+    if (file.includes(`${join(".cursor", "skills")}`)) continue;
+    if (file.includes(`${join(".claude", "skills")}`)) continue;
 
     const text = readFileSync(file, "utf8");
     if (/LOGIN\s+PASSWORD/i.test(text)) {
