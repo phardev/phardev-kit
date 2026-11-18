@@ -15,8 +15,13 @@ export type ProbeClientOptions = {
   fetch?: ProbeFetcher;
 };
 
+export type ProbeCallOptions = {
+  /** Outbox message id — send as Idempotency-Key when the provider supports it. */
+  idempotencyKey: string;
+};
+
 export type ProbeClient = {
-  ping: () => Promise<ProbeResponse>;
+  ping: (opts: ProbeCallOptions) => Promise<ProbeResponse>;
 };
 
 /** Typed HTTPS client — every response parsed with Zod. */
@@ -26,11 +31,21 @@ export function createProbeClient(opts: ProbeClientOptions): ProbeClient {
   const base = opts.baseUrl.replace(/\/$/, "");
 
   return {
-    async ping() {
+    async ping(call) {
       const raw = await withTimeout(
         (signal) =>
-          fetchFn(`${base}/ping`, { method: "GET", signal }).then((r) => {
-            if (!r.ok) throw new Error(`probe HTTP ${r.status}`);
+          fetchFn(`${base}/ping`, {
+            method: "GET",
+            signal,
+            headers: { "Idempotency-Key": call.idempotencyKey },
+          }).then((r) => {
+            if (!r.ok) {
+              throw Object.assign(new Error(`probe HTTP ${r.status}`), {
+                code: "HTTP_ERROR",
+                httpStatus: r.status,
+                name: "HttpError",
+              });
+            }
             return r.json();
           }),
         { ms: timeoutMs },

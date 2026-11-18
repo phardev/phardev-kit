@@ -38,6 +38,28 @@ test("body limit rejects oversized Content-Length", async () => {
   assert.equal(res.status, 413);
 });
 
+test("body limit rejects oversized stream without Content-Length", async () => {
+  const app = new Hono();
+  app.use("*", createBodyLimitMiddleware(10));
+  app.post("/x", async (c) => {
+    await c.req.text();
+    return c.text("ok");
+  });
+  const payload = "x".repeat(64);
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(payload));
+      controller.close();
+    },
+  });
+  const res = await app.request("http://localhost/x", {
+    method: "POST",
+    body: stream,
+    duplex: "half",
+  });
+  assert.equal(res.status, 413);
+});
+
 test("rate limit returns 429 after max", async () => {
   const app = new Hono();
   app.use("*", createRateLimitMiddleware({ max: 2, windowMs: 60_000 }));

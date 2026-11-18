@@ -14,10 +14,11 @@ test(
   "probe contract: fake and sandbox agree on shape",
   { skip: !enabled || !baseUrl },
   async () => {
+    const key = "contract-idempotency-key";
     const fake = createFakeProbeClient();
     const live = createProbeClient({ baseUrl, timeoutMs: 5_000 });
-    const a = await fake.ping();
-    const b = await live.ping();
+    const a = await fake.ping({ idempotencyKey: key });
+    const b = await live.ping({ idempotencyKey: key });
     assert.equal(typeof a.ok, "boolean");
     assert.equal(typeof b.ok, "boolean");
     assert.equal(typeof a.id, "string");

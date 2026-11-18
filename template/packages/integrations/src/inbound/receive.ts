@@ -6,7 +6,8 @@ import { toProviderDate } from "./parse-timestamp.ts";
 import { resolveSignatureHeader } from "./resolve-signature.ts";
 import { verifyHmacSha256 } from "./signature.ts";
 import {
-  isWebhookTimestampFresh,
+  assertWebhookTimestamp,
+  MissingTimestampError,
   StaleWebhookError,
 } from "./timestamp.ts";
 
@@ -19,14 +20,20 @@ export type ReceiveWebhookInput = {
   secret: string;
   providerTimestamp?: Date | number | string | null;
   toleranceSec: number;
+  /**
+   * When true, missing provider timestamp → MissingTimestampError.
+   * False only for providers that never send timestamps (document in fiche).
+   */
+  requiresTimestamp: boolean;
   orgId?: string | null;
 };
 
 export type ReceiveWebhookResult =
   | { status: "stored"; id: string }
-  | { status: "duplicate"; id: string };
+  | { status: "duplicate" };
 
 export { InvalidSignatureError } from "./errors.ts";
+export { MissingTimestampError, StaleWebhookError };
 
 /** Store encrypted raw body first (idempotent). INSERT-only ingest role. */
 export async function receiveWebhook(
@@ -43,14 +50,11 @@ export async function receiveWebhook(
   ) {
     throw new InvalidSignatureError();
   }
-  if (
-    !isWebhookTimestampFresh({
-      providerTimestamp: input.providerTimestamp,
-      toleranceSec: input.toleranceSec,
-    })
-  ) {
-    throw new StaleWebhookError();
-  }
+  assertWebhookTimestamp({
+    providerTimestamp: input.providerTimestamp,
+    toleranceSec: input.toleranceSec,
+    requiresTimestamp: input.requiresTimestamp,
+  });
 
   const id = uuidv7();
   const headers = whitelistInboundHeaders(input.headers);
@@ -82,7 +86,7 @@ export async function receiveWebhook(
     return { status: "stored", id };
   } catch (err) {
     if (isUniqueViolation(err)) {
-      return { status: "duplicate", id };
+      return { status: "duplicate" };
     }
     throw err;
   }

@@ -9,6 +9,7 @@ import { ENVELOPE_PREFIX } from "../../template/packages/db/src/crypto/envelope.
 import { testKeyProvider } from "../helpers/sinks-test.mjs";
 import {
   InvalidSignatureError,
+  MissingTimestampError,
   receiveWebhook,
   StaleWebhookError,
 } from "../../template/packages/integrations/src/index.ts";
@@ -64,9 +65,46 @@ test("invalid signature is rejected", async () => {
         headers: { "x-signature": "sha256=deadbeef" },
         secret: SECRET,
         toleranceSec: 300,
+        requiresTimestamp: true,
       }),
     (err) => err instanceof InvalidSignatureError,
   );
+});
+
+test("missing timestamp rejected when provider declares timestamp", async () => {
+  assert.ok(ingestSql);
+  await assert.rejects(
+    () =>
+      receiveWebhook(ingestSql, sensitive(), {
+        service: "probe",
+        externalEventKey: "evt-no-ts",
+        rawBody: BODY,
+        headers: { "x-signature": sign(BODY) },
+        signatureHeader: sign(BODY),
+        secret: SECRET,
+        providerTimestamp: null,
+        toleranceSec: 300,
+        requiresTimestamp: true,
+      }),
+    (err) => err instanceof MissingTimestampError,
+  );
+});
+
+test("missing timestamp allowed only when explicitly exempt", async () => {
+  assert.ok(ingestSql);
+  const key = "evt-exempt-ts";
+  const result = await receiveWebhook(ingestSql, sensitive(), {
+    service: "legacy-no-ts",
+    externalEventKey: key,
+    rawBody: BODY,
+    headers: { "x-signature": sign(BODY) },
+    signatureHeader: sign(BODY),
+    secret: SECRET,
+    providerTimestamp: null,
+    toleranceSec: 300,
+    requiresTimestamp: false,
+  });
+  assert.equal(result.status, "stored");
 });
 
 test("stale provider timestamp is rejected", async () => {
@@ -86,17 +124,20 @@ test("stale provider timestamp is rejected", async () => {
         secret: SECRET,
         providerTimestamp: old,
         toleranceSec: 60,
+        requiresTimestamp: true,
       }),
     (err) => err instanceof StaleWebhookError,
   );
 });
 
-test("webhook received twice is stored once; process once", async () => {
+test("webhook received twice is stored once; duplicate has no fake id", async () => {
   assert.ok(ingestSql && workerSql);
   const key = "evt-dup-1";
+  const now = Math.floor(Date.now() / 1000);
   const headers = {
     "x-signature": sign(BODY),
     "x-event-id": key,
+    "x-timestamp": String(now),
     authorization: "Bearer leak",
     cookie: "a=b",
   };
@@ -107,9 +148,12 @@ test("webhook received twice is stored once; process once", async () => {
     headers,
     signatureHeader: sign(BODY),
     secret: SECRET,
+    providerTimestamp: now,
     toleranceSec: 300,
+    requiresTimestamp: true,
   });
   assert.equal(first.status, "stored");
+  assert.ok("id" in first && first.id);
 
   const second = await receiveWebhook(ingestSql, sensitive(), {
     service: "probe",
@@ -118,9 +162,12 @@ test("webhook received twice is stored once; process once", async () => {
     headers,
     signatureHeader: sign(BODY),
     secret: SECRET,
+    providerTimestamp: now,
     toleranceSec: 300,
+    requiresTimestamp: true,
   });
   assert.equal(second.status, "duplicate");
+  assert.equal("id" in second, false);
 
   const count = await psqlAs(
     "worker",

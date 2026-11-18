@@ -7,10 +7,14 @@ export function toProviderDate(
     return Number.isNaN(value.getTime()) ? null : value;
   }
   if (typeof value === "number") {
-    return toProviderDate(value > 1e12 ? value : value * 1000);
+    const ms = value > 1e12 ? value : value * 1000;
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? null : d;
   }
   const n = Number(value);
-  if (Number.isFinite(n)) return toProviderDate(n);
+  if (Number.isFinite(n) && String(value).trim() !== "") {
+    return toProviderDate(n);
+  }
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 }

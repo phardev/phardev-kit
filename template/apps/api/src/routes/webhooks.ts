@@ -1,6 +1,7 @@
 import type { IngestFacade } from "@repo/integrations";
 import {
   InvalidSignatureError,
+  MissingTimestampError,
   StaleWebhookError,
 } from "@repo/integrations";
 import type { Hono } from "hono";
@@ -10,6 +11,11 @@ export type WebhookRouteOptions = {
   service: string;
   secret: string;
   toleranceSec: number;
+  /**
+   * When true, missing provider timestamp → 400.
+   * Set false only for providers that never send a timestamp (document in fiche).
+   */
+  requiresTimestamp: boolean;
 };
 
 /** Public webhook ingress — store raw first, process later (ADR-0022). */
@@ -45,14 +51,18 @@ export function mountWebhookRoute(
         secret: opts.secret,
         providerTimestamp,
         toleranceSec: opts.toleranceSec,
+        requiresTimestamp: opts.requiresTimestamp,
       });
-      return c.json(
-        { ok: true, status: result.status, id: result.id },
-        result.status === "duplicate" ? 200 : 202,
-      );
+      if (result.status === "duplicate") {
+        return c.json({ ok: true, status: "already_received" }, 200);
+      }
+      return c.json({ ok: true, status: "stored", id: result.id }, 202);
     } catch (err) {
       if (err instanceof InvalidSignatureError) {
         return c.json({ error: "Unauthorized" }, 401);
+      }
+      if (err instanceof MissingTimestampError) {
+        return c.json({ error: "Missing timestamp" }, 400);
       }
       if (err instanceof StaleWebhookError) {
         return c.json({ error: "Stale webhook" }, 400);

@@ -15,7 +15,8 @@
 - Codes : erreurs AWS SES (quota, identité non vérifiée, throttling)
 - Politique de retry : via outbox worker si l'envoi est enqueue ; appels sync auth (reset / invite) échouent immédiatement
 - File des échecs + alerte : outbox `dead` + log `outbox_dead`
-- Idempotence : à la charge de l'appelant (un send = un e-mail)
+- Idempotence : **SES v2 `SendEmail` n'accepte pas de clé d'idempotence** — l'adaptateur reçoit quand même `idempotencyKey` (= id outbox) mais ne peut pas la transmettre. Un message outbox = un envoi ; ne pas rejouer manuellement le même id.
+
 
 ## Planification
 

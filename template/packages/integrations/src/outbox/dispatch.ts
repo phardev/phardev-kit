@@ -1,5 +1,5 @@
 import type { SensitiveCrypto, Sql } from "@repo/db";
-import { sanitizeLastError } from "../last-error.ts";
+import { mapToSafeOutboxCode, sanitizeLastError } from "../last-error.ts";
 import { withTimeout, TimeoutError } from "../timeout.ts";
 import { isNonRetriable } from "./errors.ts";
 import {
@@ -14,6 +14,8 @@ export type OutboundHandler = (input: {
   operation: string;
   payload: unknown;
   signal: AbortSignal;
+  /** Outbox message id — pass to provider when it supports idempotency keys. */
+  idempotencyKey: string;
 }) => Promise<void>;
 
 export type DispatchOptions = {
@@ -53,6 +55,7 @@ export async function dispatchClaimedRow(
           operation: row.operation,
           payload,
           signal,
+          idempotencyKey: row.id,
         }),
       { ms: opts.timeoutMs },
     );
@@ -64,12 +67,13 @@ export async function dispatchClaimedRow(
     `;
     return "sent";
   } catch (err) {
-    const code =
+    const rawCode =
       err instanceof TimeoutError
         ? "EXTERNAL_TIMEOUT"
         : err instanceof Error && "code" in err
           ? String((err as { code: unknown }).code)
-          : "error";
+          : "UNKNOWN";
+    const code = mapToSafeOutboxCode(rawCode);
     const httpStatus =
       typeof err === "object" &&
       err !== null &&
@@ -79,7 +83,7 @@ export async function dispatchClaimedRow(
         : undefined;
     const sanitizeInput: Parameters<typeof sanitizeLastError>[0] = {
       code,
-      message: err instanceof Error ? err.message : String(err),
+      name: err instanceof Error ? err.name : "Error",
     };
     if (httpStatus !== undefined) sanitizeInput.httpStatus = httpStatus;
     const lastError = sanitizeLastError(sanitizeInput);

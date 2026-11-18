@@ -114,22 +114,30 @@ test("dispatch marks sent on success", async () => {
   assert.equal(status.trim(), "sent");
 });
 
-test("NonRetriableError moves row to dead with sanitized last_error", async () => {
+test("NonRetriableError: last_error and outbox_dead log never keep email/NIR", async () => {
   assert.ok(workerSql && keys);
   const id = "00000000-0000-7000-8000-00000000d0b2";
+  const email = "alice@example.com";
+  const nir = "1850175123456";
   await insertPending(id, { x: 1 });
   const sensitive = createSensitiveCrypto(keys, {
     reads: createSensitiveReadCollector(),
   });
+  /** @type {string[]} */
+  const deadLogs = [];
   const result = await dispatchClaimedRow(
     {
       sql: workerSql,
       sensitive,
       timeoutMs: 500,
+      onDead: (_row, error) => {
+        deadLogs.push(error);
+      },
       handlers: {
-        probe: async () => {
+        probe: async ({ idempotencyKey }) => {
+          assert.equal(idempotencyKey, id);
           throw new NonRetriableError(
-            'reject body={"email":"alice@example.com"}',
+            `reject body={"email":"${email}","nir":"${nir}"}`,
             { code: "PROVIDER_REJECT", httpStatus: 400 },
           );
         },
@@ -156,7 +164,11 @@ test("NonRetriableError moves row to dead with sanitized last_error", async () =
   assert.equal(status, "dead");
   assert.match(lastError, /PROVIDER_REJECT/);
   assert.match(lastError, /400/);
-  assert.ok(lastError.length <= 280);
+  assert.doesNotMatch(lastError, new RegExp(email.replace(".", "\\.")));
+  assert.doesNotMatch(lastError, new RegExp(nir));
+  assert.equal(deadLogs.length, 1);
+  assert.doesNotMatch(deadLogs[0], new RegExp(email.replace(".", "\\.")));
+  assert.doesNotMatch(deadLogs[0], new RegExp(nir));
 });
 
 test("timeout on external call leaves retry with EXTERNAL_TIMEOUT", async () => {

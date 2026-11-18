@@ -27,8 +27,10 @@ export type CreateIngestOptions = {
 
 export type IngestFacade = {
   receiveWebhook: (
-    input: Omit<ReceiveWebhookInput, "toleranceSec"> & {
+    input: Omit<ReceiveWebhookInput, "toleranceSec" | "requiresTimestamp"> & {
       toleranceSec?: number;
+      /** Default true — set false only for providers without timestamps (document in fiche). */
+      requiresTimestamp?: boolean;
     },
   ) => Promise<ReceiveWebhookResult>;
   close: () => Promise<void>;
@@ -68,6 +70,7 @@ export function createIngest(opts: CreateIngestOptions = {}): IngestFacade {
       return receiveWebhook(sql, sensitive, {
         ...input,
         toleranceSec: input.toleranceSec ?? 300,
+        requiresTimestamp: input.requiresTimestamp ?? true,
       });
     },
     async close() {

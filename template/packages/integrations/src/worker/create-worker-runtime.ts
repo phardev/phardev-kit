@@ -1,4 +1,5 @@
 import { createDb, type KeyProvider, type Sql } from "@repo/db";
+import { mapToSafeOutboxCode, sanitizeLastError } from "../last-error.ts";
 import type { OutboundHandler } from "../outbox/dispatch.ts";
 import { loadWorkerEnv } from "./env.ts";
 import { resolveWorkerKeyProvider } from "./key-provider.ts";
@@ -47,14 +48,28 @@ export function createWorkerRuntime(
   let tickChain: Promise<void> = Promise.resolve();
 
   const onDead = (r: { id: string; service: string }, error: string) => {
-    console.error(JSON.stringify({ alert: "outbox_dead", id: r.id, service: r.service, error }));
+    // `error` is already sanitizeLastError output (no message / PII).
+    console.error(
+      JSON.stringify({
+        alert: "outbox_dead",
+        id: r.id,
+        service: r.service,
+        error,
+      }),
+    );
     opts.onDead?.(r, error);
   };
 
   const tick = () =>
     runWorkerTick({
-      sql, keyProvider, handlers, bailInterval, batchSize, timeoutMs,
-      inboundRawRetentionDays, onDead,
+      sql,
+      keyProvider,
+      handlers,
+      bailInterval,
+      batchSize,
+      timeoutMs,
+      inboundRawRetentionDays,
+      onDead,
     });
 
   function scheduleNext(): void {
@@ -63,10 +78,20 @@ export function createWorkerRuntime(
       tickChain = tickChain
         .then(tick)
         .catch((err) => {
-          console.error(JSON.stringify({
-            alert: "worker_tick_error",
-            message: err instanceof Error ? err.message : String(err),
-          }));
+          const code =
+            err instanceof Error && "code" in err
+              ? mapToSafeOutboxCode(String((err as { code: unknown }).code))
+              : "UNKNOWN";
+          console.error(
+            JSON.stringify({
+              alert: "worker_tick_error",
+              name: err instanceof Error ? err.name : "Error",
+              code: sanitizeLastError({
+                code,
+                name: err instanceof Error ? err.name : "Error",
+              }),
+            }),
+          );
         })
         .finally(scheduleNext);
     }, pollIntervalMs);

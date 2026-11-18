@@ -75,6 +75,8 @@ export function createApiApp(
       service: "probe",
       secret: env.WEBHOOK_PROBE_SECRET,
       toleranceSec: env.WEBHOOK_TIMESTAMP_TOLERANCE_SEC,
+      // Probe declares a timestamp header — absence is refused.
+      requiresTimestamp: true,
     });
   }
 
