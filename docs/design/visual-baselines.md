@@ -29,12 +29,13 @@ Au-delà → le test échoue.
 
 ## Comparer (CI de PR — automatique)
 
-Le job `kit` de `kit-self-test.yml` exécute :
+Le job `kit` de `kit-self-test.yml` exécute (après `pnpm test`, DB encore up via `PHARDEV_SKIP_DB_TEST_DOWN=1`) :
 
 ```bash
 pnpm test:ui:visual
 ```
 
+Chromium = extraction de la même image Playwright que la génération.  
 **Jamais** `--update-snapshots` dans la CI de PR.
 
 ## Mettre à jour la baseline (volontaire — workflow manuel uniquement)

@@ -41,6 +41,10 @@ jobs:
     runs-on: ubuntu-24.04
     # Kit tests + /ui-lab visual baselines (~3 min) — room above 15.
     timeout-minutes: 25
+    env:
+      # CI owns db:test:up/down around the whole job — do not let pnpm test tear it down
+      # before Compare /ui-lab visual baselines.
+      PHARDEV_SKIP_DB_TEST_DOWN: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -66,8 +70,48 @@ jobs:
       - name: Install kit dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium --with-deps
+      - name: Install template workspace (apps/web + @repo/*)
+        run: |
+          set -euo pipefail
+          if [ ! -f template/package.json ]; then
+            cat > template/package.json <<'EOF'
+          {
+            "name": "phardev-kit-template",
+            "private": true,
+            "packageManager": "pnpm@9.15.9",
+            "scripts": { "lint": "turbo run lint", "typecheck": "turbo run typecheck" },
+            "devDependencies": {
+              "@types/node": "22.15.29",
+              "@types/react": "19.2.18",
+              "@types/react-dom": "19.2.3",
+              "eslint": "9.27.0",
+              "next": "16.4.6",
+              "react": "19.2.0",
+              "react-dom": "19.2.0",
+              "turbo": "2.5.3",
+              "typescript": "5.8.3"
+            }
+          }
+          EOF
+          fi
+          (cd template && pnpm install)
+          test -e template/node_modules/next
+          test -e template/apps/web/node_modules/@repo/ui \
+            -o -e template/node_modules/@repo/ui
+          test -e template/packages/auth/node_modules/@repo/db \
+            -o -e template/node_modules/@repo/db
+
+      - name: Extract Chromium from official Playwright image (pinned)
+        run: |
+          set -euo pipefail
+          # Same browsers as baseline generation — host `playwright install` can diverge.
+          BROWSERS_DIR="$RUNNER_TEMP/ms-playwright"
+          docker pull "$PLAYWRIGHT_IMAGE"
+          docker create --name pw-browsers "$PLAYWRIGHT_IMAGE"
+          rm -rf "$BROWSERS_DIR"
+          docker cp pw-browsers:/ms-playwright "$BROWSERS_DIR"
+          docker rm pw-browsers
+          echo "PLAYWRIGHT_BROWSERS_PATH=$BROWSERS_DIR" >> "$GITHUB_ENV"
 
       - name: Start disposable Postgres (pinned image)
         run: pnpm db:test:up
