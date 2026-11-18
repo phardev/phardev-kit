@@ -50,6 +50,16 @@ Chromium = extraction de la même image Playwright que la génération.
 Ne **pas** régénérer les PNG sur un Mac pour les committer : le rendu diverge (fonts / anti-aliasing).  
 `pnpm test:ui:visual:update` reste disponible pour le debug local uniquement — ce n’est **pas** la source de vérité.
 
+## Alignement Lot 7 (job `visual` des projets générés)
+
+Même contrat que `template/.github/workflows/ci.yml` → job `visual` :
+
+- génération des baselines **uniquement** en CI Linux (`workflow_dispatch`), jamais sur Mac ;
+- comparaison seule sur les PR ;
+- **une capture manquante compte comme une différence** (échec CI ; sur projet généré → label `captures-diff` + `revue-ok` requis).
+
+Les PNG `/ui-lab` du kit (`tests/ui-visual/__screenshots__/`) sont la référence design ; les PNG `e2e/**/snapshots*` des projets générés sont la référence produit.
+
 ## Port / prérequis (debug local)
 
 ```bash
