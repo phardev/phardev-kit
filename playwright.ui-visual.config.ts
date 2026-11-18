@@ -52,7 +52,9 @@ export default defineConfig({
   },
   projects: [{ name: "ui-lab" }],
   webServer: {
-    command: "node scripts/ui-visual-webserver.mjs",
+    // --import aliases: auth helpers import @repo/* before template/node_modules exists.
+    command:
+      "node --import ./scripts/register-repo-aliases.mjs scripts/ui-visual-webserver.mjs",
     url: `${BASE_URL}/ui-lab`,
     // Fresh server each run so the DB / env are the disposable ones.
     reuseExistingServer: false,

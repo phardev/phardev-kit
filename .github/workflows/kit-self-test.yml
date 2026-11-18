@@ -126,11 +126,29 @@ jobs:
       - name: Install template workspace (apps/web + @repo/*)
         run: |
           set -euo pipefail
-          node --input-type=module -e "
-            import { ensureWebDeps } from './tests/helpers/web-server.mjs';
-            ensureWebDeps();
-            console.log('template workspace ready');
-          "
+          # Do not import tests/helpers/web-server here — it pulls @repo/auth before install.
+          if [ ! -f template/package.json ]; then
+            cat > template/package.json <<'EOF'
+          {
+            "name": "phardev-kit-template",
+            "private": true,
+            "packageManager": "pnpm@9.15.9",
+            "scripts": { "lint": "turbo run lint", "typecheck": "turbo run typecheck" },
+            "devDependencies": {
+              "@types/node": "22.15.29",
+              "@types/react": "19.2.18",
+              "@types/react-dom": "19.2.3",
+              "eslint": "9.27.0",
+              "next": "16.4.6",
+              "react": "19.2.0",
+              "react-dom": "19.2.0",
+              "turbo": "2.5.3",
+              "typescript": "5.8.3"
+            }
+          }
+          EOF
+          fi
+          (cd template && pnpm install)
           test -e template/node_modules/@repo/db
           test -e template/node_modules/@repo/ui
           test -e template/node_modules/next
