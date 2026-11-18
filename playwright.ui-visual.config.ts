@@ -22,10 +22,11 @@ export default defineConfig({
   fullyParallel: true,
   // Never let a stray test.only reach CI.
   forbidOnly: Boolean(process.env.CI),
-  // CI update runs: a few tab-switch flakes under next-dev — retry once.
-  retries: process.env.CI ? 1 : 0,
-  // One worker: next-dev + View Transition toggles flake under parallel page loads.
+  retries: 0,
+  // One worker: three viewport tests share one next-dev (avoid parallel page storms).
   workers: 1,
+  // Hard cap — a hung next-dev must not burn the runner for hours.
+  globalTimeout: 20 * 60 * 1000,
   reporter: [
     ["list"],
     ["html", { open: "never", outputFolder: "tests/ui-visual/.report" }],
