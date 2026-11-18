@@ -123,6 +123,18 @@ jobs:
       - name: Install kit dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install template workspace (apps/web + @repo/*)
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "
+            import { ensureWebDeps } from './tests/helpers/web-server.mjs';
+            ensureWebDeps();
+            console.log('template workspace ready');
+          "
+          test -e template/node_modules/@repo/db
+          test -e template/node_modules/@repo/ui
+          test -e template/node_modules/next
+
       - name: Start disposable Postgres (pinned image)
         run: pnpm db:test:up
 

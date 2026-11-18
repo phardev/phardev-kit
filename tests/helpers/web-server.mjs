@@ -113,6 +113,13 @@ function ensureTemplatePackageJson() {
   );
 }
 
+/** Resolve `pnpm` even when spawnSync PATH lacks the action-setup shim. */
+function pnpmBin() {
+  const home = process.env.PNPM_HOME;
+  if (home && existsSync(join(home, "pnpm"))) return join(home, "pnpm");
+  return "pnpm";
+}
+
 /** pnpm install in template workspace so Turbopack finds a real next package. */
 export function ensureWebDeps() {
   ensureTemplatePackageJson();
@@ -130,7 +137,7 @@ export function ensureWebDeps() {
     }
   }
   // Always install — picks up new workspace packages (e.g. @repo/ui).
-  const result = spawnSync("pnpm", ["install"], {
+  const result = spawnSync(pnpmBin(), ["install"], {
     cwd: templateRoot,
     encoding: "utf8",
     env: process.env,
@@ -138,6 +145,12 @@ export function ensureWebDeps() {
   if (result.status !== 0) {
     throw new Error(
       `template pnpm install failed:\n${result.stdout}\n${result.stderr}`,
+    );
+  }
+  const dbPkg = join(templateRoot, "node_modules/@repo/db");
+  if (!existsSync(dbPkg)) {
+    throw new Error(
+      `template pnpm install left @repo/db unlinked (expected ${dbPkg})`,
     );
   }
 }
