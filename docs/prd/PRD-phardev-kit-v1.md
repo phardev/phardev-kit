@@ -25,12 +25,14 @@ Un kit unique, versionné, qui génère et met à jour chaque projet Phardev ave
 
 ## 3. Définition de « fini » pour la v1.0
 
-Le kit v1.0 est publié quand un **projet test généré depuis le kit** (multi-tenant, 2 rôles minimum, `web` + `api`) :
+Le kit **v1.0.0** est publié quand le **premier projet réel** généré depuis le kit a passé son **premier pré-audit sans finding critique ni élevé**.
 
-1. passe la grille de pré-audit **sans finding critique ni élevé** ;
-2. a une **CI de PR en moins de 10 minutes** (cible 3–5) ;
-3. se **déploie en une commande dans un compte AWS vierge** ;
-4. passe une **revue par un modèle d'un autre fournisseur** que celui qui l'a codé.
+Critères de qualité du kit (hors publication du tag) :
+
+1. pré-audit sans finding critique ni élevé (critère de publication ci-dessus) ;
+2. **CI de PR en moins de 10 minutes** (cible 3–5) ;
+3. ~~se déploie en une commande dans un compte AWS vierge~~ — **reporté au Lot 8** (voir Historique) ;
+4. passe une **revue par un modèle d'une autre famille de modèles** que celui qui l'a codé.
 
 ## 4. Utilisateurs
 
@@ -52,10 +54,10 @@ Le kit v1.0 est publié quand un **projet test généré depuis le kit** (multi-
 - Socle de sécurité en code (ADR-0006, 0007, 0008, 0012, 0014)
 - Stratégie de tests rapides (ADR-0015) et seed de perf (ADR-0016)
 - Moteur d'intégrations (outbox, webhooks, fakes)
-- CI de référence + bootstrap de compte AWS
+- CI de référence + bootstrap de compte AWS (déploiement « une commande » → Lot 8)
 - Design tokens + composants shadcn de base + pattern one-button
 - Skills externes figés (ADR-0028)
-- Projet test + validation des 4 critères
+- Validation v1.0 sur le **premier projet réel** (pas de projet test dédié)
 
 ### v1.1 — pendant le setup du projet client B (mobile + API) (S1–S2)
 
@@ -160,7 +162,7 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 - Workflows : PR (lint, typecheck, intégration, e2e smoke, gitleaks, osv-scanner, Semgrep, headers / CSP, check kit, calcul du niveau de risque, merge auto 🟢), nuit (suite complète, ZAP, Prowler, perf), release (`dev` → `main`, approbation, déploiement prod).
 - Actions épinglées par SHA, Renovate (dépendances + PR `copier update`).
 - `CODEOWNERS` généré pour les chemins 🔴.
-- Skill `pr-review` (nouveau chat, autre fournisseur) ; revue approfondie sur 🔴 (ADR-0018).
+- Skill `pr-review` (nouveau chat, autre famille de modèles) ; revue approfondie sur 🔴 (ADR-0018).
 
 **Critères** : une PR qui ne touche que `apps/web/components/` est mergée seule ; une PR qui touche `packages/db/migrations/` exige la revue de Victor.
 
@@ -170,8 +172,9 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 - Stack SST : Next.js (OpenNext), Hono / worker sur Fargate, RDS en sous-réseau privé, NAT + IP Elastic optionnel, WAF, KMS, S3 Object Lock, SSM, CloudWatch, sauvegardes 14 j.
 - Script de test de restauration mensuel.
 - Runbooks de référence.
+- **§3.3** : déploiement en une commande dans un compte AWS vierge (critère reporté depuis la définition de fini v1.0).
 
-**Critères** : déploiement en une commande dans un compte vierge ; `prod-ready` vert sur le projet test.
+**Critères** : déploiement en une commande dans un compte vierge ; `prod-ready` vert sur le premier projet réel.
 **Action humaine** : Victor crée l'Organization sandbox Phardev et valide chaque premier déploiement.
 
 ### Lot 9 — UI de base · 🟢
@@ -185,10 +188,8 @@ Chaque lot est découpé en issues avec le skill `to-issues`. Le niveau de risqu
 - Copier dans `.kit/skills/vendor/` la sélection de `docs/skills-catalog.md`, à un commit figé, après relecture.
 - Noter dans le catalogue le commit et la date de relecture.
 
-### Lot 11 — Projet test et validation · 🔴
-**Dépend de** : tous
-- Générer `phardev-kit-testbed` (2 tenants, 2 rôles, une intégration factice, un import).
-- Dérouler les 4 critères de §3, produire le rapport de pré-audit, corriger, publier **v1.0.0**.
+### Lot 11 — Projet test et validation · ~~🔴~~ (remplacé)
+**Remplacé** : pas de projet test dédié. La validation v1.0 se fait sur le **premier projet réel** généré depuis le kit ; **v1.0.0** est publiée après son premier pré-audit sans finding critique ni élevé. Le critère §3.3 (déploiement AWS) est porté par le **Lot 8**.
 
 ## 7. Arborescence d'un projet généré
 
@@ -226,7 +227,7 @@ mon-projet/
 | J4 | Lot 4, Lot 8 (+ action humaine AWS) |
 | J5 | Lots 5, 6, 10 |
 | J6 | Lot 7 |
-| J7 | Lot 11 → v1.0.0 |
+| J7 | (Lot 11 remplacé) → rc.1 ; v1.0.0 après pré-audit du 1er projet réel |
 
 ## 9. Questions ouvertes
 
@@ -243,3 +244,8 @@ mon-projet/
 | RLS qui dégrade la perf | budgets p95 sur seed volume réel dès le Lot 5 |
 | Agents qui contournent les garde-fous | détection CI de `@ts-ignore` / `.skip` / `eslint-disable`, revue 🔴 imposée |
 | Skills externes compromis | commit figé, relecture, éditeurs de confiance uniquement |
+
+## Historique
+
+- **2026-11-18** — Lot 11 remplacé : pas de projet test ; validation de la v1.0 sur le **premier projet réel** généré depuis le kit. Critère **§3.3** (déploiement AWS en une commande) reporté au **Lot 8**. Publication de **v1.0.0** quand ce projet aura passé son premier pré-audit **sans finding critique ni élevé**. Tag intermédiaire **v1.0.0-rc.1** = état du kit à cette date. (demande Victor)
+

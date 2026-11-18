@@ -48,6 +48,10 @@ Conserver les deux axes séparés ; ne pas fusionner ni reranker.
 4. **Conformité aux ADR cités** (KIT-NNNN dans `.kit/adr/` et ADR du projet dans `docs/adr/`).
 5. **Tests** : couvrent-ils ce que la PR prétend ? cas manquants évidents ?
 6. **Périmètre** : fichiers hors de ce que la PR / l'issue annonce.
+7. **Validation visuelle Victor (UI / baselines)** — si la PR touche l’UI ou les captures de référence, **signaler** (ne pas merger sans) :
+   - chemins typiques : `packages/ui/**`, `apps/web/**/ui-lab*`, tokens / thèmes CSS, `tests/ui-visual/**`, `tests/ui-visual/__screenshots__/**`, `docs/design/direction-v1.md`, `docs/design/visual-baselines.md`, workflow `ui-visual-baselines.yml` ;
+   - toute régénération de PNG (workflow manuel **UI visual baselines** / diff sous `__screenshots__/`) = **validation visuelle Victor obligatoire** avant merge (ADR-0021 Historique) ; les PNG doivent venir de la **CI Linux**, pas d’un Mac local ;
+   - dans le rapport : ajouter une ligne explicite « **Validation visuelle Victor** : requise | non applicable » ; si requise et absente du corps de PR / commentaires → gravité **bloquant**.
 
 ### 4. Rapport
 
@@ -93,6 +97,7 @@ C'est la **seule** écriture autorisée.
 4. ADR — …
 5. Tests — …
 6. Périmètre — …
+7. Validation visuelle Victor — requise | non applicable
 
 ### Problèmes
 | Fichier | Ligne | Gravité | Explication | Correction proposée |

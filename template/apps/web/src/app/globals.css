@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@repo/ui/styles.css";
+
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+html,
+body {
+  background: var(--token-color-background);
+  color: var(--token-color-foreground);
+  font-family: var(--token-font-sans);
+}

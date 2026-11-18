@@ -9,6 +9,41 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Fixed
+
+## [1.0.0-rc.1] — 2026-11-18
+
+### Added
+
+- **Lot 7 (KIT-0017 / KIT-0019, Closes #10 #34)** : CI de référence des projets générés — `ci.yml` (lint/schema, typecheck, knip, unit, intégration, e2e smoke, visual, gitleaks/osv/semgrep, shellcheck+anti-eval, kit-guards, budgets, pagination, guardrails) ; `governance.yml` (risk / revue-ok / automerge, `pull_request_target` anti-falsification) ; `nightly.yml` / `release.yml` (ZAP, Prowler, deploy désactivés Lot 8) ; `renovate.json` ; bootstrap GitHub (rulesets, labels, env prod, défaut `dev`) ; lint racine kit ; ADR-0017/0019 Historique (option B)
+- **Lot 9 Partie A (`apps/web`)** : Next.js **16.4.6** App Router, Better Auth via `packages/auth` (`createAppAuth`, allowlist `/api/auth/*`), `createProjectCore` + page démo, CSP nonce + en-têtes (F-01 / F-06), `proxy.ts` confort seulement
+- **Lot 9 Partie B (`packages/ui`)** : tokens sémantiques TypeScript → CSS/Tailwind, thèmes `default` + `example`, composants shadcn de base (button, input, label, card, dropdown-menu, popover), pattern **one-button** (4 états), lint anti-valeurs en dur, page `/ui-lab` (dev only) ; stub NativeWind v1.1
+- **ADR-0029** : écart CSP `style-src-attr 'unsafe-inline'` pour overlays Radix (scripts restent stricts)
+- **Lot 10 (KIT-0028)** : skills vendor figés sous `template/.kit/skills/vendor/` (Vercel, Supabase, Expo, AWS, Currents, Trail of Bits) ; `skill-creator` Anthropic en kit-only (`skills/kit/`) ; catalogue SHA / relecture / exclusions
+- **Lot 6 (KIT-0022, Closes #21)** : `@repo/integrations` — outbox transactionnelle, webhooks (signature / horodatage / idempotence / whitelist), worker (retries, dead, timeouts, purge), rôles `worker`/`ingest` ; modèle `_template` ; adaptateurs SES (`EmailSender`) et HIBP k-anonymity (`LeakedPasswordChecker`, timeout fail-open) branchés sur `createAppAuth` ; check CI des fiches `docs/integrations/<service>.md` ; skill Phardev `integration` ; apps `api` / `worker`
+- **Lot 5 (KIT-0015 / KIT-0016, Closes #14 #15)** : harnais DB `CREATE DATABASE … TEMPLATE` par fichier, Vitest unit/intégration, concurrence kit configurable, lint schéma money/index/hashedToken, outils perf (seed volume, EXPLAIN, N+1, p95 nuit, k6), Playwright e2e (`storageState` via API auth, `@smoke`, `--only-changed`, sharding `PW_SHARD`, axe WCAG AA, captures 375/768/1440, `webServer` next build+start)
+- **AUTH_COOKIE_SECURE=0** : cookies non Secure pour e2e HTTP localhost uniquement (défaut Secure)
+- Revue PR #32 : Playwright `reuseExistingServer: false` + port 3100 ; `db:test:down` auto en fin de `pnpm test` ; mdp e2e aléatoire ; seed modèle `dbTest.modelSeed` ; timeout generate 10 min
+- **Récolte kit** : tests locaux = lint + typecheck + packages touchés (≤ 2 workers) ; suite / generate / Next / e2e = CI (AGENTS-core, start-issue, ADR-0015) ; revue une seule passe + issues différées (ADR-0019, pr-review, Closes #17) ; modèle fixe coding / autre famille pour revue (ADR-0018) ; pr-review distingue repo kit vs projet généré (Closes #23)
+- **`pnpm ui:preview`** : génère un projet d’essai temporaire, `.env.local` jetable, DB de test + `next dev` pour ouvrir `/ui-lab` en local
+- **Garde-fous ESLint** : `no-restricted-syntax` fusionné par zone (F-02 + `sql.unsafe`/`sql.raw` + tokens) ; matrice de fixtures anti-écrasement flat-config
+- **UI lab / tokens** : `@theme` mappe vers `--token-*` (plus de self-ref) ; CSP `unsafe-eval` seulement en `next dev` (ADR-0029) ; test Playwright `getComputedStyle` vs tokens (default + example)
+- **Design direction v1** : `docs/design/direction-v1.md` + captures Comptoir ; skills vendor `frontend-design` (Anthropic) + `web-design-guidelines` (Vercel) figés KIT-0028
+- **Lot 9 UI — étape 2** : tokens **Phardev oklch** (vocabulaire monorepo `background` / `foreground` / `primary*` / `*Muted` / `ring` / `overlay`, rayons 6/8/12/16, échelle 4px, durées de motion), thème `example` = override `primary*` uniquement, **Geist** via `next/font` (`geist`), jeu complet de composants `@repo/ui` (button, input, textarea, checkbox, switch, radio-group, select, combobox, dropdown-menu, popover, dialog, tabs, tooltip, table, toast, badge, avatar, card, skeleton, spinner, progress-bar, status-banner, password-input, filter-chip, separator, form-field-error), **DatePicker + DateRangePicker** (ISO `YYYY-MM-DD`, jours FR), `EmptyState` (pattern one-button, `OneButton` en enveloppe), animations **CSS uniquement** (pas de framer-motion), menu déroulant à largeur de contenu, contraste des badges / bannières, `/ui-lab` étendu à tous les composants ; tests `/ui-lab` via **axe Lot 5** (`@axe-core/playwright` WCAG AA) + clavier (Combobox, DropdownMenu, Dialog, DatePicker)
+
+- **Lot 9 UI — étape 3** : `AppShell` dans `@repo/ui` (rail d'icônes en bureau, en-tête + barre du bas + feuille « Plus » en mobile, `layout` auto/desktop/mobile, `positionMode` viewport/container, `onNavigate`, `AppShellSkeleton`, CSS uniquement) ; **écrans de référence** `/ui-lab` (onglet « Écrans de référence » : coquille, liste paginée, formulaire zod, import CSV fictif, pilotage) en 4 états (vide / chargement / prêt / erreur), données fictives, tokens uniquement ; tests axe WCAG AA (chaque écran × état), clavier formulaire/import, largeurs 375/768/1440
+- **Lot 9 UI — étape 3 (polish)** : **rail replié** corrigé (`AppShell` : `brandMark` + `brandLabel`, libellés/pied de rail rognés via `RAIL_LABEL_CLASS`, icônes centrées, info-bulles `Tooltip` sur chaque icône, `data-testid` `app-shell-brand-mark` / `app-shell-brand-label`) ; **motion CSS uniquement** (`css/motion.css` : `ui-fade-slide-in`, `ui-stagger-children`, `ui-crossfade`, View Transitions entre écrans du lab, scale+fade sur dialog / menu / popover, toast qui glisse du bas, ombre au survol des `Card`, kill-switch `prefers-reduced-motion` étendu à `animation: none` + View Transitions) ; **un clic** : action principale au même endroit sur chaque écran (en-tête bureau / barre collante mobile, `ScreenFrame.primaryAction`), actions de ligne au survol + ligne cliquable au clavier, import glisser-déposer sur toute la zone, toasts optimistes, **palette de commandes ⌘K / Ctrl+K** (`CommandPalette` dans `@repo/ui`) ; tests : palette (clavier + retour du focus), `prefers-reduced-motion`, rail replié 375/768/1440, action principale unique, lignes de liste, glisser-déposer
+- **Lot 9 UI — étape 4** : baselines Playwright `toHaveScreenshot` pour `/ui-lab` (composants + chaque écran × état × 375/768/1440, animations off, polices prêtes) ; **génération Linux** via workflow manuel `ui-visual-baselines` (image `mcr.microsoft.com/playwright:v1.56.1-jammy` figée, commit + artefact) ; comparaison seule dans la CI de PR (`pnpm test:ui:visual`, jamais `--update-snapshots`) ; doc `docs/design/visual-baselines.md` ; Historique ADR-0021 (v1.1 + validation visuelle Victor) ; skill `pr-review` signale les PR UI/baseline
+- **Lot 9 UI — v1.1 « tactile et aéré »** (validée visuellement par Victor) : restyle `@repo/ui` en conservant la palette Phardev (`primary*` / `brandAccent` inchangés) — page gris froid, surfaces blanches, rayons 10/14/16/20/**24**/full, ombres douces `--token-shadow-sm|md|lg` (presque plus de bordures dures), utilitaire `.ui-page-grid`, ease-out `cubic-bezier(0.23, 1, 0.32, 1)` + press `scale(0.97)` (CSS uniquement) ; `Button` pilule + `loading`, `Card` 24 px, `Input` (`leadingIcon` / `trailingIcon`, recherche en pilule), `Table` `density` **comfortable par défaut** / `compact` en opt-in (contexte), `Switch` pilule ; nouveaux `SegmentedControl`, `Stepper`, `Slider` (`@radix-ui/react-slider`) ; Dialog / Popover / Dropdown / Select / Toast / Tabs / FilterChip adoucis ; `/ui-lab` aéré (tableaux confortable + compact côte à côte, démos des nouveaux composants, barre d'outils en `SegmentedControl`) ; skills vendor `emilkowalski/emil-design-eng` + `jakubkrehel/make-interfaces-feel-better` ; docs `direction-v1.md` §8 (remplace la densité Comptoir) ; tests clavier + axe (SegmentedControl, Stepper, Slider, Button loading, densité de table)
+
+### Changed
+
+- **PRD** : Lot 11 remplacé — validation v1.0 sur le premier projet réel (pas de projet test) ; critère §3.3 (déploiement AWS) → Lot 8 ; **v1.0.0** après pré-audit sans finding critique ni élevé
+
 ## [0.3.0] — 2026-11-12
 
 ### Added
@@ -26,7 +61,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
-- ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre fournisseur ; pas de coût supplémentaire)
+- ADR-0018 / 0019 : Bugbot remplacé par le skill `pr-review` (nouveau chat, autre famille de modèles ; pas de coût supplémentaire)
 - CI kit : mot de passe DB de test généré (`openssl rand`), image Postgres figée (17.7 + digest), plus de service GHA hardcodé
 - `kit.lock` verrouille aussi `packages/core/src/engine/**` (socle core, ADR-0020) ; `project/**` reste libre
 
@@ -62,7 +97,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.1...HEAD
+[1.0.0-rc.1]: https://github.com/phardev/phardev-kit/compare/v0.3.0...v1.0.0-rc.1
 [0.3.0]: https://github.com/phardev/phardev-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/phardev/phardev-kit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phardev/phardev-kit/releases/tag/v0.1.0

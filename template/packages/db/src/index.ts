@@ -6,7 +6,16 @@ export {
 } from "./client.ts";
 export type { CreateDbOptions, Sql, TransactionSql } from "./client.ts";
 export { classify } from "./classification.ts";
-export { nullable, orgId, pkUuidV7, timestamps } from "./columns.ts";
+export {
+  allowFloat,
+  hashedToken,
+  justifiedIndex,
+  money,
+  nullable,
+  orgId,
+  pkUuidV7,
+  timestamps,
+} from "./columns.ts";
 export {
   defineSchemaTable,
   defineTable,
@@ -19,9 +28,13 @@ export {
 export { formatLintIssues, lintSchema } from "./lint-schema.ts";
 export {
   getClassification,
+  getFloatReason,
+  getIndexJustification,
+  getMoneyKind,
   getNullableReason,
   hasForceRls,
   isDefinedTable,
+  isHashedToken,
   isPkUuidV7,
   markForceRls,
   markPkUuidV7,
@@ -35,11 +48,14 @@ export {
   resetAppRolesForTests,
 } from "./roles.ts";
 export {
+  enableForceRls,
   enableRlsSql,
   forceRlsSql,
+  ingestInsertPolicy,
   requireForceRls,
   tenantIsolationPolicy,
   tenantOrgSql,
+  workerAllTenantsPolicy,
 } from "./rls.ts";
 export { requireDatabaseUrl } from "./require-database-url.ts";
 export { isTenantTable } from "./tenant-table.ts";
@@ -52,6 +68,7 @@ export { createLogger } from "./logger/create-logger.ts";
 export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
   analyticsSchema,
+  analyticsWorkerRun,
   appSchema,
   auditLog,
   auditSchema,
@@ -65,9 +82,13 @@ export {
   authVerification,
   authRateLimit,
   authLoginLockout,
+  externalRef,
   importSchema,
+  inboundEvent,
   organization,
+  outbox,
   refSchema,
+  syncCursor,
 } from "./schema.ts";
 export * as authTables from "./schemas/auth-tables.ts";
 export {

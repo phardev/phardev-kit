@@ -1,16 +1,25 @@
 /**
- * Resolve @repo/db and @repo/core to template sources when running kit tests.
+ * Resolve @repo/* packages to template sources when running kit tests.
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = (rel) => join(root, "template/packages", rel);
 
 /** @type {Record<string, string>} */
 const aliases = {
-  "@repo/db": join(root, "template/packages/db/src/index.ts"),
-  "@repo/core": join(root, "template/packages/core/src/index.ts"),
-  "@repo/auth": join(root, "template/packages/auth/src/index.ts"),
+  "@repo/db": pkg("db/src/index.ts"),
+  "@repo/core": pkg("core/src/index.ts"),
+  "@repo/core/project": pkg("core/src/project/index.ts"),
+  "@repo/auth": pkg("auth/src/index.ts"),
+  "@repo/ui": pkg("ui/src/index.ts"),
+  "@repo/integrations": pkg("integrations/src/index.ts"),
+  "@repo/integrations/worker": pkg("integrations/src/worker/index.ts"),
+  "@repo/integrations/ingest": pkg("integrations/src/ingest/create-ingest.ts"),
+  "@repo/integrations/hibp": pkg("integrations/hibp/index.ts"),
+  "@repo/integrations/ses": pkg("integrations/ses/index.ts"),
+  "@repo/integrations/_template": pkg("integrations/_template/index.ts"),
 };
 
 /**

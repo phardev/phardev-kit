@@ -22,10 +22,28 @@ test("Postgres image is pinned with minor + digest locally and in scripts", () =
     join(repoRoot, "docker-compose.db-test.yml"),
     "utf8",
   );
+  const templateCompose = readFileSync(
+    join(repoRoot, "template/docker-compose.db-test.yml"),
+    "utf8",
+  );
   const imageMod = readFileSync(
-    join(repoRoot, "scripts/postgres-image.mjs"),
+    join(repoRoot, "template/.kit/scripts/db-test/postgres-image.mjs"),
     "utf8",
   );
   assert.match(compose, /postgres:17\.\d+@sha256:[a-f0-9]{64}/);
+  assert.match(templateCompose, /postgres:17\.\d+@sha256:[a-f0-9]{64}/);
   assert.match(imageMod, /postgres:17\.\d+@sha256:[a-f0-9]{64}/);
+});
+
+test("test Postgres disables fsync, synchronous_commit, full_page_writes", () => {
+  for (const rel of [
+    "docker-compose.db-test.yml",
+    "template/docker-compose.db-test.yml",
+  ]) {
+    const compose = readFileSync(join(repoRoot, rel), "utf8");
+    assert.match(compose, /fsync=off/);
+    assert.match(compose, /synchronous_commit=off/);
+    assert.match(compose, /full_page_writes=off/);
+    assert.match(compose, /tmpfs:/);
+  }
 });

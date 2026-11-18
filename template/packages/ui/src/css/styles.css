@@ -1,0 +1,108 @@
+@import "./tokens.css";
+@import "./motion.css";
+
+/*
+ * Soft diffuse elevation (v1.1 « tactile et aéré »): layered, low-alpha, cool-tinted
+ * shadows replace hard borders on cards / tables / overlays. The first layer is a
+ * 1px ring at ~5% alpha so edges stay defined without a visible stroke.
+ */
+:root {
+  --token-shadow-ring: 0 0 0 1px oklch(0.25 0.02 250 / 0.05);
+  --token-shadow-sm:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.04), 0 1px 2px oklch(0.25 0.02 250 / 0.04),
+    0 4px 12px oklch(0.25 0.02 250 / 0.05);
+  --token-shadow-md:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.04), 0 2px 4px oklch(0.25 0.02 250 / 0.04),
+    0 10px 28px -4px oklch(0.25 0.02 250 / 0.1);
+  --token-shadow-lg:
+    0 0 0 1px oklch(0.25 0.02 250 / 0.05), 0 4px 8px oklch(0.25 0.02 250 / 0.05),
+    0 24px 56px -8px oklch(0.25 0.02 250 / 0.18);
+  /* Strong ease-out (Emil): responsive start, soft landing. UI motion stays < 300ms. */
+  --token-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --token-press-scale: 0.97;
+}
+
+/* Page grid utility — very light grid on the page background (decorative). */
+.ui-page-grid {
+  background-color: var(--token-color-background);
+  background-image:
+    linear-gradient(oklch(0.25 0.02 250 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.25 0.02 250 / 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/*
+ * Map Tailwind v4 theme keys → token values.
+ * Tokens use --token-* so utilities never self-reference (circular @theme bug).
+ */
+@theme inline {
+  --color-background: var(--token-color-background);
+  --color-background-subtle: var(--token-color-background-subtle);
+  --color-surface: var(--token-color-surface);
+  --color-border: var(--token-color-border);
+  --color-foreground: var(--token-color-foreground);
+  --color-foreground-muted: var(--token-color-foreground-muted);
+  --color-primary: var(--token-color-primary);
+  --color-primary-hover: var(--token-color-primary-hover);
+  --color-primary-subtle: var(--token-color-primary-subtle);
+  --color-primary-fg: var(--token-color-primary-fg);
+  --color-brand-accent: var(--token-color-brand-accent);
+  --color-success: var(--token-color-success);
+  --color-success-muted: var(--token-color-success-muted);
+  --color-warning: var(--token-color-warning);
+  --color-warning-muted: var(--token-color-warning-muted);
+  --color-destructive: var(--token-color-destructive);
+  --color-destructive-muted: var(--token-color-destructive-muted);
+  --color-info: var(--token-color-info);
+  --color-info-muted: var(--token-color-info-muted);
+  --color-ring: var(--token-color-ring);
+  --color-overlay: var(--token-color-overlay);
+  --spacing-1: var(--token-space-1);
+  --spacing-2: var(--token-space-2);
+  --spacing-3: var(--token-space-3);
+  --spacing-4: var(--token-space-4);
+  --spacing-5: var(--token-space-5);
+  --spacing-6: var(--token-space-6);
+  --spacing-8: var(--token-space-8);
+  --spacing-10: var(--token-space-10);
+  --spacing-12: var(--token-space-12);
+  --spacing-16: var(--token-space-16);
+  --radius-sm: var(--token-radius-sm);
+  --radius-md: var(--token-radius-md);
+  --radius-lg: var(--token-radius-lg);
+  --radius-xl: var(--token-radius-xl);
+  --radius-2xl: var(--token-radius-2xl);
+  --radius-full: var(--token-radius-full);
+  --font-sans: var(--token-font-sans);
+  --font-mono: var(--token-font-mono);
+  --text-sm: var(--token-font-size-sm);
+  --text-md: var(--token-font-size-md);
+  --text-lg: var(--token-font-size-lg);
+  --shadow-sm: var(--token-shadow-sm);
+  --shadow-md: var(--token-shadow-md);
+  --shadow-lg: var(--token-shadow-lg);
+  --ease-out-soft: var(--token-ease-out);
+  --default-transition-duration: var(--token-motion-normal);
+  --default-transition-timing-function: var(--token-ease-out);
+}
+
+/* Respect user motion preferences — CSS transitions only, no JS animation lib. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  /* No cross-screen View Transition animation either. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

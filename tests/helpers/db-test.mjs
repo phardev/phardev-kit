@@ -3,20 +3,47 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import {
+  DB_NAME,
   LOGIN,
-  composeFile,
-  connectionUrl,
+  connectionUrl as baseConnectionUrl,
+  getComposeFile,
   repoRoot,
   resolveTestPassword,
 } from "../../scripts/db-test-env.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export { LOGIN, connectionUrl, repoRoot, resolveTestPassword };
+export { LOGIN, repoRoot, resolveTestPassword };
 /** @deprecated */
 export const requireTestPassword = resolveTestPassword;
 
 /** Path to template tree (for password-scan tests). */
 export const templateRoot = resolve(__dirname, "../../template");
+
+/** @type {string | null} */
+let activeFileDb = null;
+
+/** @param {string} name */
+export function setActiveFileDb(name) {
+  activeFileDb = name;
+}
+
+export function clearActiveFileDb() {
+  activeFileDb = null;
+}
+
+export function getActiveDbName() {
+  return activeFileDb ?? process.env.PHARDEV_TEST_DB ?? DB_NAME;
+}
+
+/**
+ * Connection URL honoring the per-file cloned database when active.
+ * @param {string} user
+ * @param {string} [database]
+ * @param {string} [password]
+ */
+export function connectionUrl(user, database, password) {
+  return baseConnectionUrl(user, database ?? getActiveDbName(), password);
+}
 
 /** @type {import("postgres").Sql | null} */
 let superSql = null;
@@ -24,29 +51,22 @@ let superSql = null;
 function dockerDbRunning() {
   const result = spawnSync(
     "docker",
-    ["compose", "-f", composeFile, "ps", "-q", "db-test"],
+    ["compose", "-f", getComposeFile(), "ps", "-q", "db-test"],
     { cwd: repoRoot, encoding: "utf8" },
   );
   return result.status === 0 && Boolean(result.stdout?.trim());
 }
 
-/**
- * @param {unknown} value
- * @returns {string | null}
- */
+/** @param {unknown} value */
 function formatCell(value) {
   if (value === null || value === undefined) return "";
   if (typeof value === "boolean") return value ? "t" : "f";
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (typeof value === "bigint") return value.toString();
-  // Non-scalar (command artifacts from multi-statement) — drop the row.
   return null;
 }
 
-/**
- * @param {unknown} rows
- * @returns {string}
- */
+/** @param {unknown} rows */
 function formatSelectRows(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
   /** @type {string[]} */
@@ -68,31 +88,14 @@ function formatSelectRows(rows) {
   return lines.join("\n");
 }
 
-/**
- * Local disposable DB: docker exec (socket trust).
- * @param {string} sqlText
- * @returns {string}
- */
+/** @param {string} sqlText */
 function psqlSuperDocker(sqlText) {
   const result = spawnSync(
     "docker",
     [
-      "compose",
-      "-f",
-      composeFile,
-      "exec",
-      "-T",
-      "db-test",
-      "psql",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-q",
-      "-U",
-      "postgres",
-      "-d",
-      "phardev_kit_test",
-      "-t",
-      "-A",
+      "compose", "-f", getComposeFile(), "exec", "-T", "db-test",
+      "psql", "-v", "ON_ERROR_STOP=1", "-q",
+      "-U", "postgres", "-d", getActiveDbName(), "-t", "-A",
     ],
     {
       cwd: repoRoot,
@@ -126,7 +129,6 @@ function getSuperSql() {
 }
 
 /**
- * Run SQL as a LOGIN role over TCP (CI), with optional SET ROLE.
  * @param {string} login
  * @param {string | null} setRole
  * @param {string} sqlText
@@ -134,10 +136,7 @@ function getSuperSql() {
 async function tcpAsLogin(login, setRole, sqlText) {
   const sql = postgres(connectionUrl(login), { max: 1 });
   try {
-    if (setRole) {
-      await sql.unsafe(`SET ROLE ${setRole}`);
-    }
-    // simple: true — multi-statement DDL/DML in probe scripts (CI TCP).
+    if (setRole) await sql.unsafe(`SET ROLE ${setRole}`);
     const rows = await sql.unsafe(sqlText, [], { simple: true });
     return formatSelectRows(rows);
   } finally {
@@ -145,14 +144,9 @@ async function tcpAsLogin(login, setRole, sqlText) {
   }
 }
 
-/**
- * @param {string} sqlText
- * @returns {Promise<string>}
- */
+/** @param {string} sqlText */
 export async function psqlSuper(sqlText) {
-  if (dockerDbRunning()) {
-    return psqlSuperDocker(sqlText);
-  }
+  if (dockerDbRunning()) return psqlSuperDocker(sqlText);
 
   const trimmed = sqlText.trim();
   const authMatch = trimmed.match(
@@ -171,25 +165,43 @@ export async function psqlSuper(sqlText) {
   }
 
   const sql = getSuperSql();
-  // Multi-statement DDL (bootstrap probes): simple query protocol.
   const rows = await sql.unsafe(trimmed, [], { simple: true });
   return formatSelectRows(rows);
 }
 
-/** @typedef {"migrator"|"app"|"lecture"|"auth"} Carrier */
+/** @typedef {"migrator"|"app"|"lecture"|"auth"|"worker"|"ingest"} Carrier */
 
 /** @type {Record<Carrier, string>} */
-const ROLE_FOR = {
+export const ROLE_FOR = {
   migrator: "migrator",
   app: "app",
   lecture: "lecture",
   auth: "auth_svc",
+  worker: "worker",
+  ingest: "ingest",
 };
 
 /**
+ * postgres.js client as LOGIN carrier with SET ROLE (max 1 — role sticks).
  * @param {Carrier} carrier
- * @param {string} sqlText
+ * @param {{ prepare?: boolean }} [options]
  */
+export async function createCarrierDb(carrier, options = {}) {
+  const login = LOGIN[carrier];
+  const role = ROLE_FOR[carrier];
+  if (!login || !role) throw new Error(`unknown carrier: ${carrier}`);
+  const { createDb } = await import(
+    "../../template/packages/db/src/client.ts"
+  );
+  const sql = createDb(connectionUrl(login), {
+    max: 1,
+    prepare: options.prepare ?? true,
+  });
+  await sql.unsafe(`SET ROLE ${role}`);
+  return sql;
+}
+
+/** @param {Carrier} carrier @param {string} sqlText */
 export async function psqlAs(carrier, sqlText) {
   const login = LOGIN[carrier];
   const role = ROLE_FOR[carrier];
@@ -204,10 +216,7 @@ ${sqlText}
   return tcpAsLogin(login, role, sqlText);
 }
 
-/**
- * @param {Carrier} carrier
- * @param {string} sqlText
- */
+/** @param {Carrier} carrier @param {string} sqlText */
 export async function tryPsqlAs(carrier, sqlText) {
   try {
     const stdout = await psqlAs(carrier, sqlText);
@@ -221,19 +230,11 @@ export async function tryPsqlAs(carrier, sqlText) {
   }
 }
 
-/**
- * Align LOGIN role passwords with this process's resolved password (TCP clients).
- */
 export async function syncLoginPasswords() {
-  const password = resolveTestPassword();
-  const lit = `'${password.replaceAll("'", "''")}'`;
-  await psqlSuper(`
-ALTER ROLE ${LOGIN.migrator} WITH PASSWORD ${lit};
-ALTER ROLE ${LOGIN.app} WITH PASSWORD ${lit};
-ALTER ROLE ${LOGIN.lecture} WITH PASSWORD ${lit};
-ALTER ROLE ${LOGIN.auth} WITH PASSWORD ${lit};
-`);
-  return password;
+  const { syncLoginPasswords: sync } = await import(
+    "../../template/.kit/scripts/db-test/sync-logins.mjs"
+  );
+  return sync();
 }
 
 export async function closeDbHelpers() {

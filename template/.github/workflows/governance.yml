@@ -1,0 +1,161 @@
+# Gouvernance PR — pull_request_target + workflow_run (Lot 7 option B).
+#
+# Anti-falsification : checkout UNIQUEMENT la branche de base (défaut).
+# Fichiers / check « visual » lus via l'API — jamais le HEAD PR.
+#
+# Captures-diff : label posé par le job CI « visual » OU conclusion failure
+# du check-run « visual » sur le head SHA (risk-from-api.visualCheckFailed).
+#
+# Automerge : armé sur les events PR ; re-déclenché quand le workflow CI
+# se termine (workflow_run). Si des checks sont encore en cours,
+# `gh pr merge --squash --auto` arme l'automerge GitHub (attend le vert
+# + branche à jour) sans merger tout de suite.
+name: Governance
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  statuses: write
+
+concurrency:
+  group: governance-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  risk:
+    name: risk
+    # Job toujours exécuté sur pull_request_target (pas de skip if: pour un check requis).
+    # Sur workflow_run : sortie explicite « non applicable ».
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      level: ${{ steps.out.outputs.level }}
+      require_revue_ok: ${{ steps.out.outputs.require_revue_ok }}
+      allow_automerge: ${{ steps.out.outputs.allow_automerge }}
+      pr_number: ${{ steps.out.outputs.pr_number }}
+    steps:
+      - name: Checkout base branch only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Risk / skip explicite si workflow_run
+        id: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # Résoudre la PR depuis le head SHA du run CI.
+            pr="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')"
+            if [ -z "$pr" ]; then
+              echo "risk — workflow_run sans PR (push direct ?) ; succès explicite"
+              {
+                echo "level=green"
+                echo "require_revue_ok=false"
+                echo "allow_automerge=false"
+                echo "pr_number="
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "pr_number=$pr" >> "$GITHUB_OUTPUT"
+            export RISK_REPO="$REPO" RISK_PR="$pr" RISK_APPLY="1"
+            node .kit/scripts/ci/risk-from-api.mjs
+            exit 0
+          fi
+
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1" PR_ACTION="${{ github.event.action }}"
+          # Décision pure testée (governance-policy.shouldClearRevueOkOnSynchronize).
+          CLEAR="$(node --input-type=module -e "
+            import { shouldClearRevueOkOnSynchronize } from './.kit/scripts/ci/governance-policy.mjs';
+            process.stdout.write(shouldClearRevueOkOnSynchronize(process.env.PR_ACTION) ? '1' : '0');
+          ")"
+          if [ "$CLEAR" = "1" ]; then
+            gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" 2>/dev/null || echo "revue-ok déjà absent"
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto 2>/dev/null || echo "automerge déjà désarmé"
+          fi
+          # Anti-usurpation : workflows modifiés (API, pas d'exec HEAD) ne doivent
+          # pas déclarer risk / revue-ok / automerge hors governance.yml.
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER"
+          node .kit/scripts/ci/reserved-check-names.mjs pr-api
+          node .kit/scripts/ci/risk-from-api.mjs
+
+  revue-ok:
+    name: revue-ok
+    needs: [risk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout base branch only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Vérifier label revue-ok (auteur autorisé)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RISK_REPO: ${{ github.repository }}
+          RISK_PR: ${{ needs.risk.outputs.pr_number }}
+          REQUIRE_REVUE_OK: ${{ needs.risk.outputs.require_revue_ok == 'true' && '1' || '0' }}
+          REVUE_OK_LOGINS: ${{ vars.REVUE_OK_LOGINS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RISK_PR}" ]; then
+            echo "revue-ok — pas de PR (succès explicite)"
+            exit 0
+          fi
+          node .kit/scripts/ci/revue-ok.mjs
+
+  automerge:
+    name: automerge
+    needs: [risk, revue-ok]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Checkout base branch only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Automerge 🟢 (squash, branche à jour)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RISK_REPO: ${{ github.repository }}
+          RISK_PR: ${{ needs.risk.outputs.pr_number }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_ACTION: ${{ github.event.action || '' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RISK_PR}" ]; then
+            echo "automerge — pas de PR (succès explicite)"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$CI_CONCLUSION" != "success" ]; then
+            echo "automerge — CI non verte ($CI_CONCLUSION) ; pas d'armement"
+            exit 0
+          fi
+          node .kit/scripts/ci/automerge.mjs

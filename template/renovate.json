@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "timezone": "Europe/Paris",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "description": "Actions GitHub épinglées par digest (Lot 7 / ADR-0017)",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    },
+    {
+      "description": "Grouper les patchs npm non majeurs",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "npm non-major"
+    },
+    {
+      "description": "PR dédiée mise à jour kit (copier)",
+      "matchManagers": ["regex"],
+      "matchDepNames": ["phardev/phardev-kit"],
+      "commitMessageTopic": "copier update",
+      "labels": ["dependencies", "kit-update"]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Suivre le commit/tag kit dans .copier-answers.yml → PR copier update",
+      "fileMatch": ["^\\.copier-answers\\.yml$"],
+      "matchStrings": [
+        "_commit:\\s*['\"]?(?<currentDigest>[0-9a-f]{7,40}|v?[0-9]+\\.[0-9]+\\.[0-9]+)['\"]?"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "phardev/phardev-kit",
+      "currentValueTemplate": "{{#if currentDigest}}{{currentDigest}}{{/if}}"
+    }
+  ]
+}

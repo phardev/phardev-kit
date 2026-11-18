@@ -1,6 +1,6 @@
 ---
 name: start-issue
-description: "Démarre le travail sur une issue GitHub : vérifie ready-for-agent et les bloqueurs, lit l'issue + docs AGENTS-core, worktree Cursor ou branche feature/<num>-<slug>, lance implement-spec, lint/typecheck/tests locaux, ouvre la PR avec Closes #<n> (ne merge jamais), timebox, CR standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue. Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
+description: "Démarre le travail sur une issue GitHub : vérifie ready-for-agent et les bloqueurs, lit l'issue + docs AGENTS-core, worktree Cursor ou branche feature/<num>-<slug>, lance implement-spec, lint/typecheck/tests locaux (packages touchés, ≤2 workers), ouvre la PR avec Closes #<n> (ne merge jamais), timebox, CR standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue. Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
 ---
 
 # start-issue
@@ -32,6 +32,8 @@ Dans l'ordre (AGENTS-core) :
 
 ## 3. Implémenter
 
+Modèle de coding **fixe** (jamais « Auto ») — AGENTS-core / KIT-0018.
+
 Appeler le skill Pocock **`implement-spec`** pour cette issue (spec = corps de l'issue + critères).
 
 Respecter TDD sur `packages/core`, garde-fous, et les non négociables d'AGENTS-core.
@@ -42,9 +44,20 @@ Appliquer les **conditions d'arrêt** et la **timebox** d'AGENTS-core (3 tentati
 
 Zone 🔴 non prévue, contradiction glossaire/data-model, matrice, critère ambigu → s'arrêter et demander.
 
-## 5. Avant la PR
+## 5. Avant la PR (tests locaux)
 
-En local, sur les fichiers touchés : **lint + typecheck + tests** concernés. Corriger avant d'ouvrir la PR.
+En local, **uniquement** :
+
+- lint + typecheck + tests des **packages touchés** ;
+- **2 workers maximum**.
+
+**Ne pas** lancer en local : suite complète du monorepo, `generate-local`, builds Next, e2e — c'est le rôle de la **CI**. (KIT-0015)
+
+`generate-local` en local seulement pour **déboguer un échec de CI** lié au template.
+
+Jamais deux agents qui lancent des tests en même temps sur la même machine / le même checkout.
+
+Corriger les échecs locaux avant d'ouvrir ou de pousser la PR.
 
 ## 6. PR
 
@@ -55,6 +68,6 @@ Ouvrir la PR vers `dev` (brouillon puis ready si besoin). Corps / description : 
 Dans la PR, en **prose normale** :
 
 - **Fait**
-- **Testé**
+- **Testé** — vérifications locales légères + résultat de la CI
 - **Pas fait**
 - **Questions**

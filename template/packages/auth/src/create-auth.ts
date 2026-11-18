@@ -31,7 +31,6 @@ export type CreateAuthOptions = {
 /** Facade — `auth` kept structural (BA generics explode with plugins). */
 export type AuthFacade = {
   // Better Auth instance (plugins widen api); structural use in apps/tests.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   auth: any;
   authDb: AuthDb;
   env: AuthEnv;
@@ -56,7 +55,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
     localKeyProviderFromMasterKey(env.AUTH_FIELD_ENCRYPTION_KEY);
   const email = opts.email;
   const auth = betterAuth({
-    ...coreAuthOptions(env, kit, email, opts.events),
+    ...coreAuthOptions(env, kit, email, opts.events, opts.env ?? process.env),
     database: drizzleAdapter(authDb.db, {
       provider: "pg",
       schema: authDb.schema,

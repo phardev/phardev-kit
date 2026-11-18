@@ -6,6 +6,10 @@ import { mockDbNever, resetCoreTestRoles } from "../helpers/core-test.mjs";
 import { authTestEnv } from "../helpers/auth-test-env.mjs";
 import { recordingEvents, testKeyProvider } from "../helpers/sinks-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 afterEach(() => {
   resetCoreTestRoles();
 });

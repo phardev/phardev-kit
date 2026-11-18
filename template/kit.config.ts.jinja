@@ -47,6 +47,44 @@ export const kitConfig = {
     invitationExpiresSeconds: 60 * 60 * 48,
     twoFactorMaxFailedAttempts: 10,
   },
+
+  /**
+   * Disposable DB harness (KIT-0015).
+   * modelSeed: path relative to project root, run once on the migrated DB
+   * before CREATE DATABASE … TEMPLATE (empty = no seed).
+   */
+  dbTest: {
+    modelSeed: "" as string,
+  },
+
+  /**
+   * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
+   * p95 times: night only, with margin + streak before hard fail.
+   */
+  perf: {
+    seed: { pharmacies: 300, years: 2, labs: 20 },
+    /** Max SQL statements per defineAction (N+1 guard). */
+    maxQueriesPerAction: 20,
+    /** p95 budgets in ms, keyed by action name — projects fill critical paths. */
+    p95BudgetsMs: {} as Readonly<Record<string, number>>,
+    p95Margin: 1.2,
+    p95FailAfterNights: 2,
+  },
+
+  /**
+   * Intégrations / outbox / webhooks (KIT-0022 / Lot 6).
+   * Baisser un timeout ou une rétention = affaiblir un garde-fou.
+   */
+  integrations: {
+    defaultTimeoutMs: 5_000,
+    outboxMaxAttempts: 8,
+    /** Bail: processing older than this reverts to pending. */
+    outboxBailMs: 60_000,
+    /** Purge inbound raw_body after status=processed and this many days. */
+    inboundRawRetentionDays: 14,
+    /** Reject webhooks whose provider timestamp is older than this. */
+    webhookTimestampToleranceSec: 300,
+  },
 } as const;
 
 export type KitConfig = typeof kitConfig;

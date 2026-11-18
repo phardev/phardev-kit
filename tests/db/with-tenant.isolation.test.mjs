@@ -15,6 +15,10 @@ import {
   resetAppRolesForTests,
 } from "../../template/packages/db/src/roles.ts";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixtureSql = readFileSync(
   resolve(__dirname, "../fixtures/db/tenant_docs.sql"),

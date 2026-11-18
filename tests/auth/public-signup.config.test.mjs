@@ -7,6 +7,10 @@ import {
   syncLoginPasswords,
 } from "../helpers/db-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 /** @type {ReturnType<typeof createAuth> | null} */

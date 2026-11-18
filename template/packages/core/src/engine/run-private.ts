@@ -14,6 +14,7 @@ import {
   sensitiveMeta,
   writeActionAudit,
 } from "./action-audit.ts";
+import { enqueueOutbound } from "./enqueue-outbound.ts";
 import { assertInputSize } from "./input-size.ts";
 import { parseInput, parseOutput } from "./parse.ts";
 import { assertPermitted } from "./permissions.ts";
@@ -89,6 +90,8 @@ export async function runPrivateAction<
           tx,
           sensitiveReads,
           sensitive,
+          enqueueOutbound: (enqueueInput) =>
+            enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
         };
         return parseOutput(opts.output, await opts.handler(input, ctx));
       },

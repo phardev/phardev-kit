@@ -12,6 +12,10 @@ import {
 } from "../helpers/db-test.mjs";
 import { signedSessionCookieHeader } from "../helpers/sign-session-cookie.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 const OWNER = "00000000-0000-7000-8000-000000000601";

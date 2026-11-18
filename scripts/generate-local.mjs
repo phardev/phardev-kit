@@ -3,11 +3,17 @@
  * Replay the CI "generate" job locally for one or more app/hosting combos.
  * Usage: node scripts/generate-local.mjs
  */
+import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoRoot } from "./db-test-env.mjs";
+
+/** Same password for db:test:up → integration → e2e (matches CI GITHUB_ENV). */
+if (!process.env.PHARDEV_DB_TEST_PASSWORD) {
+  process.env.PHARDEV_DB_TEST_PASSWORD = randomBytes(24).toString("base64url");
+}
 
 const combos = [
   {
@@ -72,6 +78,21 @@ try {
     run(`${combo.name}/lint`, "pnpm", ["lint"], out);
     run(`${combo.name}/typecheck`, "pnpm", ["typecheck"], out);
     run(`${combo.name}/check-kit-lock`, "pnpm", ["check-kit-lock"], out);
+    run(
+      `${combo.name}/check-integrations-docs`,
+      "pnpm",
+      ["check-integrations-docs"],
+      out,
+    );
+    run(`${combo.name}/db:test:up`, "pnpm", ["db:test:up"], out);
+    try {
+      run(`${combo.name}/test:unit`, "pnpm", ["test:unit"], out);
+      run(`${combo.name}/test:integration`, "pnpm", ["test:integration"], out);
+      run(`${combo.name}/playwright-install`, "pnpm", ["exec", "playwright", "install", "chromium"], out);
+      run(`${combo.name}/test:e2e:smoke`, "pnpm", ["test:e2e:smoke"], out);
+    } finally {
+      run(`${combo.name}/db:test:down`, "pnpm", ["db:test:down"], out);
+    }
     console.log(`\nOK — ${combo.name}`);
   }
   console.log("\ngenerate-local — both combinations OK");

@@ -9,17 +9,21 @@ import {
   tryPsqlAs,
 } from "../helpers/db-test.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 resolveTestPassword();
 
 after(async () => {
   await closeDbHelpers();
 });
 
-test("carrier roles are NOLOGIN; app/auth_svc have no BYPASSRLS", async () => {
+test("carrier roles are NOLOGIN; app/auth_svc/worker/ingest have no BYPASSRLS", async () => {
   const rows = await psqlSuper(`
 SELECT rolname, rolcanlogin::text, rolbypassrls::text
 FROM pg_roles
-WHERE rolname IN ('migrator', 'app', 'lecture', 'auth_svc')
+WHERE rolname IN ('migrator', 'app', 'lecture', 'auth_svc', 'worker', 'ingest')
 ORDER BY rolname;
 `);
   const parsed = rows
@@ -37,8 +41,10 @@ ORDER BY rolname;
   assert.deepEqual(parsed, [
     { rolname: "app", rolcanlogin: "f", rolbypassrls: "f" },
     { rolname: "auth_svc", rolcanlogin: "f", rolbypassrls: "f" },
+    { rolname: "ingest", rolcanlogin: "f", rolbypassrls: "f" },
     { rolname: "lecture", rolcanlogin: "f", rolbypassrls: "f" },
     { rolname: "migrator", rolcanlogin: "f", rolbypassrls: "f" },
+    { rolname: "worker", rolcanlogin: "f", rolbypassrls: "f" },
   ]);
 });
 

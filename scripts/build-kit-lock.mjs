@@ -36,7 +36,7 @@ const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "0.3.0";
+const KIT_VERSION = "1.0.0-rc.1";
 
 /**
  * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
@@ -57,6 +57,12 @@ export const LOCKED_FILES = [
   ".kit/GLOSSARY-kit.md",
   ".github/CODEOWNERS",
   ".github/pull_request_template.md",
+  // Lot 7 — CI de référence (ADR-0020) : pas d'affaiblissement silencieux
+  ".github/workflows/ci.yml",
+  ".github/workflows/governance.yml",
+  ".github/workflows/nightly.yml",
+  ".github/workflows/release.yml",
+  "renovate.json",
 ];
 
 /**

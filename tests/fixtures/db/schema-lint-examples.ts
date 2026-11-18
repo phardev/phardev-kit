@@ -2,6 +2,8 @@
  * Example tables for schema-linter tests (kit fixtures only).
  */
 import {
+  doublePrecision,
+  index,
   integer,
   pgTable,
   smallint,
@@ -11,6 +13,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { classify } from "../../../template/packages/db/src/classification.ts";
 import {
+  allowFloat,
+  hashedToken,
+  justifiedIndex,
+  money,
   nullable,
   orgId,
   pkUuidV7,
@@ -191,4 +197,61 @@ export const tenantByOrganizationIdOk = requireForceRls(
     },
     () => [tenantIsolationPolicy()],
   ).enableRLS(),
+);
+
+/** money() cents — compliant. */
+export const moneyOk = defineTable("money_ok", {
+  id: pkUuidV7(),
+  amount_cents: money("amount_cents"),
+});
+
+/** Float amount without money()/allowFloat — fail. */
+export const moneyFloatBad = defineTable("money_float_bad", {
+  id: pkUuidV7(),
+  amount: classify.interne(doublePrecision("amount").notNull()),
+});
+
+/** real/double with allowFloat — ok. */
+export const floatJustifiedOk = defineTable("float_ok", {
+  id: pkUuidV7(),
+  score: allowFloat("ml embedding distance")(
+    classify.interne(doublePrecision("score").notNull()),
+  ),
+});
+
+/** hashedToken without expiry — fail. */
+export const tokenNoExpiry = defineTable("token_no_expiry", {
+  id: pkUuidV7(),
+  reset_token: hashedToken("reset_token"),
+});
+
+/** hashedToken + expires_at — ok. */
+export const tokenOk = defineTable("token_ok", {
+  id: pkUuidV7(),
+  reset_token: hashedToken("reset_token"),
+  expires_at: classify.interne(
+    timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  ),
+});
+
+/** Index without justification — fail. */
+export const indexUnjustified = defineTable(
+  "index_bad",
+  {
+    id: pkUuidV7(),
+    code: classify.interne(text("code").notNull()),
+  },
+  (t) => [index("index_bad_code_idx").on(t.code)],
+);
+
+/** Index with justification — ok. */
+export const indexOk = defineTable(
+  "index_ok",
+  {
+    id: pkUuidV7(),
+    code: classify.interne(text("code").notNull()),
+  },
+  (t) => [
+    justifiedIndex("lookup by code")(index("index_ok_code_idx").on(t.code)),
+  ],
 );

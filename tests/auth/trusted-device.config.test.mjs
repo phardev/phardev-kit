@@ -6,6 +6,10 @@ import {
 } from "../../template/packages/auth/src/index.ts";
 import { authTestEnv, createTestAuth } from "../helpers/auth-test-env.mjs";
 
+import { useFileDatabase } from "../helpers/file-db.mjs";
+
+useFileDatabase();
+
 test("allowTrustedDevice defaults to false", () => {
   assert.equal(defaultAuthKitConfig.allowTrustedDevice, false);
 });
