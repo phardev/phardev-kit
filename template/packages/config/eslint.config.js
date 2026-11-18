@@ -15,7 +15,7 @@ const sqlUnsafeMessage =
   "Do not use sql.unsafe / sql.raw — use parameterized queries only (injection guard)";
 
 const hardcodedTokenMessage =
-  "Use design tokens — no hardcoded hex/rgb/hsl or arbitrary px sizes (KIT-0021)";
+  "Use design tokens — no hardcoded hex/rgb/hsl/oklch, scale-[…], or arbitrary Tailwind values (KIT-0021)";
 
 /**
  * F-02 — ban casting/satisfies to VerifiedSession outside mint sites.
@@ -67,7 +67,15 @@ export const hardcodedTokenSyntaxSelectors = [
     message: hardcodedTokenMessage,
   },
   {
+    selector: "Literal[value=/oklch\\s*\\(/i]",
+    message: hardcodedTokenMessage,
+  },
+  {
     selector: "TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b/]",
+    message: hardcodedTokenMessage,
+  },
+  {
+    selector: "TemplateElement[value.raw=/oklch\\s*\\(/i]",
     message: hardcodedTokenMessage,
   },
   {
@@ -77,6 +85,23 @@ export const hardcodedTokenSyntaxSelectors = [
   },
   {
     selector: "Literal[value=/\\[[^\\]]*\\d+(?:px|rem|em)[^\\]]*\\]/]",
+    message: hardcodedTokenMessage,
+  },
+  // scale-[0.97] / arbitrary Tailwind bracket values (use --token-* instead)
+  {
+    selector: "Literal[value=/scale-\\[[^\\]]+\\]/]",
+    message: hardcodedTokenMessage,
+  },
+  {
+    selector: "TemplateElement[value.raw=/scale-\\[[^\\]]+\\]/]",
+    message: hardcodedTokenMessage,
+  },
+  {
+    selector: "Literal[value=/(?:^|[\\s\"'`])[\\w:-]*\\[[\\d.]+\\]/]",
+    message: hardcodedTokenMessage,
+  },
+  {
+    selector: "TemplateElement[value.raw=/(?:^|[\\s\"'`])[\\w:-]*\\[[\\d.]+\\]/]",
     message: hardcodedTokenMessage,
   },
 ];

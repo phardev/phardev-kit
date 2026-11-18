@@ -20,7 +20,7 @@ export type SliderProps = Omit<
 
 /**
  * Single-thumb slider (Radix, keyboard: ←/→/↑/↓ ±step, PageUp/Down ±10 steps, Home/End).
- * Soft track, round thumb, press = scale 0.97. Thumb hook: `<data-testid>-thumb`.
+ * Soft track, round thumb, press = --token-press-scale. Thumb hook: `<data-testid>-thumb`.
  */
 export function Slider({
   value,
@@ -56,7 +56,7 @@ export function Slider({
         className={cn(
           "block size-7 rounded-full bg-surface shadow-md ring-1 ring-foreground/10",
           "transition-[box-shadow,scale] duration-150 ease-(--token-ease-out)",
-          "active:scale-[0.97] motion-reduce:active:scale-100",
+          "active:scale-(--token-press-scale) motion-reduce:active:scale-100",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
           "disabled:pointer-events-none",
         )}

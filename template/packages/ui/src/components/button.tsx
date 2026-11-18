@@ -6,14 +6,14 @@ import { Spinner } from "./spinner.tsx";
 
 /**
  * Pill button (v1.1 « tactile et aéré »): soft diffuse shadow instead of hard borders,
- * press = scale 0.97 on the strong ease-out curve (interruptible CSS transition, no JS).
+ * press = scale(var(--token-press-scale)) on the strong ease-out curve (interruptible CSS, no JS).
  */
 export const buttonVariants = cva(
   [
     "inline-flex items-center justify-center rounded-full font-semibold select-none",
     "transition-[color,background-color,box-shadow,opacity,transform,scale] duration-150",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "active:scale-[0.97] motion-reduce:transform-none motion-reduce:active:scale-100",
+    "active:scale-(--token-press-scale) motion-reduce:transform-none motion-reduce:active:scale-100",
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-busy:pointer-events-none",
   ],

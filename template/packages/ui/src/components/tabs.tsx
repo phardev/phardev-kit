@@ -29,7 +29,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       className={cn(
         "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm font-medium text-foreground-muted",
-        "transition-[color,background-color,box-shadow] duration-150 hover:text-foreground active:scale-[0.97] motion-reduce:active:scale-100",
+        "transition-[color,background-color,box-shadow] duration-150 hover:text-foreground active:scale-(--token-press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
         "data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         "disabled:pointer-events-none disabled:opacity-50",

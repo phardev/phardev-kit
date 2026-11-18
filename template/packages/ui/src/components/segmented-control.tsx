@@ -119,7 +119,7 @@ export function SegmentedControl<T extends string = string>({
             className={cn(
               "inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap select-none",
               "transition-[color,background-color,box-shadow,scale] duration-150 ease-(--token-ease-out)",
-              "active:scale-[0.97] motion-reduce:active:scale-100",
+              "active:scale-(--token-press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
               "disabled:pointer-events-none disabled:opacity-50",
               SIZES[size],

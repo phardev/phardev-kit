@@ -17,7 +17,7 @@ export function Switch({ className, label, id, ...props }: SwitchProps) {
       id={switchId}
       className={cn(
         "peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-border",
-        "transition-[background-color,box-shadow,scale] duration-200 ease-(--token-ease-out) active:scale-[0.97] motion-reduce:active:scale-100",
+        "transition-[background-color,box-shadow,scale] duration-200 ease-(--token-ease-out) active:scale-(--token-press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[state=checked]:bg-primary",
         "disabled:cursor-not-allowed disabled:opacity-50",

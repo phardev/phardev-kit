@@ -19,24 +19,25 @@ test("example theme is a single-file brand swap", () => {
   assert.equal(exampleTheme.space[4], defaultTheme.space[4]);
 });
 
-test("example theme only overrides the primary family (not a dark theme)", () => {
+test("example theme only overrides primary* (refuse toute autre surcharge)", () => {
   const allowed = new Set([
     "primary",
     "primaryHover",
     "primarySubtle",
     "primaryFg",
-    "brandAccent",
-    "ring",
   ]);
-  for (const key of Object.keys(defaultTheme.color)) {
-    if (allowed.has(key)) continue;
-    assert.equal(
-      exampleTheme.color[key],
-      defaultTheme.color[key],
-      `example must not override color.${key}`,
+  const diffs = Object.keys(defaultTheme.color).filter(
+    (key) => exampleTheme.color[key] !== defaultTheme.color[key],
+  );
+  assert.ok(diffs.includes("primary"), "example must change primary");
+  for (const key of diffs) {
+    assert.ok(
+      allowed.has(key),
+      `example must not override color.${key} (hors primary*)`,
     );
   }
-  assert.equal(exampleTheme.color.background, defaultTheme.color.background);
+  assert.equal(exampleTheme.color.ring, defaultTheme.color.ring);
+  assert.equal(exampleTheme.color.brandAccent, defaultTheme.color.brandAccent);
 });
 
 test("default theme uses Phardev oklch tokens and the monorepo vocabulary", () => {
@@ -137,8 +138,26 @@ test("v1.1: styles.css exposes radius-2xl, soft shadows, strong ease-out, page g
     assert.match(styles, new RegExp(`--shadow-${size}:\\s*var\\(--token-shadow-${size}\\)`));
   }
   assert.match(styles, /--token-ease-out:\s*cubic-bezier\(0\.23, 1, 0\.32, 1\)/);
+  assert.match(styles, /--token-press-scale:\s*0\.97/);
   assert.match(styles, /\.ui-page-grid\s*\{/);
   assert.match(motion, /var\(--token-ease-out\)/);
+});
+
+test("v1.1: composants utilisent --token-press-scale (pas scale-[0.97])", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+  const dir = join(root, "template/packages/ui/src/components");
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".tsx")) continue;
+    const src = readFileSync(join(dir, name), "utf8");
+    assert.doesNotMatch(
+      src,
+      /scale-\[\s*0\.97\s*\]/,
+      `${name} must use active:scale-(--token-press-scale)`,
+    );
+  }
 });
 
 test("themeToNativeWind is stubbed for v1.1", () => {

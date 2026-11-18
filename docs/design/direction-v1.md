@@ -229,7 +229,7 @@ Valider ou amender avant code :
 
 ## 8. v1.1 « tactile et aéré »
 
-> **Statut : en attente de validation visuelle de Victor.** Les baselines d'étape 4 (`tests/ui-visual`) sont en pause et **ne sont pas régénérées** tant que ce restyle n'est pas validé.
+> **Captures étape 4** : **63 PNG** générés en CI Linux (`tests/ui-visual/__screenshots__/`, `workflow_dispatch` — jamais sur Mac). Comparaison **active** sur les PR (`pnpm test:ui:visual`) ; une capture manquante = échec CI (aligné job `visual` Lot 7). **Validation visuelle Victor** : case ouverte ci-dessous — à cocher par Victor uniquement.
 
 **Cette section remplace la densité Comptoir** (§2 : « densité & one-button » et la case « Densité = shell + listes Comptoir » du §7). Le pattern **one-button** (une action principale par écran, 4 états) est conservé ; seule la densité change : on passe d'une interface compacte à une interface **aérée et tactile**.
 
@@ -249,7 +249,7 @@ Valider ou amender avant code :
 - Rayons : `sm 10` · `md 14` · `lg 16` · `xl 20` · **`2xl 24`** (nouveau) · `full 9999` (`--token-radius-*`, `--radius-2xl` dans `@theme`).
 - Couleurs : `background ≈ oklch(0.962 0.005 250)`, `backgroundSubtle ≈ oklch(0.935 0.009 250)`, `surface = oklch(1 0 0)`.
 - Ombres douces : `--token-shadow-sm|md|lg` → utilitaires `shadow-sm|md|lg` (`styles.css`).
-- Mouvement : `--token-ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (ease-out marqué), durées 150 / 200 ms (< 300 ms), **press = `scale(0.97)`**, CSS uniquement (pas de framer-motion), kill-switch `prefers-reduced-motion` conservé.
+- Mouvement : `--token-ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (ease-out marqué), durées 150 / 200 ms (< 300 ms), **press = `scale(var(--token-press-scale))`** (défaut `0.97`, jamais `scale-[0.97]` en dur), CSS uniquement (pas de framer-motion), kill-switch `prefers-reduced-motion` conservé.
 - Utilitaire `.ui-page-grid` : grille très légère sur le fond de page (utilisé par `/ui-lab`).
 
 ### Composants
@@ -273,6 +273,5 @@ Fond de page `ui-page-grid`, écarts `gap-6/8`, tableau confortable **et** compa
 
 ### À valider par Victor
 
-- [ ] Rendu visuel `/ui-lab` (composants + écrans) — gris froid / blanc, ombres, pilules
+- [ ] Validation visuelle Victor — rendu `/ui-lab` (composants + écrans) : gris froid / blanc, ombres, pilules
 - [ ] Densité « aérée » acceptable pour les listes métier (sinon `Table density="compact"` en opt-in)
-- [ ] Puis seulement : régénération des baselines `tests/ui-visual` (étape 4)
