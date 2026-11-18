@@ -243,7 +243,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm ci:pagination
+      - name: paginationSchema / plafond max
+        env:
+          GUARDRAILS_PR_BODY: ${{ github.event.pull_request.body }}
+        run: pnpm ci:pagination
 
   guardrails:
     name: guardrails
