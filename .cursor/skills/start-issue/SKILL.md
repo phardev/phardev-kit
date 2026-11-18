@@ -68,6 +68,6 @@ Ouvrir la PR vers `dev` (brouillon puis ready si besoin). Corps / description : 
 Dans la PR, en **prose normale** :
 
 - **Fait**
-- **Testé**
+- **Testé** — vérifications locales légères + résultat de la CI
 - **Pas fait**
 - **Questions**

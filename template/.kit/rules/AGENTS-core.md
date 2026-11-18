@@ -28,7 +28,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 - **Découper** un PRD / une spec en issues → skill `to-issues` (pas `to-tickets` seul).
 - **Travailler** une issue → skill `start-issue` (pas `implement-spec` seul).
-- **Relire** une PR → skill `pr-review` (pas `code-review` seul) ; **nouveau chat**, modèle d'un autre fournisseur que celui qui a codé. (KIT-0018)
+- **Relire** une PR → skill `pr-review` (pas `code-review` seul) ; **nouveau chat**, modèle d'une autre famille de modèles que celui qui a codé. (KIT-0018)
 
 (KIT-0019, KIT-0027)
 
@@ -44,7 +44,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 4. **TDD** — TDD sur `packages/core`. Tout bug corrigé commence par un test qui le reproduit. (KIT-0015, KIT-0027)
 
-5. **Tests locaux vs CI** — Avant un push, en local : **uniquement** lint + typecheck + tests des **packages touchés**, **2 workers maximum**. Suite complète, génération de projet (`generate-local`), builds Next et e2e : **uniquement dans la CI**. Jamais deux agents qui lancent des tests en même temps. `generate-local` en local seulement pour déboguer un échec de CI lié au template. (KIT-0015, KIT-0027)
+5. **Tests locaux vs CI** — Avant un push, en local : **uniquement** lint + typecheck + tests des **packages touchés**, **2 workers maximum**. Suite complète, génération de projet (`generate-local`), builds Next et e2e : **uniquement dans la CI**. Jamais deux agents qui lancent des tests en même temps. `generate-local` en local seulement pour déboguer un échec de CI lié au template. La boucle TDD (tests en mode watch sur le code en cours) reste la norme ; cette règle encadre le contrôle avant push. (KIT-0015, KIT-0027)
 
 6. **Garde-fous** — Ne jamais affaiblir un garde-fou (`@ts-ignore`, `eslint-disable`, `.skip`, suppression de test, `--no-verify`, baisse d'un seuil `kit.config.ts` ou d'un budget perf / temps) sans justification écrite. (KIT-0020, KIT-0027)
 
@@ -81,7 +81,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 17. **Compte rendu de session** — En fin de session, compte rendu standard **dans la PR** (pas dans des fichiers `docs/prompts/`), en **prose normale** même si `caveman` est actif :
     - **Fait**
-    - **Testé**
+    - **Testé** — vérifications locales légères + résultat de la CI
     - **Pas fait**
     - **Questions**
     (KIT-0019, KIT-0027)

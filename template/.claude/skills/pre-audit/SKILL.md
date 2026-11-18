@@ -35,13 +35,13 @@ Exactement l'un des trois : **conforme** | **non conforme** | **non vérifié �
 
 ### `revue-modele`
 
-Revue par un **modèle d'un autre fournisseur que celui qui a codé** (**obligatoire**, KIT-0025).
+Revue par un **modèle d'une autre famille de modèles que celui qui a codé** (**obligatoire**, KIT-0025).
 
 | Statut | Quand |
 |---|---|
 | **conforme** | revue externe faite **et** verdict OK |
 | **non conforme** | revue externe faite **et** finding / écart |
-| **non vérifié — revue externe non faite** | pas de revue par un modèle d'un autre fournisseur que celui qui a codé |
+| **non vérifié — revue externe non faite** | pas de revue par un modèle d'une autre famille de modèles que celui qui a codé |
 
 ### `humain`
 

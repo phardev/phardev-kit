@@ -30,5 +30,5 @@ Un modèle qui écrit et relit son propre code a les mêmes angles morts.
 
 ## Historique
 
-- **2026-11-18** — Récolte kit : modèle fixe pour coder (jamais Auto) ; relecture avec un modèle d'une autre famille ; `pr-review` distingue repo kit (`template/.kit/` normal) vs projet généré (Closes #23). (demande Victor)
+- **2026-11-18** — Récolte kit : modèle fixe pour coder (jamais Auto) ; relecture avec un modèle d'une autre famille. (demande Victor)
 - **2026-11-11** — remplacement de Bugbot, demande explicite de Victor (coût).
