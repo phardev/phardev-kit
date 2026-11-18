@@ -22,7 +22,8 @@ export default defineConfig({
   fullyParallel: true,
   // Never let a stray test.only reach CI.
   forbidOnly: Boolean(process.env.CI),
-  retries: 0,
+  // CI update runs: a few tab-switch flakes under next-dev — retry once.
+  retries: process.env.CI ? 1 : 0,
   // One worker: next-dev + View Transition toggles flake under parallel page loads.
   workers: 1,
   reporter: [

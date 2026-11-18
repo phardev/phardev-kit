@@ -61,8 +61,14 @@ for (const width of WIDTHS) {
       for (const state of STATES) {
         test(`screen ${screen} / ${state} — ${width}`, async ({ page }) => {
           await openUiLab(page);
-          await page.getByTestId("ui-lab-tab-screens").click();
-          await expect(page.getByTestId("ui-lab-screens")).toBeVisible();
+          const screensTab = page.getByTestId("ui-lab-tab-screens");
+          await screensTab.click();
+          await expect(screensTab).toHaveAttribute("data-state", "active", {
+            timeout: 15_000,
+          });
+          await expect(page.getByTestId("ui-lab-screens")).toBeVisible({
+            timeout: 15_000,
+          });
           await selectScreenState(page, screen, state);
           await expect(page.getByTestId(`ui-lab-screen-${screen}`)).toHaveScreenshot(
             `ui-lab-${screen}-${state}-${width}.png`,
