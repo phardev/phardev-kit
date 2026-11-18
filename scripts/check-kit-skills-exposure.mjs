@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fail if root `.cursor/skills/` / `.claude/skills/` diverge from
- * `template/.kit/skills/` (dogfooding check).
+ * `template/.kit/skills/` + `skills/kit/` (dogfooding check).
  *
  * Usage: node scripts/check-kit-skills-exposure.mjs
  */
@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   allSourcesOrThrow,
   collectSkillSources,
+  collectSkillsFromRoot,
   diffDirectories,
   EXPOSE_TARGETS,
   listExposedSkillNames,
@@ -18,23 +19,46 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const templateRoot = join(repoRoot, "template");
+const kitOnlySkillsRoot = join(repoRoot, "skills", "kit");
 
-function main() {
-  let failed = false;
-
+/**
+ * @returns {{ sources: Map<string, string>, errors: string[] }}
+ */
+function collectDogfoodSources() {
+  /** @type {string[]} */
+  const errors = [];
   const collected = collectSkillSources(templateRoot);
-  if (collected.errors.length > 0) {
-    for (const e of collected.errors) {
-      console.error(e);
-    }
-    failed = true;
-  }
+  errors.push(...collected.errors);
 
+  /** @type {Map<string, string>} */
   let sources;
   try {
     sources = allSourcesOrThrow(templateRoot);
   } catch {
     sources = new Map([...collected.kit, ...collected.local]);
+  }
+
+  const kitOnly = collectSkillsFromRoot(kitOnlySkillsRoot, "skills/kit");
+  errors.push(...kitOnly.errors);
+  for (const [name, abs] of kitOnly.skills) {
+    if (sources.has(name)) {
+      errors.push(
+        `skill kit-only "${name}" entre en conflit avec le template (${sources.get(name)})`,
+      );
+      continue;
+    }
+    sources.set(name, abs);
+  }
+
+  return { sources, errors };
+}
+
+function main() {
+  let failed = false;
+
+  const { sources, errors } = collectDogfoodSources();
+  for (const e of errors) {
+    console.error(e);
     failed = true;
   }
 
@@ -44,7 +68,7 @@ function main() {
       const src = sources.get(name);
       if (!src) {
         console.error(
-          `${target}/${name}: aucune source dans template/.kit/skills/`,
+          `${target}/${name}: aucune source dans template/.kit/skills/ ni skills/kit/`,
         );
         failed = true;
         continue;

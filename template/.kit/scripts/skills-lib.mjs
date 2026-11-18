@@ -3,6 +3,9 @@
  * Sources kit : `.kit/skills/{pocock,phardev,vendor/<éditeur>}/<skill>/`
  * Sources projet : `skills/local/<skill>/`
  * Exposition : `.cursor/skills/<skill>/` et `.claude/skills/<skill>/`
+ *
+ * Repo kit seulement : `skills/kit/{pocock,phardev,vendor/<éditeur>}/` — jamais
+ * embarqué dans les projets générés (ex. Anthropic skill-creator, KIT-0028).
  */
 import {
   cpSync,
@@ -39,6 +42,59 @@ export function listImmediateSubdirs(dir) {
 }
 
 /**
+ * Collecte pocock / phardev / vendor/<éditeur> sous une racine skills.
+ * @param {string} skillsRoot
+ * @param {string} originLabel  préfixe pour les messages d'erreur
+ * @returns {{ skills: Map<string, string>, errors: string[] }}
+ */
+export function collectSkillsFromRoot(skillsRoot, originLabel) {
+  /** @type {Map<string, string>} */
+  const skills = new Map();
+  /** @type {string[]} */
+  const errors = [];
+
+  /**
+   * @param {string} name
+   * @param {string} abs
+   * @param {string} origin
+   */
+  function add(name, abs, origin) {
+    if (skills.has(name)) {
+      errors.push(
+        `skill en double dans ${origin}: "${name}" (${skills.get(name)} et ${abs})`,
+      );
+      return;
+    }
+    skills.set(name, abs);
+  }
+
+  if (!isDir(skillsRoot)) {
+    return { skills, errors };
+  }
+
+  for (const bucket of ["pocock", "phardev"]) {
+    const bucketDir = join(skillsRoot, bucket);
+    for (const name of listImmediateSubdirs(bucketDir)) {
+      add(name, join(bucketDir, name), `${originLabel}/${bucket}`);
+    }
+  }
+
+  const vendorRoot = join(skillsRoot, "vendor");
+  for (const editor of listImmediateSubdirs(vendorRoot)) {
+    const editorDir = join(vendorRoot, editor);
+    for (const name of listImmediateSubdirs(editorDir)) {
+      add(
+        name,
+        join(editorDir, name),
+        `${originLabel}/vendor/${editor}`,
+      );
+    }
+  }
+
+  return { skills, errors };
+}
+
+/**
  * @param {string} projectRoot
  * @returns {{ kit: Map<string, string>, local: Map<string, string>, errors: string[] }}
  */
@@ -50,41 +106,24 @@ export function collectSkillSources(projectRoot) {
   /** @type {string[]} */
   const errors = [];
 
-  /**
-   * @param {Map<string, string>} into
-   * @param {string} name
-   * @param {string} abs
-   * @param {string} origin
-   */
-  function add(into, name, abs, origin) {
-    if (into.has(name)) {
-      errors.push(
-        `skill en double dans ${origin}: "${name}" (${into.get(name)} et ${abs})`,
-      );
-      return;
-    }
-    into.set(name, abs);
-  }
-
-  const skillsRoot = join(projectRoot, ".kit", "skills");
-  for (const bucket of ["pocock", "phardev"]) {
-    const bucketDir = join(skillsRoot, bucket);
-    for (const name of listImmediateSubdirs(bucketDir)) {
-      add(kit, name, join(bucketDir, name), `.kit/skills/${bucket}`);
-    }
-  }
-
-  const vendorRoot = join(skillsRoot, "vendor");
-  for (const editor of listImmediateSubdirs(vendorRoot)) {
-    const editorDir = join(vendorRoot, editor);
-    for (const name of listImmediateSubdirs(editorDir)) {
-      add(kit, name, join(editorDir, name), `.kit/skills/vendor/${editor}`);
-    }
+  const fromKit = collectSkillsFromRoot(
+    join(projectRoot, ".kit", "skills"),
+    ".kit/skills",
+  );
+  errors.push(...fromKit.errors);
+  for (const [name, abs] of fromKit.skills) {
+    kit.set(name, abs);
   }
 
   const localRoot = join(projectRoot, "skills", "local");
   for (const name of listImmediateSubdirs(localRoot)) {
-    add(local, name, join(localRoot, name), "skills/local");
+    if (local.has(name)) {
+      errors.push(
+        `skill en double dans skills/local: "${name}" (${local.get(name)} et ${join(localRoot, name)})`,
+      );
+      continue;
+    }
+    local.set(name, join(localRoot, name));
   }
 
   for (const name of local.keys()) {

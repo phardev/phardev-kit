@@ -61,16 +61,19 @@ Commit figé (tous) : `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` · Relu le : **
 
 ## 2. Skills externes sélectionnés
 
+Emplacement template : `template/.kit/skills/vendor/<éditeur>/` (embarqué dans les projets générés).
+Exception kit-only : `skills/kit/vendor/<éditeur>/` — exposé en dogfood dans ce repo seulement, **jamais** dans le template.
+
 | Éditeur | Source | Skills retenus | Exclus | Pourquoi | Commit figé | Relu le |
 |---|---|---|---|---|---|---|
-| Vercel | `github.com/vercel-labs/agent-skills` | `vercel-react-best-practices`, `web-design-guidelines`, `vercel-composition-patterns` ; **v1.1** : `vercel-react-native-skills` | `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`, `vercel-deploy-claimable` | perf / composition / a11y UI ; RN pour mobile ; prod = AWS (ADR-0009) | | |
-| Anthropic | `github.com/anthropics/skills` | `frontend-design`, `skill-creator` | le reste | design non générique ; écrire et tester nos skills | | |
-| Supabase | `github.com/supabase/agent-skills` | `supabase-postgres-best-practices` | notes propres à Supabase | requêtes, connexions, RLS, schéma, verrous | | |
-| Better Auth | `github.com/better-auth/skills` | pack officiel | — | bonnes pratiques de la brique d'auth (ADR-0006) | | |
-| Expo | `github.com/expo/skills` | `expo-overview`, `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-upgrade`, `eas-app-stores`, `eas-update`, `eas-workflows` | `eas-hosting` | publication, OTA, signature (ADR-0026) — **v1.1** | | |
-| AWS | `github.com/aws/agent-toolkit-for-aws` | sélection : IAM, déploiement serverless, RDS, dépannage CloudFormation | services non utilisés | procédures testées, erreurs courantes | | |
-| Currents | `github.com/currents-dev/playwright-best-practices-skill` | `playwright-best-practices` | — | tests fiables, flaky, sharding (ADR-0015) | | |
-| Trail of Bits | `github.com/trailofbits/skills` | `differential-review`, `insecure-defaults`, `sharp-edges`, `supply-chain-risk-auditor`, `static-analysis`, `agentic-actions-auditor`, `property-based-testing`, `second-opinion` | smart contracts, C/C++, Rust, reverse, malware | revue de sécurité ; `insecure-defaults` vise les fallbacks type BE-06 ; audit des workflows GitHub Actions | | |
+| Vercel | `github.com/vercel-labs/agent-skills` | `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-native-skills` | `deploy-to-vercel`, `vercel-cli-with-tokens`, `vercel-optimize`, `vercel-deploy-claimable` ; **`web-design-guidelines`** (Lot 10 : déjà PR #31 / exception design) | perf / composition ; RN pour mobile ; prod = AWS (ADR-0009) | `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62` | **2026-11-18** |
+| Anthropic | `github.com/anthropics/skills` | `skill-creator` (**kit-only** : `skills/kit/vendor/anthropic/`, avec scripts) | le reste ; **`frontend-design`** (Lot 10 : déjà PR #31 / exception design) | écrire et tester les skills du kit ; pas dans les projets cédés | `e4bb5d960d87126ff3b3a8af1a104b7db67560ba` | **2026-11-18** |
+| Supabase | `github.com/supabase/agent-skills` | `supabase-postgres-best-practices` | notes / skill `supabase` propres à la plateforme | requêtes, connexions, RLS, schéma, verrous | `c9be0e931b7930f7d02126d04774d904c381e7d7` | **2026-11-18** |
+| Better Auth | `github.com/better-auth/skills` | — | **pack entier exclu** | **aucune licence** publiée (tous droits réservés par défaut) — risque pour projets cédés ; **à revérifier** si une licence apparaît | `20c9e88a5c007461a703f1c213572b073196113e` (relevé) | **2026-11-18** |
+| Expo | `github.com/expo/skills` | `expo-overview`, `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-upgrade`, `eas-app-stores`, `eas-update`, `eas-workflows` | `eas-hosting` | publication, OTA, signature (ADR-0026) — **v1.1** ; `eas-workflows` inclut `scripts/fetch.js` (doc) | `dfdebcc6c4c1bf7a9471cefd6b6f39c7ba6c884d` | **2026-11-18** |
+| AWS | `github.com/aws/agent-toolkit-for-aws` | `aws-iam`, `aws-serverless`, `aws-database`, `aws-cloudformation` | autres services / `aws-deployment` (CodePipeline) | IAM, serverless, RDS (via database), dépannage CloudFormation | `f361f552612dbeedc9583ac467fbc697cea7c32a` | **2026-11-18** |
+| Currents | `github.com/currents-dev/playwright-best-practices-skill` | `playwright-best-practices` | — | tests fiables, flaky, sharding (ADR-0015) | `0b75b5835a87de1fdd202ba965f3bc5a27738fdf` | **2026-11-18** |
+| Trail of Bits | `github.com/trailofbits/skills` | `differential-review`, `sharp-edges`, `agentic-actions-auditor`, `property-based-testing`, `second-opinion` | smart contracts, C/C++, Rust, reverse, malware ; **`supply-chain-risk-auditor`** (doublon osv-scanner, Lot 7) ; **`static-analysis`** / semgrep / codeql / sarif-parsing (Semgrep en CI, Lot 7) ; **`insecure-defaults`** (pas au format skill ; AGENTS-core + validation d'env + `pr-review`) | revue de sécurité ; audit workflows GitHub Actions | `149d7b21f4067765b82e67029730b42d228ef4b4` | **2026-11-18** |
 
 **Hors socle (éditeurs non officiels, ADR-0028)** — à évaluer pour le preset `site-public` : `coreyhaines31/marketingskills` (`copywriting`, `cro`, `marketing-psychology`), `thisisahsaniqbal/nextjs-seo-audit` (ou skill Phardev `seo`).
 
