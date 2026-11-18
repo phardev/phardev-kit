@@ -70,12 +70,14 @@ function parseQualifiedTable(
   qualifiedTable: string,
   fn: string,
 ): [string, string] {
-  if (!/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/i.test(qualifiedTable)) {
+  const m = /^([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*)$/i.exec(qualifiedTable);
+  const schema = m?.[1];
+  const table = m?.[2];
+  if (!schema || !table) {
     throw new Error(
       `${fn}: expected schema.table identifier, got ${qualifiedTable}`,
     );
   }
-  const [schema, table] = qualifiedTable.split(".");
   return [schema, table];
 }
 
