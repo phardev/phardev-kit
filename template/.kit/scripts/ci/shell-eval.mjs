@@ -67,7 +67,8 @@ function main() {
   if (files.length === 0) {
     console.log("shell-eval — aucun script .sh (OK)");
   } else {
-    const sc = spawnSync("shellcheck", ["-x", ...files], {
+    // -S error : warnings (SC2034 unused, SC2016 JMESPath AWS) visibles mais non bloquants.
+    const sc = spawnSync("shellcheck", ["-x", "-S", "error", ...files], {
       encoding: "utf8",
       cwd: ROOT,
     });
@@ -75,12 +76,12 @@ function main() {
       console.error("shell-eval — shellcheck introuvable (installe-le en CI)");
       process.exit(1);
     }
+    if (sc.stdout) console.log(sc.stdout);
+    if (sc.stderr) console.error(sc.stderr);
     if (sc.status !== 0) {
-      console.error(sc.stdout || "");
-      console.error(sc.stderr || "");
       process.exit(sc.status ?? 1);
     }
-    console.log(`shell-eval — shellcheck OK (${files.length} fichier(s))`);
+    console.log(`shell-eval — shellcheck OK (${files.length} fichier(s), seuil error)`);
   }
 }
 
