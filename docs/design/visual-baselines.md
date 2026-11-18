@@ -38,10 +38,10 @@ pnpm test:ui:visual
 ## Mettre à jour la baseline (volontaire — workflow manuel uniquement)
 
 1. **Validation visuelle Victor** via `pnpm ui:preview` (obligatoire avant / juste après — ADR-0021).
-2. Sur la branche concernée, déclencher le workflow GitHub Actions **« UI visual baselines »** (`workflow_dispatch`) :
-   - Actions → UI visual baselines → Run workflow
-   - Option `commit` = true (défaut) : génère les PNG dans l’image `mcr.microsoft.com/playwright:v1.56.1-jammy`, les committe et les pousse sur la branche
-   - Un artefact `ui-lab-visual-baselines` est aussi publié (secours si `commit=false`)
+2. Sur la branche concernée, déclencher un workflow manuel (`workflow_dispatch`) :
+   - **Kit self-test** → Run workflow → cocher `update_baselines` (et `commit_baselines`, défaut true) → branche = la feature
+   - ou **UI visual baselines** (même job) une fois ce workflow présent sur la branche par défaut
+   - Génère les PNG dans l’image `mcr.microsoft.com/playwright:v1.56.1-jammy`, les committe / pousse, et publie l’artefact `ui-lab-visual-baselines`
 3. Vérifier que le commit de baselines apparaît sur la branche, puis que la CI de PR (`Compare /ui-lab visual baselines`) est verte.
 
 Ne **pas** régénérer les PNG sur un Mac pour les committer : le rendu diverge (fonts / anti-aliasing).  
