@@ -22,6 +22,39 @@ export function tenantIsolationPolicy(name = "tenant_isolation") {
   });
 }
 
+/** Cross-tenant access for role `worker` (no BYPASSRLS — ADR-0007 / Lot 6). */
+export function workerAllTenantsPolicy(name: string) {
+  return pgPolicy(name, {
+    as: "permissive",
+    for: "all",
+    to: "worker",
+    using: sql`true`,
+    withCheck: sql`true`,
+  });
+}
+
+/** INSERT-only path for role `ingest` (webhooks — Lot 6). */
+export function ingestInsertPolicy(name: string) {
+  return pgPolicy(name, {
+    as: "permissive",
+    for: "insert",
+    to: "ingest",
+    withCheck: sql`true`,
+  });
+}
+
+/**
+ * ENABLE + mark FORCE RLS for the linter (call after defineSchemaTable).
+ */
+export function enableForceRls<T extends PgTable>(table: T): T {
+  const withEnable = table as T & { enableRLS?: () => T };
+  if (typeof withEnable.enableRLS === "function") {
+    withEnable.enableRLS();
+  }
+  markForceRls(table);
+  return table;
+}
+
 /**
  * Register FORCE RLS for the linter and return the table (call after .enableRLS()).
  */

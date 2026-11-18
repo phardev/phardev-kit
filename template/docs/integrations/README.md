@@ -30,7 +30,10 @@ Copier vers `docs/integrations/<service>.md` :
 ## Planification
 
 - Webhooks : oui / non
-- Si non : curseur, fréquence, worker à IP fixe
+- Si webhooks + horodatage fournisseur : `requiresTimestamp: true` (absence → refus)
+- Exemption horodatage : seulement si le fournisseur n'en envoie jamais — documenter explicitement ici + `requiresTimestamp: false`
+- Si non webhook : curseur, fréquence, worker à IP fixe
+
 
 ## Limites
 
@@ -54,4 +57,5 @@ Copier vers `docs/integrations/<service>.md` :
 
 | Service | Fiche | Adaptateur |
 |---|---|---|
-| — | — | — |
+| ses | [ses.md](./ses.md) | `packages/integrations/ses` |
+| hibp | [hibp.md](./hibp.md) | `packages/integrations/hibp` |

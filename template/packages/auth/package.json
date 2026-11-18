@@ -15,6 +15,7 @@
     "@better-auth/drizzle-adapter": "1.7.21",
     "@repo/core": "workspace:*",
     "@repo/db": "workspace:*",
+    "@repo/integrations": "workspace:*",
     "better-auth": "1.7.21",
     "drizzle-orm": "0.45.4",
     "postgres": "3.4.7",

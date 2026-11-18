@@ -78,7 +78,9 @@ export function transferColumnMeta(
 export function defineTable<T extends ColumnBuilders>(
   name: string,
   columns: T,
-  extraConfig?: (self: T) => PgTableExtraConfigValue[],
+  // `any`: classify wrappers are builders; Drizzle .on() expects columns.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  extraConfig?: (self: any) => PgTableExtraConfigValue[],
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
   const table = (
@@ -99,7 +101,8 @@ export function defineSchemaTable<T extends ColumnBuilders>(
   schema: PgSchema,
   name: string,
   columns: T,
-  extraConfig?: (self: T) => PgTableExtraConfigValue[],
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  extraConfig?: (self: any) => PgTableExtraConfigValue[],
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
   const table = (

@@ -1,4 +1,10 @@
-import { createCore } from "@repo/core";
+import { createApiApp } from "./create-app.ts";
+import { loadApiEnv } from "./env.ts";
 
-/** Porte d'entrée API (Hono au Lot 4+) — stub jusqu'aux apps réelles. */
-export const apiReady = typeof createCore === "function";
+export { createApiApp } from "./create-app.ts";
+export { loadApiEnv } from "./env.ts";
+
+/** Factory for process entrypoints / tests — does not listen. */
+export function createApiFromEnv(env: NodeJS.ProcessEnv = process.env) {
+  return createApiApp(loadApiEnv(env));
+}

@@ -19,7 +19,12 @@ export default tseslint.config(
     ignores: ["**/dist/**", "**/node_modules/**", "**/.turbo/**"],
   },
   {
-    files: ["**/scripts/**/*.{js,mjs,cjs}", "**/*.config.{js,mjs,cjs,ts}"],
+    files: [
+      "**/scripts/**/*.{js,mjs,cjs}",
+      "**/*.config.{js,mjs,cjs,ts}",
+      "**/*.test.{js,mjs,cjs}",
+      "**/contract.test.mjs",
+    ],
     languageOptions: {
       globals: globals.node,
     },

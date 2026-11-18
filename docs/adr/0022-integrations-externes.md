@@ -34,3 +34,4 @@ AXO §2.3 Prise en main, BE-04, BE-10, BE-17, BE-27.
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-17** — Lot 6 : moteur outbox / inbound / worker (`@repo/integrations`), modèle `_template`, check CI des fiches, adaptateurs référence SES + HIBP, skill Phardev `integration`.

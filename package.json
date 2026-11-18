@@ -12,6 +12,7 @@
     "check:kit-lock": "node scripts/build-kit-lock.mjs --check",
     "expose:kit-skills": "node scripts/expose-kit-skills.mjs",
     "check:kit-skills": "node scripts/check-kit-skills-exposure.mjs",
+    "check:integrations-docs": "node scripts/check-integrations-docs.mjs",
     "db:test:up": "node scripts/db-test-up.mjs",
     "db:test:down": "node scripts/db-test-down.mjs",
     "generate:local": "node scripts/generate-local.mjs",
@@ -19,9 +20,12 @@
     "test:db": "node scripts/run-kit-tests.mjs 'tests/db/**/*.test.mjs'",
     "test:core": "node scripts/run-kit-tests.mjs 'tests/core/**/*.test.mjs'",
     "test:auth": "node scripts/run-kit-tests.mjs 'tests/auth/**/*.test.mjs'",
-    "test:web": "node scripts/run-kit-tests.mjs 'tests/web/**/*.test.mjs'"
+    "test:web": "node scripts/run-kit-tests.mjs 'tests/web/**/*.test.mjs'",
+    "test:api": "node scripts/run-kit-tests.mjs 'tests/api/**/*.test.mjs'",
+    "test:worker": "node scripts/run-kit-tests.mjs 'tests/worker/**/*.test.mjs'"
   },
   "devDependencies": {
+    "@aws-sdk/client-sesv2": "3.901.0",
     "@better-auth/core": "1.7.21",
     "@better-auth/drizzle-adapter": "1.7.21",
     "@eslint/js": "9.27.0",
@@ -32,6 +36,7 @@
     "drizzle-orm": "0.45.4",
     "eslint": "9.27.0",
     "globals": "17.14.0",
+    "hono": "4.10.4",
     "next": "16.4.6",
     "pino": "9.14.0",
     "postgres": "3.4.7",

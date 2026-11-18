@@ -169,15 +169,37 @@ export async function psqlSuper(sqlText) {
   return formatSelectRows(rows);
 }
 
-/** @typedef {"migrator"|"app"|"lecture"|"auth"} Carrier */
+/** @typedef {"migrator"|"app"|"lecture"|"auth"|"worker"|"ingest"} Carrier */
 
 /** @type {Record<Carrier, string>} */
-const ROLE_FOR = {
+export const ROLE_FOR = {
   migrator: "migrator",
   app: "app",
   lecture: "lecture",
   auth: "auth_svc",
+  worker: "worker",
+  ingest: "ingest",
 };
+
+/**
+ * postgres.js client as LOGIN carrier with SET ROLE (max 1 — role sticks).
+ * @param {Carrier} carrier
+ * @param {{ prepare?: boolean }} [options]
+ */
+export async function createCarrierDb(carrier, options = {}) {
+  const login = LOGIN[carrier];
+  const role = ROLE_FOR[carrier];
+  if (!login || !role) throw new Error(`unknown carrier: ${carrier}`);
+  const { createDb } = await import(
+    "../../template/packages/db/src/client.ts"
+  );
+  const sql = createDb(connectionUrl(login), {
+    max: 1,
+    prepare: options.prepare ?? true,
+  });
+  await sql.unsafe(`SET ROLE ${role}`);
+  return sql;
+}
 
 /** @param {Carrier} carrier @param {string} sqlText */
 export async function psqlAs(carrier, sqlText) {

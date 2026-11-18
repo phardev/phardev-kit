@@ -43,6 +43,8 @@ export const LOGIN = {
   app: "kit_app",
   lecture: "kit_lecture",
   auth: "kit_auth",
+  worker: "kit_worker",
+  ingest: "kit_ingest",
 };
 
 const MIGRATION_FILES = [
@@ -53,6 +55,7 @@ const MIGRATION_FILES = [
   "0004_auth_rate_limit_lockout.sql",
   "0005_auth_session_2fa.sql",
   "0006_audit_log.sql",
+  "0007_integrations_worker.sql",
 ];
 
 /** @returns {string[]} */
