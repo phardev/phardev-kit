@@ -49,6 +49,7 @@ Session 1 — contradictions doc ↔ réel. Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-11-18** — Lot 7 : calcul de risque automatisé (🟢 liste explicite / défaut 🟡 ; 🔴 socle auth/db/integrations/core engine, configs garde-fous, nouvelle dépendance) ; promotion contenu (`use server`, `process.env`, `fetch`, `dangerouslySetInnerHTML`) ; gouvernance anti-falsification (`pull_request_target` + checkout base + API) ; check `revue-ok` (🔴 ou `captures-diff`) ; automerge 🟢 squash / up-to-date, désarmé à chaque synchronize. (demande Victor)
 - **2026-11-18** — Récolte kit : revue une seule passe ; corrections in-PR ; seuils 🟢 sans revue / 🟡 bloquants / 🔴 bloquants + importants sécurité ; différé en issues proposées par `pr-review` (Closes #17). (demande Victor)
 - **2026-11-11** — harvest 2026-11 : abandon explicite de `docs/handoffs/` au profit des commentaires GitHub.
 - **2026-11-11** — remplacement de Bugbot par le skill `pr-review` (ADR-0018, demande explicite de Victor).

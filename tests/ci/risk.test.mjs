@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  computeRisk,
+  levelForPath,
+  matchGlob,
+  packageJsonLevel,
+  parseGuardrailJustifications,
+} from "../../template/.kit/scripts/ci/risk.mjs";
+
+test("chemin inconnu → 🟡", () => {
+  assert.equal(levelForPath("apps/web/src/app/page.tsx"), "yellow");
+  assert.equal(levelForPath("packages/ui/src/button.tsx"), "yellow");
+  assert.equal(computeRisk({ files: [{ path: "random/foo.ts" }] }).level, "yellow");
+});
+
+test("composant listé 🟢", () => {
+  assert.equal(levelForPath("apps/web/src/components/Button.tsx"), "green");
+  assert.equal(levelForPath("apps/web/components/Card.tsx"), "green");
+  assert.equal(levelForPath("docs/recette/jalon.md"), "green");
+  assert.equal(levelForPath("apps/web/src/styles/theme.css"), "green");
+});
+
+test("composant avec use server → 🟡", () => {
+  assert.equal(
+    levelForPath("apps/web/src/components/Save.tsx", '+  "use server";\n+ export async function save() {}'),
+    "yellow",
+  );
+  assert.equal(
+    levelForPath("apps/web/src/components/X.tsx", "+ const url = process.env.API_URL;\n"),
+    "yellow",
+  );
+  assert.equal(
+    levelForPath("apps/web/src/components/X.tsx", "+ await fetch('/api');\n"),
+    "yellow",
+  );
+  assert.equal(
+    levelForPath("apps/web/src/components/X.tsx", "+ <div dangerouslySetInnerHTML={{ __html: x }} />\n"),
+    "yellow",
+  );
+});
+
+test("nouvelle dépendance → 🔴", () => {
+  const patch = [
+    "@@ -10,6 +10,7 @@",
+    '   "dependencies": {',
+    '     "next": "16.4.6",',
+    '+    "lodash": "4.17.21",',
+    '     "react": "19.2.0"',
+    "   }",
+  ].join("\n");
+  assert.equal(packageJsonLevel(patch), "red");
+  assert.equal(levelForPath("apps/web/package.json", patch), "red");
+  assert.equal(
+    computeRisk({ files: [{ path: "packages/core/package.json", patch }] }).level,
+    "red",
+  );
+});
+
+test("montée de version seule → 🟡", () => {
+  const patch = [
+    "@@ -10,6 +10,6 @@",
+    '   "dependencies": {',
+    '-    "next": "16.4.5",',
+    '+    "next": "16.4.6",',
+    '     "react": "19.2.0"',
+    "   }",
+  ].join("\n");
+  assert.equal(packageJsonLevel(patch), "yellow");
+});
+
+test("modif du script de risque → 🔴", () => {
+  assert.equal(levelForPath(".kit/scripts/ci/risk.mjs"), "red");
+  assert.equal(levelForPath(".kit/scripts/ci/guardrails.mjs"), "red");
+  assert.equal(
+    computeRisk({ files: [{ path: ".kit/scripts/ci/risk.mjs", patch: "+ x\n" }] }).level,
+    "red",
+  );
+});
+
+test("socle core / proxy / eslint → 🔴", () => {
+  assert.equal(levelForPath("packages/core/src/engine/session.ts"), "red");
+  assert.equal(levelForPath("packages/core/src/engine/define-private.ts"), "red");
+  assert.equal(levelForPath("packages/core/src/project/permissions.ts"), "red");
+  assert.equal(levelForPath("apps/web/src/proxy.ts"), "red");
+  assert.equal(levelForPath("apps/web/src/security/csp.ts"), "red");
+  assert.equal(levelForPath("eslint.config.js"), "red");
+  assert.equal(levelForPath("packages/db/src/schema.ts"), "red");
+});
+
+test("core métier hors socle → 🟡", () => {
+  assert.equal(levelForPath("packages/core/src/project/demo-ping.ts"), "yellow");
+});
+
+test("justification garde-fous → min 🟡, pas d'automerge", () => {
+  const body = [
+    "## Fait",
+    "- x",
+    "",
+    "## Justification garde-fous",
+    "- `packages/foo.ts:@ts-ignore` — proto jetable",
+    "",
+    "## Questions",
+    "- ?",
+  ].join("\n");
+  const justifications = parseGuardrailJustifications(body);
+  assert.equal(justifications.length, 1);
+  const r = computeRisk({
+    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    prBody: body,
+  });
+  assert.equal(r.level, "yellow");
+  assert.equal(r.allowAutomerge, false);
+  assert.ok(r.reasons.some((x) => x.includes("justification")));
+});
+
+test("captures-diff → revue-ok même en 🟢", () => {
+  const r = computeRisk({
+    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    capturesDiff: true,
+  });
+  assert.equal(r.level, "green");
+  assert.equal(r.requireRevueOk, true);
+  assert.equal(r.allowAutomerge, false);
+});
+
+test("matchGlob basics", () => {
+  assert.ok(matchGlob("apps/web/src/components/A.tsx", "apps/*/src/components/**"));
+  assert.ok(!matchGlob("apps/web/src/app/page.tsx", "apps/*/src/components/**"));
+});

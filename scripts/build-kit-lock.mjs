@@ -57,6 +57,12 @@ export const LOCKED_FILES = [
   ".kit/GLOSSARY-kit.md",
   ".github/CODEOWNERS",
   ".github/pull_request_template.md",
+  // Lot 7 — CI de référence (ADR-0020) : pas d'affaiblissement silencieux
+  ".github/workflows/ci.yml",
+  ".github/workflows/governance.yml",
+  ".github/workflows/nightly.yml",
+  ".github/workflows/release.yml",
+  "renovate.json",
 ];
 
 /**
