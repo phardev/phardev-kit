@@ -37,7 +37,7 @@ const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "1.0.0-rc.3";
+const KIT_VERSION = "1.0.0-rc.4";
 
 const KNIP_IGNORE_ISSUE_KINDS = ["exports", "types", "nsExports", "nsTypes"];
 const KNIP_CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
@@ -55,7 +55,17 @@ export const LOCKED_PREFIXES = [
   ".github/ISSUE_TEMPLATE/",
   // Lot 4b — socle core (ADR-0020) ; project/** reste libre
   "packages/core/src/engine/",
+  // ADR-0020 — packages kit (auth, linters, design system, intégrations, db socle)
+  "packages/auth/",
+  "packages/config/",
+  "packages/ui/",
+  "packages/integrations/",
+  // schema/** reste projet (budgets) — filtré dans listLockedPaths
+  "packages/db/src/",
 ];
+
+/** Préfixes exclus du lock même s'ils matchent LOCKED_PREFIXES. */
+export const LOCKED_PREFIX_EXCLUDES = ["packages/db/src/schema/"];
 
 export const LOCKED_FILES = [
   ".kit/GLOSSARY-kit.md",
@@ -82,11 +92,20 @@ function sha256(content) {
  * @param {string} base
  * @returns {string[]}
  */
+const SKIP_LOCK_DIRS = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "coverage",
+  ".turbo",
+]);
+
 function listFiles(dir, base) {
   /** @type {string[]} */
   const out = [];
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && SKIP_LOCK_DIRS.has(entry.name)) continue;
     const abs = join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...listFiles(abs, base));
@@ -116,7 +135,11 @@ export function listLockedPaths() {
   for (const f of LOCKED_FILES) {
     paths.push(f);
   }
-  return [...new Set(paths)].sort();
+  return [...new Set(paths)]
+    .filter(
+      (p) => !LOCKED_PREFIX_EXCLUDES.some((ex) => p === ex.slice(0, -1) || p.startsWith(ex)),
+    )
+    .sort();
 }
 
 /**

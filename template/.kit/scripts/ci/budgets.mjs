@@ -4,9 +4,9 @@
  * Compte les lignes de fichier et de fonction (heuristique TS/JS).
  * Complexité cognitive : approx. (if/for/while/case/&&/||/??/catch/ternary).
  *
- * Projet généré : exclut uniquement les chemins listés dans `.kit/kit.lock`
- * et tout le dossier `.kit/` (artefacts kit). Le code métier sous packages/*
- * (schéma, actions, intégrations) reste soumis aux budgets.
+ * Projet généré : exclut les chemins listés dans `.kit/kit.lock`, tout `.kit/`,
+ * et les expositions skills (`.claude/skills/`, `.cursor/skills/` — miroirs de
+ * `.kit/skills/`, KIT-0027). Le code métier sous packages/* reste soumis.
  *
  * Entrées :
  *   BUDGETS_FILES — chemins relatifs, un par ligne (optionnel)
@@ -57,6 +57,10 @@ export function loadKitLockPaths() {
 export function isKitBudgetExempt(rel, locked) {
   // Tout le dossier .kit/ (scripts, ADR, lock) — hors budgets projet.
   if (rel === ".kit" || rel.startsWith(".kit/")) return true;
+  // Expositions skills (KIT-0027) — source de vérité déjà sous .kit/skills/.
+  if (rel.startsWith(".claude/skills/") || rel.startsWith(".cursor/skills/")) {
+    return true;
+  }
   return locked.has(rel);
 }
 

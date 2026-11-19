@@ -15,6 +15,13 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+## [1.0.0-rc.4] — 2026-11-19
+
+### Fixed
+
+- **gitleaks** : binaire épinglé + SHA256 (plus de `gitleaks-action`, licence org) ; agrégat `steps.*.outcome` inchangé
+- **Budgets template** : découpe `fake-data.ts` / ui-lab sous `maxFileLines` ; job `generate` vérifie les budgets full-repo hors `kit.lock` ; lock ADR-0020 étendu (`auth` / `config` / `ui` / `integrations` / `db` hors `schema/`) ; expositions `.claude|cursor/skills/` hors budgets (miroirs `.kit/skills/`)
+
 ## [1.0.0-rc.3] — 2026-11-19
 
 ### Fixed

@@ -382,10 +382,10 @@ jobs:
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
-          # budgets-size CI = fichiers touchés du PR uniquement (pas tout le repo).
-          # Generate n'a pas de base PR → succès explicite (même branche que ci.yml).
-          # Preuve exemption kit.lock / projet : tests/ci/budgets.test.mjs (600 lignes schema).
-          echo "budgets-size — generate: pas de diff PR (succès explicite, miroir ci.yml)"
+          # Full-repo (hors kit.lock) : un fichier template hors budget doit faire échouer la CI kit.
+          # Différent de ci.yml projet (diff PR) — garde-fou kit sur le contenu généré.
+          pnpm ci:budgets
+          echo "budgets — full-repo hors kit.lock OK"
           # Preuve runtime : un fichier projet hors lock reste soumis (échec attendu).
           mkdir -p packages/db/src/schema
           python3 - <<'PY'
@@ -416,11 +416,19 @@ jobs:
           GUARDRAILS_DIFF_FILE="$RUNNER_TEMP/guardrails.ok.diff" GUARDRAILS_PR_BODY="" pnpm ci:guardrails
           pnpm ci:pagination
 
-      - name: security — miroir ci.yml/security (osv binaire + shell-eval ; hors gitleaks/semgrep réseau)
+      - name: security — miroir ci.yml/security (gitleaks+osv binaires + shell-eval ; hors semgrep réseau)
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
           # Même structure que ci.yml : étapes indépendantes + agrégat outcome.
+          GVER=8.30.1
+          GASSET="gitleaks_${GVER}_linux_x64.tar.gz"
+          GEXPECTED=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -fsSL -o /tmp/gitleaks.tgz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GVER}/${GASSET}"
+          test "$(sha256sum /tmp/gitleaks.tgz | awk '{print $1}')" = "$GEXPECTED"
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
           VER=v2.7.1
           ASSET=osv-scanner_linux_amd64
           EXPECTED=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
@@ -430,14 +438,16 @@ jobs:
           test "$ACTUAL" = "$EXPECTED"
           chmod +x /tmp/osv-scanner
           set +e
+          /tmp/gitleaks detect --source . -v
+          gitleaks_rc=$?
           /tmp/osv-scanner --lockfile=pnpm-lock.yaml
           osv_rc=$?
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
           pnpm ci:shell-eval
           shell_rc=$?
           set -e
-          OUTCOME_GITLEAKS=success \
           OUTCOME_SEMGREP=success \
+          OUTCOME_GITLEAKS="$([ "$gitleaks_rc" -eq 0 ] && echo success || echo failure)" \
           OUTCOME_OSV="$([ "$osv_rc" -eq 0 ] && echo success || echo failure)" \
           OUTCOME_SHELL="$([ "$shell_rc" -eq 0 ] && echo success || echo failure)" \
             node .kit/scripts/ci/security-aggregate.mjs

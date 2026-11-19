@@ -31,9 +31,15 @@ test("knip ignoreIssues = fichiers packages/* du kit.lock (pas de globs packages
     undefined,
     "exports métier hors lock doivent rester analysés",
   );
+  // packages/db/src/schema/** hors lock → knip analyse ; reste du socle db = lock
   assert.equal(
-    knip.ignoreIssues["packages/db/src/client.ts"],
+    knip.ignoreIssues["packages/db/src/schema/index.ts"],
     undefined,
+    "schéma projet hors lock doit rester analysé",
+  );
+  assert.ok(
+    knip.ignoreIssues["packages/db/src/client.ts"],
+    "socle db (hors schema/) du lock reste ignoré",
   );
   assert.ok(
     knip.ignoreIssues["packages/core/src/engine/parse.ts"],
