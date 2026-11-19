@@ -1,7 +1,6 @@
 import type { Sql } from "../client.ts";
 import { createEnvelopeCrypto } from "./envelope-crypto.ts";
 import { reencryptTargetSlice } from "./reencrypt-slice.ts";
-import type { ReencryptCheckpoint } from "./reencrypt-store.ts";
 import type { ReencryptTarget } from "./reencrypt-targets.ts";
 
 export async function drainReencryptBatch(input: {
@@ -9,70 +8,38 @@ export async function drainReencryptBatch(input: {
   crypto: ReturnType<typeof createEnvelopeCrypto>;
   currentKeyId: string;
   targets: readonly ReencryptTarget[];
-  checkpoint: ReencryptCheckpoint;
   batchSize: number;
 }): Promise<{
-  checkpoint: ReencryptCheckpoint;
   reencrypted: number;
-  sourceKeyIds: string[];
+  done: boolean;
+  sourceKeyCounts: Record<string, number>;
 }> {
-  let checkpoint = input.checkpoint;
+  const sourceKeyCounts: Record<string, number> = {};
   let reencrypted = 0;
-  const sourceKeyIds: string[] = [];
-  while (canContinue(checkpoint, input.targets.length, reencrypted, input.batchSize)) {
-    const step = await stepOneTarget(input, checkpoint, reencrypted);
-    reencrypted += step.reencrypted;
-    sourceKeyIds.push(...step.sourceKeyIds);
-    checkpoint = step.checkpoint;
-  }
-  return { checkpoint, reencrypted, sourceKeyIds };
-}
 
-function canContinue(
-  checkpoint: ReencryptCheckpoint,
-  targetCount: number,
-  reencrypted: number,
-  batchSize: number,
-): boolean {
-  return checkpoint.targetIndex < targetCount && reencrypted < batchSize;
-}
-
-async function stepOneTarget(
-  input: {
-    sql: Sql;
-    crypto: ReturnType<typeof createEnvelopeCrypto>;
-    currentKeyId: string;
-    targets: readonly ReencryptTarget[];
-    batchSize: number;
-  },
-  checkpoint: ReencryptCheckpoint,
-  reencrypted: number,
-): Promise<{
-  checkpoint: ReencryptCheckpoint;
-  reencrypted: number;
-  sourceKeyIds: string[];
-}> {
-  const target = input.targets[checkpoint.targetIndex];
-  if (!target) {
-    return {
-      checkpoint: { targetIndex: checkpoint.targetIndex + 1, afterId: null },
-      reencrypted: 0,
-      sourceKeyIds: [],
-    };
+  for (const target of input.targets) {
+    while (reencrypted < input.batchSize) {
+      const step = await reencryptTargetSlice({
+        sql: input.sql,
+        crypto: input.crypto,
+        currentKeyId: input.currentKeyId,
+        target,
+        limit: input.batchSize - reencrypted,
+      });
+      for (const [id, n] of Object.entries(step.sourceKeyCounts)) {
+        sourceKeyCounts[id] = (sourceKeyCounts[id] ?? 0) + n;
+      }
+      reencrypted += step.reencrypted;
+      if (step.exhausted) break;
+      if (reencrypted >= input.batchSize) break;
+    }
+    if (reencrypted >= input.batchSize) break;
   }
-  const step = await reencryptTargetSlice({
-    sql: input.sql,
-    crypto: input.crypto,
-    currentKeyId: input.currentKeyId,
-    target,
-    afterId: checkpoint.afterId,
-    limit: input.batchSize - reencrypted,
-  });
+
+  // Under-filled batch ⇒ every target exhausted for non-current keyIds.
   return {
-    reencrypted: step.reencrypted,
-    sourceKeyIds: step.sourceKeyIds,
-    checkpoint: step.exhausted
-      ? { targetIndex: checkpoint.targetIndex + 1, afterId: null }
-      : { targetIndex: checkpoint.targetIndex, afterId: step.lastId },
+    reencrypted,
+    done: reencrypted < input.batchSize,
+    sourceKeyCounts,
   };
 }

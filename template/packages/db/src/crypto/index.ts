@@ -39,6 +39,13 @@ export {
   type LocalKeysFromEnvInput,
 } from "./local-keys-from-env.ts";
 export {
+  encryptionKeysEnvSchema,
+  keyProviderFromEncryptionKeysEnv,
+  keyProviderFromEnvSource,
+  loadEncryptionKeysFromEnv,
+  type EncryptionKeysEnv,
+} from "./encryption-keys-env.ts";
+export {
   generateMasterKeyBase64,
   parseMasterKeyBase64,
 } from "./master-key.ts";
@@ -60,11 +67,8 @@ export {
   type SensitiveReadSummary,
 } from "./sensitive-read-collector.ts";
 export {
-  memoryReencryptStore,
   runReencryptBatch,
   type ReencryptBatchResult,
-  type ReencryptCheckpoint,
-  type ReencryptStateStore,
   type RunReencryptBatchOptions,
 } from "./reencrypt-job.ts";
 export {

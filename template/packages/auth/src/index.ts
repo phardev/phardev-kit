@@ -26,7 +26,6 @@ export {
   backupCodesRef,
   decryptBackupCodes,
   encryptBackupCodes,
-  localKeyProviderFromMasterKey,
   runWithBackupUserId,
 } from "./field-crypto.ts";
 export { enterBackupUserId } from "./backup-user-context.ts";

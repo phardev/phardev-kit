@@ -2,7 +2,7 @@ import {
   createDb,
   createSensitiveCrypto,
   createSensitiveReadCollector,
-  localKeyProviderFromEnv,
+  keyProviderFromEnvSource,
   type KeyProvider,
   type Sql,
 } from "@repo/db";
@@ -15,9 +15,6 @@ import {
 
 const ingestEnvSchema = z.object({
   INGEST_DATABASE_URL: z.string().min(1),
-  AUTH_FIELD_ENCRYPTION_KEY: z.string().min(1),
-  AUTH_FIELD_ENCRYPTION_KEY_ID: z.string().min(1).optional(),
-  AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS: z.string().optional(),
 });
 
 export type CreateIngestOptions = {
@@ -51,13 +48,7 @@ export function createIngest(opts: CreateIngestOptions = {}): IngestFacade {
 
   const ownsSql = opts.sql === undefined;
   const sql = opts.sql ?? createDb(parsed.data.INGEST_DATABASE_URL);
-  const keyProvider =
-    opts.keyProvider ??
-    localKeyProviderFromEnv({
-      currentKeyBase64: parsed.data.AUTH_FIELD_ENCRYPTION_KEY,
-      currentKeyIdRaw: parsed.data.AUTH_FIELD_ENCRYPTION_KEY_ID,
-      previousKeysRaw: parsed.data.AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS,
-    });
+  const keyProvider = opts.keyProvider ?? keyProviderFromEnvSource(source);
 
   return {
     async receiveWebhook(input) {

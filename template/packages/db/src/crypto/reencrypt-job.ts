@@ -3,35 +3,29 @@ import type { Sql } from "../client.ts";
 import { createEnvelopeCrypto } from "./envelope-crypto.ts";
 import type { KeyProvider } from "./key-provider.ts";
 import { drainReencryptBatch } from "./reencrypt-drain.ts";
-import type {
-  ReencryptCheckpoint,
-  ReencryptStateStore,
-} from "./reencrypt-store.ts";
 import type { ReencryptTarget } from "./reencrypt-targets.ts";
-
-export {
-  memoryReencryptStore,
-  type ReencryptCheckpoint,
-  type ReencryptStateStore,
-} from "./reencrypt-store.ts";
 
 export type RunReencryptBatchOptions = {
   sql: Sql;
   provider: KeyProvider;
   audit: AuditWriter;
   targets: readonly ReencryptTarget[];
-  store: ReencryptStateStore;
   batchSize?: number;
 };
 
 export type ReencryptBatchResult = {
   reencrypted: number;
   done: boolean;
-  checkpoint: ReencryptCheckpoint;
+  /** Distinct source keyIds touched in this batch. */
   sourceKeyIds: string[];
+  /** Rows rewritten per source keyId. */
+  sourceKeyCounts: Record<string, number>;
 };
 
-/** Idempotent batch: re-encrypt envelopes whose keyId ≠ current. */
+/**
+ * Idempotent batch: select rows whose envelope keyId ≠ current, rewrite.
+ * Resume is state-based (no in-memory cursor) — safe across process restarts.
+ */
 export async function runReencryptBatch(
   opts: RunReencryptBatchOptions,
 ): Promise<ReencryptBatchResult> {
@@ -41,33 +35,38 @@ export async function runReencryptBatch(
     crypto: createEnvelopeCrypto(opts.provider),
     currentKeyId,
     targets: opts.targets,
-    checkpoint: await opts.store.load(),
     batchSize: opts.batchSize ?? 50,
   });
-  await opts.store.save(progress.checkpoint);
-  const sourceKeyIds = [...new Set(progress.sourceKeyIds)];
-  await writeBatchAudit(opts.audit, currentKeyId, progress.reencrypted, sourceKeyIds);
+  const sourceKeyIds = Object.keys(progress.sourceKeyCounts).sort();
+  await writeBatchAudit(
+    opts.audit,
+    currentKeyId,
+    progress.reencrypted,
+    progress.sourceKeyCounts,
+  );
   return {
     reencrypted: progress.reencrypted,
-    done: progress.checkpoint.targetIndex >= opts.targets.length,
-    checkpoint: progress.checkpoint,
+    done: progress.done,
     sourceKeyIds,
+    sourceKeyCounts: progress.sourceKeyCounts,
   };
 }
 
 async function writeBatchAudit(
   audit: AuditWriter,
-  keyId: string,
+  targetKeyId: string,
   sensitiveRowCount: number,
-  sourceKeyIds: string[],
+  sourceKeyCounts: Record<string, number>,
 ): Promise<void> {
   await audit.write({
     action: "crypto.reencrypt_batch",
     result: "allowed",
     meta: {
       sensitiveRowCount,
-      keyId,
-      ...(sourceKeyIds[0] ? { sourceKeyId: sourceKeyIds[0] } : {}),
+      keyId: targetKeyId,
+      ...(Object.keys(sourceKeyCounts).length > 0
+        ? { sourceKeyCounts }
+        : {}),
     },
   });
 }
