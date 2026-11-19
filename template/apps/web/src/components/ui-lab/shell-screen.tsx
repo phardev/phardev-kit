@@ -15,7 +15,7 @@ import { KPIS } from "./fake-data.ts";
 import { PrimaryAction, ScreenError, ScreenFrame, ScreenTitle } from "./screen-frame.tsx";
 import type { ScreenProps } from "./screen-types.ts";
 
-export type ShellScreenProps = ScreenProps & {
+type ShellScreenProps = ScreenProps & {
   /** Forces mobile / desktop chrome for lab preview (`auto` follows the viewport). */
   layout?: AppShellLayout;
 };

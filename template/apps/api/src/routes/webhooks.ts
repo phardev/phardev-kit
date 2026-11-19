@@ -6,7 +6,7 @@ import {
 } from "@repo/integrations";
 import type { Hono } from "hono";
 
-export type WebhookRouteOptions = {
+type WebhookRouteOptions = {
   ingest: IngestFacade;
   service: string;
   secret: string;

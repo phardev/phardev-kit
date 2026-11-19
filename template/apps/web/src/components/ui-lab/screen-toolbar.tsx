@@ -11,7 +11,7 @@ import {
   type ScreenState,
 } from "./screen-types.ts";
 
-export const SHELL_LAYOUTS: readonly AppShellLayout[] = ["auto", "desktop", "mobile"];
+const SHELL_LAYOUTS: readonly AppShellLayout[] = ["auto", "desktop", "mobile"];
 
 const LAYOUT_LABELS: Record<AppShellLayout, string> = {
   auto: "Auto",
@@ -19,7 +19,7 @@ const LAYOUT_LABELS: Record<AppShellLayout, string> = {
   mobile: "Mobile",
 };
 
-export type ScreenToolbarProps = {
+type ScreenToolbarProps = {
   screen: ScreenId;
   onScreenChange: (screen: ScreenId) => void;
   state: ScreenState;

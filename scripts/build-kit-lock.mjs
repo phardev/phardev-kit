@@ -24,19 +24,23 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const templateRoot = join(repoRoot, "template");
 const lockPath = join(templateRoot, ".kit", "kit.lock");
+const knipPath = join(templateRoot, "knip.json");
 const adrSrc = join(repoRoot, "docs", "adr");
 const adrDst = join(templateRoot, ".kit", "adr");
 const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "1.0.0-rc.2";
+const KIT_VERSION = "1.0.0-rc.3";
+
+const KNIP_IGNORE_ISSUE_KINDS = ["exports", "types", "nsExports", "nsTypes"];
+const KNIP_CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 
 /**
  * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
@@ -199,6 +203,38 @@ export function buildLock() {
 }
 
 /**
+ * Chemins `packages/**` du lock analysables par knip → ignoreIssues exacts
+ * (pas de globs packages/**).
+ *
+ * @param {Record<string, string>} lockFiles
+ * @returns {Record<string, string[]>}
+ */
+export function knipIgnoreIssuesFromLock(lockFiles) {
+  /** @type {Record<string, string[]>} */
+  const out = {};
+  for (const rel of Object.keys(lockFiles).toSorted()) {
+    if (!rel.startsWith("packages/")) continue;
+    if (!KNIP_CODE_EXT.test(rel)) continue;
+    if (rel.includes(".test.") || rel.includes(".spec.")) continue;
+    out[rel] = [...KNIP_IGNORE_ISSUE_KINDS];
+  }
+  return out;
+}
+
+/**
+ * @param {Record<string, string>} lockFiles
+ * @returns {{ knip: object, changed: boolean }}
+ */
+export function syncKnipIgnoreIssues(lockFiles) {
+  const knip = JSON.parse(readFileSync(knipPath, "utf8"));
+  const next = knipIgnoreIssuesFromLock(lockFiles);
+  const prev = knip.ignoreIssues ?? {};
+  const changed = JSON.stringify(prev) !== JSON.stringify(next);
+  knip.ignoreIssues = next;
+  return { knip, changed };
+}
+
+/**
  * @param {{ version: string, files: Record<string, string> }} lock
  * @returns {string}
  */
@@ -235,6 +271,14 @@ function main() {
       process.exit(1);
     }
 
+    const { changed } = syncKnipIgnoreIssues(next.files);
+    if (changed) {
+      console.error(
+        `template/knip.json ignoreIssues désynchronisé du kit.lock — lance: node scripts/build-kit-lock.mjs`,
+      );
+      process.exit(1);
+    }
+
     console.log(`template/.kit/kit.lock à jour (v${next.version})`);
     return;
   }
@@ -242,9 +286,19 @@ function main() {
   syncEmbeddedKitDocs();
   const next = buildLock();
   writeFileSync(lockPath, serialize(next), "utf8");
+  const { knip, changed } = syncKnipIgnoreIssues(next.files);
+  writeFileSync(knipPath, `${JSON.stringify(knip, null, 2)}\n`, "utf8");
   console.log(
     `Écrit ${lockPath} (v${next.version}, ${Object.keys(next.files).length} fichiers)`,
   );
+  console.log(
+    `knip.json ignoreIssues ${changed ? "mis à jour" : "déjà à jour"} (${Object.keys(knip.ignoreIssues).length} fichiers kit.lock)`,
+  );
 }
 
-main();
+const isMain =
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (isMain) {
+  main();
+}

@@ -52,7 +52,7 @@ export const DOSSIERS: DossierRow[] = Array.from({ length: 23 }, (_, i) => {
   };
 });
 
-export type Kpi = {
+type Kpi = {
   id: string;
   label: string;
   value: string;
