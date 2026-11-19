@@ -49,6 +49,7 @@ Session 1 — contradictions doc ↔ réel. Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-11-19** — Promotion contenu (`use server`, `process.env`, `fetch(`, `dangerouslySetInnerHTML`) limitée aux fichiers de code (`.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.jsx`) : citation dans un `.md` / `.html` / docs ne fait plus passer une PR 🟢 en 🟡. (retour premier projet, kit-proposal 002)
 - **2026-11-19** — Plan GitHub gratuit : pas d'automerge natif (`--auto` / `--disable-auto`). Merge 🟢 = squash direct par `governance.yml` après vérification API des checks requis (app Actions 15368 + workflows kit) sur le commit exact (`--match-head-commit`) ; si la tête a bougé → pas de merge. (demande Victor, PR #51)
 - **2026-11-18** — Lot 7 : calcul de risque automatisé (🟢 liste explicite / défaut 🟡 ; 🔴 socle auth/db/integrations/core engine, configs garde-fous, nouvelle dépendance) ; promotion contenu (`use server`, `process.env`, `fetch`, `dangerouslySetInnerHTML`) ; gouvernance anti-falsification (`pull_request_target` + checkout base + API) ; check `revue-ok` (🔴 ou `captures-diff`) ; automerge 🟢 squash / up-to-date (mécanisme natif `--auto`, remplacé le 2026-11-19 sur Free). (demande Victor)
 - **2026-11-18** — Récolte kit : revue une seule passe ; corrections in-PR ; seuils 🟢 sans revue / 🟡 bloquants / 🔴 bloquants + importants sécurité ; différé en issues proposées par `pr-review` (Closes #17). (demande Victor)
