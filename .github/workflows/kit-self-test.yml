@@ -382,9 +382,25 @@ jobs:
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
-          # budgets : fichiers « projet » (kit.lock exclu) — liste via fichier
-          git ls-files > "$RUNNER_TEMP/budgets-all.txt"
-          BUDGETS_FILES_FILE="$RUNNER_TEMP/budgets-all.txt" pnpm ci:budgets
+          # budgets-size CI = fichiers touchés du PR uniquement (pas tout le repo).
+          # Generate n'a pas de base PR → succès explicite (même branche que ci.yml).
+          # Preuve exemption kit.lock / projet : tests/ci/budgets.test.mjs (600 lignes schema).
+          echo "budgets-size — generate: pas de diff PR (succès explicite, miroir ci.yml)"
+          # Preuve runtime : un fichier projet hors lock reste soumis (échec attendu).
+          mkdir -p packages/db/src/schema
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("packages/db/src/schema/__budget_probe__.ts")
+          p.write_text("\n".join(f"export const n{i} = {i};" for i in range(600)) + "\n")
+          PY
+          printf '%s\n' "packages/db/src/schema/__budget_probe__.ts" > "$RUNNER_TEMP/budgets-probe.txt"
+          if BUDGETS_FILES_FILE="$RUNNER_TEMP/budgets-probe.txt" pnpm ci:budgets; then
+            echo "::error::budgets aurait dû échouer sur packages/db/src/schema (600 lignes)"
+            rm -f packages/db/src/schema/__budget_probe__.ts
+            exit 1
+          fi
+          rm -f packages/db/src/schema/__budget_probe__.ts
+          echo "budgets — probe schema 600 lignes : échec attendu OK"
           # guardrails : diff vide = succès ; on vérifie le mode fichier
           : > "$RUNNER_TEMP/guardrails.empty.diff"
           GUARDRAILS_DIFF_FILE="$RUNNER_TEMP/guardrails.empty.diff" \
