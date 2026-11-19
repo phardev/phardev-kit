@@ -107,25 +107,56 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Étapes indépendantes : gitleaks / osv / semgrep / shell-eval tournent
+      # même si une autre échoue (continue-on-error + if: always + agrégat).
       - name: Gitleaks
+        id: gitleaks
+        continue-on-error: true
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: OSV-Scanner
-        uses: google/osv-scanner-action@6bc832ee85d316ab9aeccf71929026841bd0e1ee # v2.7.1
-        with:
-          scan-args: |-
-            --lockfile=pnpm-lock.yaml
-            --recursive
-            .
+      - name: OSV-Scanner (binaire + SHA256)
+        id: osv
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          VER=v2.7.1
+          ASSET=osv-scanner_linux_amd64
+          # Pin checksum from osv-scanner_SHA256SUMS for $VER / linux_amd64
+          EXPECTED=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+          curl -fsSL -o /tmp/osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/${VER}/${ASSET}"
+          ACTUAL="$(sha256sum /tmp/osv-scanner | awk '{print $1}')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::osv-scanner checksum mismatch (got $ACTUAL, want $EXPECTED)"
+            exit 1
+          fi
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner --lockfile=pnpm-lock.yaml --recursive .
       - name: Semgrep OWASP
+        id: semgrep
+        if: always()
+        continue-on-error: true
         uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
         with:
           config: p/owasp-top-ten
       - name: Install shellcheck
+        if: always()
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: shellcheck + anti-eval
+        id: shell
+        if: always()
+        continue-on-error: true
         run: pnpm ci:shell-eval
+      - name: Security aggregate
+        if: always()
+        env:
+          # steps.<id>.outcome (pas conclusion) — continue-on-error
+          OUTCOME_GITLEAKS: ${{ steps.gitleaks.outcome }}
+          OUTCOME_OSV: ${{ steps.osv.outcome }}
+          OUTCOME_SEMGREP: ${{ steps.semgrep.outcome }}
+          OUTCOME_SHELL: ${{ steps.shell.outcome }}
+        run: node .kit/scripts/ci/security-aggregate.mjs
 
   kit-guards:
     name: kit-guards
@@ -166,7 +197,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Budgets sur fichiers touchés
+      - name: Budgets sur fichiers touchés (hors kit.lock)
         run: |
           set -euo pipefail
           git fetch origin "${{ github.event.pull_request.base.sha }}" --depth=1
@@ -175,8 +206,9 @@ jobs:
             echo "budgets-size — aucun fichier code touché (succès explicite)"
             exit 0
           fi
-          export BUDGETS_FILES="$files"
-          pnpm ci:budgets
+          # Écrire la liste dans un fichier (évite ARG_MAX sur gros diffs).
+          printf '%s\n' "$files" > "$RUNNER_TEMP/budgets-files.txt"
+          BUDGETS_FILES_FILE="$RUNNER_TEMP/budgets-files.txt" pnpm ci:budgets
 
   pagination-lint:
     name: pagination-lint
@@ -219,10 +251,11 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin "${{ github.event.pull_request.base.sha }}" --depth=1
-          diff="$(git diff "${{ github.event.pull_request.base.sha }}"...HEAD)"
-          if [ -z "$diff" ]; then
+          diff_file="$RUNNER_TEMP/guardrails.diff"
+          git diff "${{ github.event.pull_request.base.sha }}"...HEAD > "$diff_file"
+          if [ ! -s "$diff_file" ]; then
             echo "guardrails — diff vide (succès explicite)"
             exit 0
           fi
-          export GUARDRAILS_DIFF="$diff"
-          pnpm ci:guardrails
+          # Fichier, pas env : les diffs copier update dépassent ARG_MAX.
+          GUARDRAILS_DIFF_FILE="$diff_file" pnpm ci:guardrails

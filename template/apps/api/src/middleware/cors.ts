@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
 
-export type CorsOptions = {
+type CorsOptions = {
   origins: readonly string[];
 };
 

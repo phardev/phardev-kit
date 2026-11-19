@@ -74,6 +74,5 @@ export {
 export {
   AUTH_BACKUP_REENCRYPT_TARGET,
   WORKER_REENCRYPT_TARGETS,
-  assertSqlIdent,
   type ReencryptTarget,
 } from "./reencrypt-targets.ts";

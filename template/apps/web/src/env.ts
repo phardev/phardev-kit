@@ -10,8 +10,7 @@ const webExtraSchema = z.object({
   WEB_APP_URL: z.string().url(),
 });
 
-export type WebEnv = ReturnType<typeof loadAuthEnv> &
-  z.infer<typeof webExtraSchema>;
+type WebEnv = ReturnType<typeof loadAuthEnv> & z.infer<typeof webExtraSchema>;
 
 /**
  * Validate web env at startup — no defaults for secrets (KIT-0012).

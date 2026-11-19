@@ -8,7 +8,7 @@ import {
   UnauthorizedError,
 } from "../unauthorized.ts";
 
-export type DemoPingResult =
+type DemoPingResult =
   | { ok: true; orgId: string }
   | { ok: false; error: "unauthorized" };
 

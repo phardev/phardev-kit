@@ -10,12 +10,12 @@ import { createRateLimitMiddleware } from "./middleware/rate-limit.ts";
 import { securityHeaders } from "./middleware/security-headers.ts";
 import { mountWebhookRoute } from "./routes/webhooks.ts";
 
-export type ApiApp = {
+type ApiApp = {
   app: Hono;
   close: () => Promise<void>;
 };
 
-export type CreateApiAppOptions = {
+type CreateApiAppOptions = {
   ingest?: IngestFacade;
 };
 

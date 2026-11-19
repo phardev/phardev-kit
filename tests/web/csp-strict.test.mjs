@@ -5,7 +5,7 @@ import {
   buildCspHeader,
 } from "../../template/apps/web/src/security/csp.ts";
 import {
-  REQUIRED_HEADER_NAMES,
+  requiredSecurityHeaderNames,
   STATIC_SECURITY_HEADERS,
 } from "../../template/apps/web/src/security/headers.ts";
 
@@ -43,5 +43,5 @@ test("static security headers cover HSTS XCTO Referrer Permissions", () => {
   assert.ok(keys.includes("x-content-type-options"));
   assert.ok(keys.includes("referrer-policy"));
   assert.ok(keys.includes("permissions-policy"));
-  assert.equal(REQUIRED_HEADER_NAMES.length, 5);
+  assert.equal(requiredSecurityHeaderNames().length, 5);
 });

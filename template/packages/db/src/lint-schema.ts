@@ -8,8 +8,6 @@ import {
 } from "./lint-schema-tokens.ts";
 import type { LintIssue, LintResult } from "./lint-types.ts";
 
-export type { LintIssue, LintResult } from "./lint-types.ts";
-
 /**
  * Lint Drizzle tables against ADR-0005 / ADR-0007 / ADR-0008 rules.
  * Empty list (generated empty app schema) is compliant.

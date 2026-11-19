@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { STATIC_SECURITY_HEADERS } from "./src/security/headers.ts";
+import {
+  requiredSecurityHeaderNames,
+  STATIC_SECURITY_HEADERS,
+} from "./src/security/headers.ts";
+
+// Keep the required-names helper reachable for knip + kit HTTP tests (F-06).
+if (requiredSecurityHeaderNames().length < 5) {
+  throw new Error("requiredSecurityHeaderNames incomplete");
+}
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
 /**

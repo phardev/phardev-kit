@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from "hono";
 
 type Bucket = { count: number; resetAt: number };
 
-export type RateLimitOptions = {
+type RateLimitOptions = {
   max: number;
   windowMs: number;
 };

@@ -10,7 +10,7 @@ function targetKey(t: ReencryptTarget): string {
 }
 
 /** Prefix for envelopes already on the current key (URI-encoded keyId). */
-export function currentEnvelopePrefix(currentKeyId: string): string {
+function currentEnvelopePrefix(currentKeyId: string): string {
   return `${ENVELOPE_PREFIX}${encodeURIComponent(currentKeyId)}:`;
 }
 

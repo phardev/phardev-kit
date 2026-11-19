@@ -17,7 +17,7 @@
     "check-issue-sections": "node .kit/scripts/check-issue-sections.mjs",
     "check-method": "pnpm check-kit-lock && pnpm check-skills-exposure && pnpm check-issue-sections && pnpm check-reference && pnpm check-integrations-docs",
     "lint:schema": "pnpm --filter @repo/db lint:schema",
-    "knip": "knip",
+    "knip": "knip --no-config-hints",
     "db:test:up": "node .kit/scripts/db-test/up.mjs",
     "db:test:down": "node .kit/scripts/db-test/down.mjs",
     "test:unit": "vitest run --config vitest.unit.config.ts",
@@ -43,12 +43,18 @@
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.0",
     "@types/node": "22.15.29",
-    "eslint": "9.27.0",
-    "knip": "5.43.6",
+    "knip": "6.46.0",
     "postgres": "3.4.7",
-    "turbo": "2.5.3",
+    "turbo": "2.9.14",
     "typescript": "5.8.3",
-    "vitest": "3.2.4",
+    "vitest": "4.1.12",
     "better-auth": "1.7.21"
+  },
+  "pnpm": {
+    "overrides": {
+      "esbuild": "0.25.12",
+      "fast-xml-parser": "5.12.0",
+      "minimatch": "11.0.1"
+    }
   }
 }

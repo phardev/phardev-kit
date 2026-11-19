@@ -4,7 +4,7 @@ const workerAppEnvSchema = z.object({
   WORKER_DATABASE_URL: z.string().min(1),
 });
 
-export type WorkerAppEnv = z.infer<typeof workerAppEnvSchema>;
+type WorkerAppEnv = z.infer<typeof workerAppEnvSchema>;
 
 export function loadWorkerAppEnv(
   source: NodeJS.ProcessEnv = process.env,
