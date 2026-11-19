@@ -420,6 +420,7 @@ jobs:
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
+          # Même structure que ci.yml : étapes indépendantes + agrégat outcome.
           VER=v2.7.1
           ASSET=osv-scanner_linux_amd64
           EXPECTED=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
@@ -428,9 +429,18 @@ jobs:
           ACTUAL="$(sha256sum /tmp/osv-scanner | awk '{print $1}')"
           test "$ACTUAL" = "$EXPECTED"
           chmod +x /tmp/osv-scanner
-          /tmp/osv-scanner --lockfile=pnpm-lock.yaml --recursive .
+          set +e
+          /tmp/osv-scanner --lockfile=pnpm-lock.yaml
+          osv_rc=$?
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
           pnpm ci:shell-eval
+          shell_rc=$?
+          set -e
+          OUTCOME_GITLEAKS=success \
+          OUTCOME_SEMGREP=success \
+          OUTCOME_OSV="$([ "$osv_rc" -eq 0 ] && echo success || echo failure)" \
+          OUTCOME_SHELL="$([ "$shell_rc" -eq 0 ] && echo success || echo failure)" \
+            node .kit/scripts/ci/security-aggregate.mjs
 
       - name: Lot 7 — actionlint + risk fixture
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}

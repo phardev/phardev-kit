@@ -20,6 +20,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 ### Fixed
 
 - **CI projet généré** : budgets n’exemptent plus que `.kit/` + chemins `kit.lock` (schéma / auth / intégrations restent soumis) ; `knip.json` `ignoreIssues` généré depuis `kit.lock` (plus de globs `packages/**`) ; job `security` agrège `steps.*.outcome` et échoue si gitleaks / osv / semgrep / shell a échoué ; osv via binaire + SHA256 ; guardrails / budgets via fichier (anti-ARG_MAX) ; job `generate` rejoue les commandes `ci.yml`
+- **OSV projet généré** : `turbo` 2.9.14, `vitest` 4.1.12, overrides `esbuild` / `fast-xml-parser` / `minimatch` pour un lockfile sans findings connus
 
 ## [1.0.0-rc.2] — 2026-11-19
 
