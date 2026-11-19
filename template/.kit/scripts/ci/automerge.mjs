@@ -1,22 +1,23 @@
 #!/usr/bin/env node
 /**
- * Automerge 🟢 : squash + branche à jour (GitHub --auto attend les checks).
+ * Automerge 🟢 sans fonction native GitHub (`--auto`).
  *
- * Sur synchronize : d'abord --disable-auto, puis recalcul ; ré-arme seulement
- * si toujours 🟢 éligible (voir governance-policy.mjs).
+ * Sur plan gratuit (pas de rulesets) : après CI verte (workflow_run),
+ * vérifie via l'API que TOUS les checks requis sont verts sur le head SHA,
+ * que la PR est 🟢 éligible et à jour avec sa base, puis `gh pr merge --squash`.
+ * Sinon : ne fait rien (sortie 0).
  *
- * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION (opened|synchronize|…)
+ * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION, EVENT_NAME, CI_CONCLUSION
  */
 import { spawnSync } from "node:child_process";
 import {
   CAPTURES_DIFF_LABEL,
-  RISK_LABELS,
   computeRisk,
 } from "./risk.mjs";
 import {
-  shouldArmAutomerge,
-  shouldDisableAutomergeOnSynchronize,
+  shouldSquashMergeNow,
 } from "./governance-policy.mjs";
+import { REQUIRED_CHECKS } from "./github-repo-bootstrap.mjs";
 import { fetchPrPayload, visualCheckFailed } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
@@ -24,19 +25,11 @@ function gh(args) {
   return spawnSync("gh", args, { encoding: "utf8" });
 }
 
-export function disableAutomerge(repo, pr) {
-  const r = gh([
-    "pr",
-    "merge",
-    String(pr),
-    "--repo",
-    repo,
-    "--disable-auto",
-  ]);
-  return r.status === 0;
-}
-
-export function armAutomerge(repo, pr) {
+/**
+ * @param {string} repo
+ * @param {number} pr
+ */
+export function squashMergeNow(repo, pr) {
   return gh([
     "pr",
     "merge",
@@ -44,22 +37,45 @@ export function armAutomerge(repo, pr) {
     "--repo",
     repo,
     "--squash",
-    "--auto",
+    "--delete-branch",
   ]);
+}
+
+/**
+ * @param {unknown} rollup
+ * @returns {{ name?: string, status?: string, conclusion?: string | null }[]}
+ */
+export function normalizeCheckRollup(rollup) {
+  if (!Array.isArray(rollup)) return [];
+  return rollup.map((c) => {
+    const row = /** @type {Record<string, unknown>} */ (c || {});
+    return {
+      name: typeof row.name === "string" ? row.name : undefined,
+      status: typeof row.status === "string" ? row.status : undefined,
+      conclusion:
+        row.conclusion === null || typeof row.conclusion === "string"
+          ? /** @type {string | null} */ (row.conclusion)
+          : undefined,
+    };
+  });
 }
 
 function main() {
   const repo = process.env.RISK_REPO;
   const pr = Number(process.env.RISK_PR);
-  const action = process.env.PR_ACTION || "";
+  const eventName = process.env.EVENT_NAME || "";
+  const ciConclusion = process.env.CI_CONCLUSION || "";
   if (!repo || !pr) {
     console.error("automerge — RISK_REPO / RISK_PR requis");
     process.exit(1);
   }
 
-  if (shouldDisableAutomergeOnSynchronize(action)) {
-    disableAutomerge(repo, pr);
-    console.log("automerge — désarmé (synchronize)");
+  // Merge effectif uniquement après CI (workflow_run). Sur events PR : no-op.
+  if (eventName !== "workflow_run") {
+    console.log(
+      `automerge — event ${eventName || "(vide)"} : pas de merge (attente workflow_run CI)`,
+    );
+    process.exit(0);
   }
 
   const payload = fetchPrPayload(repo, pr);
@@ -71,15 +87,6 @@ function main() {
     prBody: payload.body,
     capturesDiff,
   });
-
-  if (!shouldArmAutomerge(result)) {
-    // S'assurer que l'auto reste off si on n'est plus 🟢
-    disableAutomerge(repo, pr);
-    console.log(
-      "automerge — non éligible (pas 🟢, justification, ou captures-diff) ; désarmé",
-    );
-    process.exit(0);
-  }
 
   const view = gh([
     "pr",
@@ -95,34 +102,32 @@ function main() {
     process.exit(1);
   }
   const meta = JSON.parse(view.stdout);
-  if (meta.state !== "OPEN") {
-    console.log(`automerge — PR ${meta.state}`);
+  const checks = normalizeCheckRollup(meta.statusCheckRollup);
+
+  const decision = shouldSquashMergeNow({
+    risk: result,
+    checks,
+    requiredChecks: REQUIRED_CHECKS,
+    mergeStateStatus: meta.mergeStateStatus,
+    prState: meta.state,
+    eventName,
+    ciConclusion,
+  });
+
+  if (!decision.merge) {
+    console.log(`automerge — pas de merge (${decision.reason})`);
     process.exit(0);
   }
 
-  const rollup = meta.statusCheckRollup ?? [];
-  const pending = rollup.filter(
-    (/** @type {{ status?: string, name?: string }} */ c) =>
-      c.status !== "COMPLETED" &&
-      c.name !== "automerge" &&
-      c.name !== "risk" &&
-      c.name !== "revue-ok",
-  );
-  if (pending.length) {
-    console.log(
-      `automerge — ${pending.length} check(s) encore en cours ; armement --auto (squash, up-to-date)`,
-    );
-  }
-
-  const merge = armAutomerge(repo, pr);
+  const merge = squashMergeNow(repo, pr);
   console.log(merge.stdout || "");
   if (merge.stderr) console.error(merge.stderr);
   if (merge.status !== 0) {
     console.log(
-      "automerge — armement impossible pour l'instant (droits / conflict / ruleset). Sortie 0.",
+      "automerge — squash impossible pour l'instant (droits / conflit). Sortie 0.",
     );
   } else {
-    console.log("automerge — squash auto armé ou effectué");
+    console.log("automerge — squash effectué");
   }
 }
 

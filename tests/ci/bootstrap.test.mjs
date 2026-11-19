@@ -3,6 +3,9 @@ import { test } from "node:test";
 import {
   REQUIRED_CHECKS,
   buildRulesetPayload,
+  featuresForGithubPlan,
+  isGithubPlanLimitationError,
+  isLoginAllowed,
 } from "../../template/.kit/scripts/ci/github-repo-bootstrap.mjs";
 
 test("ruleset inclut visual et revue-ok", () => {
@@ -14,4 +17,41 @@ test("ruleset inclut visual et revue-ok", () => {
   assert.ok(contexts.includes("visual"));
   assert.ok(contexts.includes("revue-ok"));
   assert.equal(rule.parameters.strict_required_status_checks_policy, true);
+});
+
+test("plan gratuit privé : pas de rulesets ni env protégé", () => {
+  const f = featuresForGithubPlan("free", "private");
+  assert.equal(f.applyRulesets, false);
+  assert.equal(f.applyProtectedEnvironments, false);
+  assert.match(f.reasonSkipped || "", /rulesets/);
+  assert.match(f.reasonSkipped || "", /environnement protégé/);
+});
+
+test("plan team privé : rulesets + env protégé", () => {
+  const f = featuresForGithubPlan("team", "private");
+  assert.equal(f.applyRulesets, true);
+  assert.equal(f.applyProtectedEnvironments, true);
+  assert.equal(f.reasonSkipped, null);
+});
+
+test("plan free public : rulesets oui, env protégé non", () => {
+  const f = featuresForGithubPlan("free", "public");
+  assert.equal(f.applyRulesets, true);
+  assert.equal(f.applyProtectedEnvironments, false);
+});
+
+test("isGithubPlanLimitationError détecte le message Team", () => {
+  assert.equal(
+    isGithubPlanLimitationError(
+      new Error("Upgrade to GitHub Team or Enterprise to enable this feature."),
+    ),
+    true,
+  );
+  assert.equal(isGithubPlanLimitationError(new Error("network timeout")), false);
+});
+
+test("isLoginAllowed respecte REVUE_OK_LOGINS", () => {
+  assert.equal(isLoginAllowed("Piamias-Victor", {}), true);
+  assert.equal(isLoginAllowed("other", { REVUE_OK_LOGINS: "a, b" }), false);
+  assert.equal(isLoginAllowed("a", { REVUE_OK_LOGINS: "a, b" }), true);
 });
