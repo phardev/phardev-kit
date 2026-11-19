@@ -45,7 +45,7 @@ before(async () => {
     data: TOTP_SECRET,
   });
   const encBackup = await encryptBackupCodes(
-    env.AUTH_FIELD_ENCRYPTION_KEY,
+    env,
     JSON.stringify([BACKUP]),
     USER,
   );
@@ -129,7 +129,7 @@ test("F-02: backup code also unlocks VerifiedSession", async () => {
 DELETE FROM auth.session WHERE user_id = '${USER}';
 UPDATE auth.two_factor SET backup_codes = '${(
       await encryptBackupCodes(
-        env.AUTH_FIELD_ENCRYPTION_KEY,
+        env,
         JSON.stringify([BACKUP, "ccccc-ddddd"]),
         USER,
       )

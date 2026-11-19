@@ -1,10 +1,8 @@
 import {
   createAuditWriter,
-  memoryReencryptStore,
   runReencryptBatch,
   WORKER_REENCRYPT_TARGETS,
   type KeyProvider,
-  type ReencryptStateStore,
   type Sql,
 } from "@repo/db";
 
@@ -13,7 +11,6 @@ export type ScheduledOptions = {
   /** Days to keep processed inbound raw_body (kit.config). */
   inboundRawRetentionDays: number;
   keyProvider?: KeyProvider;
-  reencryptStore?: ReencryptStateStore;
   reencryptBatchSize?: number;
 };
 
@@ -42,13 +39,11 @@ export async function runEnvelopeReencrypt(
   opts: ScheduledOptions,
 ): Promise<{ reencrypted: number; done: boolean }> {
   if (!opts.keyProvider) return { reencrypted: 0, done: true };
-  const store = opts.reencryptStore ?? memoryReencryptStore();
   const result = await runReencryptBatch({
     sql: opts.sql,
     provider: opts.keyProvider,
     audit: createAuditWriter(opts.sql),
     targets: WORKER_REENCRYPT_TARGETS,
-    store,
     batchSize: opts.reencryptBatchSize ?? 50,
   });
   return { reencrypted: result.reencrypted, done: result.done };

@@ -27,11 +27,13 @@ Procédure dual-key en 5 étapes :
    enveloppes `local-v1` restent possibles ; les nouvelles écritures
    utilisent `local-v2`.
 4. **Rechiffrer** : laisser le worker exécuter `runEnvelopeReencrypt` /
-   `runReencryptBatch` par lots jusqu’à `done` (checkpoint mémoire entre
-   ticks ; relancer est sûr — déjà sous `local-v2` = no-op). Vérifier
+   `runReencryptBatch` par lots jusqu’à `done` (reprise par état : chaque
+   lot sélectionne les lignes dont le `keyId` ≠ clé courante ; relancer
+   après interruption est sûr — déjà sous `local-v2` = no-op). Vérifier
    `audit_log` : action `crypto.reencrypt_batch`, `sensitiveRowCount`,
-   `sourceKeyId` → `keyId` cible. Codes de secours (`auth.two_factor`) :
-   job dédié avec rôle `auth_svc` / migrator (hors grants worker).
+   `sourceKeyCounts` (tous les `keyId` source + compteurs) → `keyId`
+   cible. Codes de secours (`auth.two_factor`) : job dédié avec rôle
+   `auth_svc` / migrator (hors grants worker).
 5. **Retirer** `AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS` et l’ancienne matière
    du store de secrets une fois le rechiffrement validé (échantillon +
    absence d’enveloppes `phardev-env-v1:local-v1:`).

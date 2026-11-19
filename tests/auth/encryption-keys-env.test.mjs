@@ -67,3 +67,43 @@ test("loadAuthEnv: previous keys valides → OK", () => {
   );
   assert.equal(env.AUTH_FIELD_ENCRYPTION_KEY_ID, "local-v2");
 });
+
+test("loadAuthEnv: KEY_ID courant invalide → refus démarrage", () => {
+  assert.throws(
+    () =>
+      loadAuthEnv(
+        baseEnv({ AUTH_FIELD_ENCRYPTION_KEY_ID: "bad id!" }),
+      ),
+    (err) =>
+      err instanceof InvalidEncryptionKeysEnvError ||
+      (err instanceof Error && /KEY_ID|invalid format/i.test(err.message)),
+  );
+});
+
+test("loadAuthEnv: clé précédente mauvaise taille → refus démarrage", () => {
+  const short = Buffer.from("too-short").toString("base64");
+  assert.throws(
+    () =>
+      loadAuthEnv(
+        baseEnv({
+          AUTH_FIELD_ENCRYPTION_KEY_ID: "local-v2",
+          AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS: `local-v1:${short}`,
+        }),
+      ),
+    /32 bytes|PREVIOUS_KEYS/,
+  );
+});
+
+test("loadAuthEnv: keyId précédent mal formé → refus démarrage", () => {
+  const k = generateMasterKeyBase64();
+  assert.throws(
+    () =>
+      loadAuthEnv(
+        baseEnv({
+          AUTH_FIELD_ENCRYPTION_KEY_ID: "local-v2",
+          AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS: `: ${k}`,
+        }),
+      ),
+    /expected keyId|PREVIOUS_KEYS/,
+  );
+});

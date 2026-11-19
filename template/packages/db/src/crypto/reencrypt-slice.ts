@@ -9,9 +9,9 @@ import type { ReencryptTarget } from "./reencrypt-targets.ts";
 
 export type ReencryptSliceResult = {
   reencrypted: number;
-  lastId: string | null;
   exhausted: boolean;
-  sourceKeyIds: string[];
+  /** source keyId → rows rewritten in this slice */
+  sourceKeyCounts: Record<string, number>;
 };
 
 export async function reencryptTargetSlice(input: {
@@ -19,31 +19,27 @@ export async function reencryptTargetSlice(input: {
   crypto: ReturnType<typeof createEnvelopeCrypto>;
   currentKeyId: string;
   target: ReencryptTarget;
-  afterId: string | null;
   limit: number;
 }): Promise<ReencryptSliceResult> {
   const rows = await fetchEnvelopeRows(
     input.sql,
     input.target,
-    input.afterId,
+    input.currentKeyId,
     input.limit,
   );
+  const sourceKeyCounts: Record<string, number> = {};
   let reencrypted = 0;
-  let lastId: string | null = null;
-  const sourceKeyIds: string[] = [];
   for (const row of rows) {
-    lastId = row.id;
     const source = await maybeRewrite(input, row);
     if (source) {
-      sourceKeyIds.push(source);
+      sourceKeyCounts[source] = (sourceKeyCounts[source] ?? 0) + 1;
       reencrypted += 1;
     }
   }
   return {
     reencrypted,
-    lastId,
     exhausted: rows.length < input.limit,
-    sourceKeyIds,
+    sourceKeyCounts,
   };
 }
 
