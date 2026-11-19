@@ -365,6 +365,8 @@ jobs:
           set -euo pipefail
           pnpm expose-skills
           pnpm check-kit-lock
+          # Couverture explicite (aussi dans check-kit-lock) : tout chemin kit hors allowlist ∈ kit.lock
+          node .kit/scripts/check-kit-lock-coverage.mjs
           pnpm ci:reserved-checks
           pnpm check-skills-exposure
           pnpm check-issue-sections

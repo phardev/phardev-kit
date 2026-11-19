@@ -46,13 +46,15 @@ const KNIP_CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
  * Préfixes / fichiers verrouillés, relatifs à la racine du projet généré.
  * Tout fichier sous `.kit/` hors `kit.lock` doit être couvert (détecté par check-kit-lock).
  */
+/**
+ * Aligné sur `template/.kit/scripts/kit-lock-coverage.mjs` (KIT_COVERAGE_PREFIXES)
+ * + ISSUE_TEMPLATE / CODEOWNERS / renovate (fichiers unitaires).
+ */
 export const LOCKED_PREFIXES = [
-  ".kit/rules/",
-  ".kit/scripts/",
-  ".kit/adr/",
-  ".kit/skills/",
-  ".kit/pre-audit/",
+  // Tout .kit/ sauf kit.lock (voir LOCKED_PREFIX_EXCLUDES)
+  ".kit/",
   ".github/ISSUE_TEMPLATE/",
+  ".github/workflows/",
   // Lot 4b — socle core (ADR-0020) ; project/** reste libre
   "packages/core/src/engine/",
   // ADR-0020 — packages kit (auth, linters, design system, intégrations, db socle)
@@ -60,22 +62,19 @@ export const LOCKED_PREFIXES = [
   "packages/config/",
   "packages/ui/",
   "packages/integrations/",
-  // schema/** reste projet (budgets) — filtré dans listLockedPaths
+  // schema/** reste projet — filtré dans listLockedPaths
   "packages/db/src/",
 ];
 
 /** Préfixes exclus du lock même s'ils matchent LOCKED_PREFIXES. */
-export const LOCKED_PREFIX_EXCLUDES = ["packages/db/src/schema/"];
+export const LOCKED_PREFIX_EXCLUDES = [
+  "packages/db/src/schema/",
+  ".kit/kit.lock",
+];
 
 export const LOCKED_FILES = [
-  ".kit/GLOSSARY-kit.md",
   ".github/CODEOWNERS",
   ".github/pull_request_template.md",
-  // Lot 7 — CI de référence (ADR-0020) : pas d'affaiblissement silencieux
-  ".github/workflows/ci.yml",
-  ".github/workflows/governance.yml",
-  ".github/workflows/nightly.yml",
-  ".github/workflows/release.yml",
   "renovate.json",
 ];
 
@@ -265,8 +264,11 @@ function serialize(lock) {
   return `${JSON.stringify(lock, null, 2)}\n`;
 }
 
-function main() {
+async function main() {
   const checkOnly = process.argv.includes("--check");
+  const coverage = await import(
+    pathToFileURL(join(templateRoot, ".kit/scripts/kit-lock-coverage.mjs")).href
+  );
 
   if (checkOnly) {
     const syncDiffs = diffEmbeddedKitDocs();
@@ -302,6 +304,20 @@ function main() {
       process.exit(1);
     }
 
+    const gaps = coverage.findKitLockCoverageGaps(templateRoot, next.files, {
+      existsSync,
+      readdirSync,
+      join,
+      relative,
+    });
+    if (gaps.length > 0) {
+      console.error(
+        `Couverture kit.lock incomplète (${gaps.length}) — lance: node scripts/build-kit-lock.mjs`,
+      );
+      for (const g of gaps.slice(0, 40)) console.error(`  ${g}`);
+      process.exit(1);
+    }
+
     console.log(`template/.kit/kit.lock à jour (v${next.version})`);
     return;
   }
@@ -311,6 +327,19 @@ function main() {
   writeFileSync(lockPath, serialize(next), "utf8");
   const { knip, changed } = syncKnipIgnoreIssues(next.files);
   writeFileSync(knipPath, `${JSON.stringify(knip, null, 2)}\n`, "utf8");
+  const gaps = coverage.findKitLockCoverageGaps(templateRoot, next.files, {
+    existsSync,
+    readdirSync,
+    join,
+    relative,
+  });
+  if (gaps.length > 0) {
+    console.error(
+      `Couverture kit.lock incomplète après rebuild (${gaps.length})`,
+    );
+    for (const g of gaps.slice(0, 40)) console.error(`  ${g}`);
+    process.exit(1);
+  }
   console.log(
     `Écrit ${lockPath} (v${next.version}, ${Object.keys(next.files).length} fichiers)`,
   );
@@ -323,5 +352,8 @@ const isMain =
   Boolean(process.argv[1]) &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isMain) {
-  main();
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }
