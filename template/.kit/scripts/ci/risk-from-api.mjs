@@ -3,12 +3,11 @@
  * Governance (pull_request_target) : calcule le risque via l'API GitHub.
  * Exécuté UNIQUEMENT depuis le checkout de la branche de base — jamais le HEAD PR.
  *
- * Env : RISK_REPO, RISK_PR, RISK_CAPTURES_DIFF, RISK_APPLY, GITHUB_OUTPUT
+ * Env : RISK_REPO, RISK_PR, RISK_APPLY, GITHUB_OUTPUT
  */
 import { appendFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import {
-  CAPTURES_DIFF_LABEL,
   RISK_LABELS,
   computeRisk,
   formatRiskComment,
@@ -58,29 +57,6 @@ export function fetchPrPayload(repo, pr) {
   };
 }
 
-/**
- * Lit le check « visual » via l'API (governance ne checkout pas la PR).
- * @param {string} repo
- * @param {string} headSha
- */
-export function visualCheckFailed(repo, headSha) {
-  if (!headSha) return false;
-  try {
-    const data = ghJson([
-      `repos/${repo}/commits/${headSha}/check-runs?per_page=100`,
-    ]);
-    const runs = data?.check_runs ?? [];
-    return runs.some(
-      (/** @type {{ name?: string, conclusion?: string|null, status?: string }} */ r) =>
-        r.name === "visual" &&
-        r.status === "completed" &&
-        r.conclusion === "failure",
-    );
-  } catch {
-    return false;
-  }
-}
-
 function main() {
   const repo = process.env.RISK_REPO;
   const pr = Number(process.env.RISK_PR);
@@ -90,14 +66,9 @@ function main() {
   }
 
   const payload = fetchPrPayload(repo, pr);
-  const capturesDiff =
-    process.env.RISK_CAPTURES_DIFF === "1" ||
-    payload.labels.includes(CAPTURES_DIFF_LABEL) ||
-    visualCheckFailed(repo, payload.headSha);
   const result = computeRisk({
     files: payload.files,
     prBody: payload.body,
-    capturesDiff,
   });
 
   console.log(JSON.stringify({ ...result, headSha: payload.headSha }, null, 2));

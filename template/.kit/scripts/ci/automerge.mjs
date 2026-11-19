@@ -11,10 +11,7 @@
  * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION, EVENT_NAME, CI_CONCLUSION
  */
 import { spawnSync } from "node:child_process";
-import {
-  CAPTURES_DIFF_LABEL,
-  computeRisk,
-} from "./risk.mjs";
+import { computeRisk } from "./risk.mjs";
 import {
   shouldAttemptSquashMerge,
   shouldSquashMergeNow,
@@ -23,7 +20,7 @@ import {
   GITHUB_ACTIONS_INTEGRATION_ID,
   REQUIRED_CHECKS,
 } from "./github-repo-bootstrap.mjs";
-import { fetchPrPayload, visualCheckFailed } from "./risk-from-api.mjs";
+import { fetchPrPayload } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
 function gh(args) {
@@ -182,13 +179,9 @@ function main() {
 
   const payload = fetchPrPayload(repo, pr);
   const verifiedSha = payload.headSha;
-  const capturesDiff =
-    payload.labels.includes(CAPTURES_DIFF_LABEL) ||
-    visualCheckFailed(repo, verifiedSha);
   const result = computeRisk({
     files: payload.files,
     prBody: payload.body,
-    capturesDiff,
   });
 
   const view = gh([

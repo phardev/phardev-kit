@@ -10,13 +10,14 @@ import {
   isLoginAllowed,
 } from "../../template/.kit/scripts/ci/github-repo-bootstrap.mjs";
 
-test("ruleset inclut visual et revue-ok", () => {
-  assert.ok(REQUIRED_CHECKS.includes("visual"));
+test("ruleset inclut revue-ok, pas visual", () => {
+  assert.ok(!REQUIRED_CHECKS.includes("visual"));
   assert.ok(REQUIRED_CHECKS.includes("revue-ok"));
+  assert.ok(REQUIRED_CHECKS.includes("e2e-smoke"));
   const payload = buildRulesetPayload("dev", REQUIRED_CHECKS);
   const rule = payload.rules.find((r) => r.type === "required_status_checks");
   const contexts = rule.parameters.required_status_checks.map((c) => c.context);
-  assert.ok(contexts.includes("visual"));
+  assert.ok(!contexts.includes("visual"));
   assert.ok(contexts.includes("revue-ok"));
   assert.equal(rule.parameters.strict_required_status_checks_policy, true);
 });

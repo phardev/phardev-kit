@@ -17,7 +17,6 @@ import {
   shouldDisableAutomergeOnSynchronize,
   shouldSquashMergeNow,
   isRevueOkRequired,
-  missingBaselinesCountAsCapturesDiff,
 } from "../../template/.kit/scripts/ci/governance-policy.mjs";
 import {
   extractActionsRunId,
@@ -55,7 +54,7 @@ test("retirer revue-ok sur synchronize uniquement", () => {
 
 test("🟢 puis push qui passe en 🔴 → automerge désarmé", () => {
   const previous = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   assert.equal(previous.level, "green");
   assert.equal(previous.allowAutomerge, true);
@@ -74,25 +73,29 @@ test("🟢 puis push qui passe en 🔴 → automerge désarmé", () => {
 
 test("reste 🟢 éligible → ré-armer", () => {
   const green = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   const decision = automergeDecisionAfterRecalc(green, green);
   assert.equal(decision.armAuto, true);
 });
 
-test("captures-diff → revue-ok requis même en 🟢", () => {
+test("chemin UI → revue-ok requis même en 🟢", () => {
   const risk = computeRisk({
     files: [{ path: "apps/web/src/components/Button.tsx" }],
-    capturesDiff: true,
   });
   assert.equal(risk.level, "green");
-  assert.equal(isRevueOkRequired(risk, true), true);
+  assert.equal(isRevueOkRequired(risk), true);
   assert.equal(risk.requireRevueOk, true);
+  assert.equal(risk.allowAutomerge, false);
 });
 
-test("écran @visual sans baseline PNG → captures-diff", () => {
-  assert.equal(missingBaselinesCountAsCapturesDiff(false), true);
-  assert.equal(missingBaselinesCountAsCapturesDiff(true), false);
+test("PR docs → revue-ok non requis", () => {
+  const risk = computeRisk({
+    files: [{ path: "docs/ci/bootstrap.md" }],
+  });
+  assert.equal(risk.requireRevueOk, false);
+  assert.equal(isRevueOkRequired(risk), false);
+  assert.equal(risk.allowAutomerge, true);
 });
 
 test("evaluateRequiredChecks : check rouge → pas ok", () => {
@@ -139,7 +142,7 @@ test("homonyme d'une autre app → ignoré (missing) → pas de merge", () => {
   assert.equal(r.reason, `missing:${REQUIRED_CHECKS[0]}`);
 
   const risk = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   assert.equal(
     shouldSquashMergeNow({
@@ -167,7 +170,7 @@ test("homonyme d'un autre workflow → ignoré (missing) → pas de merge", () =
   assert.equal(r.reason, `missing:${REQUIRED_CHECKS[0]}`);
 
   const risk = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   assert.equal(
     shouldSquashMergeNow({
@@ -194,9 +197,10 @@ test("risk / revue-ok attendent governance.yml", () => {
 
 test("shouldSquashMergeNow : rouge / manquant / en cours → pas de merge", () => {
   const risk = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   assert.equal(risk.level, "green");
+  assert.equal(risk.allowAutomerge, true);
 
   const base = {
     risk,
@@ -228,9 +232,9 @@ test("shouldSquashMergeNow : rouge / manquant / en cours → pas de merge", () =
   );
 });
 
-test("shouldSquashMergeNow : tous verts + 🟢 + à jour → merge", () => {
+test("shouldSquashMergeNow : tous verts + 🟢 docs → merge", () => {
   const risk = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
   });
   const decision = shouldSquashMergeNow({
     risk,
@@ -242,6 +246,25 @@ test("shouldSquashMergeNow : tous verts + 🟢 + à jour → merge", () => {
     ciConclusion: "success",
   });
   assert.equal(decision.merge, true);
+});
+
+test("shouldSquashMergeNow : composant UI → pas d'automerge", () => {
+  const risk = computeRisk({
+    files: [{ path: "apps/web/src/components/Button.tsx" }],
+  });
+  assert.equal(risk.allowAutomerge, false);
+  assert.equal(
+    shouldSquashMergeNow({
+      risk,
+      checks: checksFor(REQUIRED_CHECKS, "success"),
+      requiredChecks: REQUIRED_CHECKS,
+      mergeStateStatus: "CLEAN",
+      prState: "OPEN",
+      eventName: "workflow_run",
+      ciConclusion: "success",
+    }).merge,
+    false,
+  );
 });
 
 test("sha vérifié ≠ tête actuelle → aucun merge", () => {

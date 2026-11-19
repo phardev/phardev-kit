@@ -8,7 +8,7 @@
 
 import { GITHUB_ACTIONS_INTEGRATION_ID } from "./github-repo-bootstrap.mjs";
 
-/** Workflow CI de référence (jobs quality, visual, …). */
+/** Workflow CI de référence (jobs quality, e2e-smoke, …). */
 export const CI_WORKFLOW_PATH = ".github/workflows/ci.yml";
 
 /** Workflow gouvernance (jobs risk, revue-ok, automerge). */
@@ -206,18 +206,9 @@ export function automergeDecisionAfterRecalc(previous, next) {
 }
 
 /**
- * revue-ok est requis si 🔴 OU captures-diff (quel que soit le niveau).
- * @param {{ requireRevueOk: boolean, capturesDiff?: boolean }} risk
- * @param {boolean} capturesDiff
+ * revue-ok est requis si 🔴 OU chemins UI (validation visuelle Victor).
+ * @param {{ requireRevueOk: boolean }} risk
  */
-export function isRevueOkRequired(risk, capturesDiff = false) {
-  return Boolean(risk.requireRevueOk || capturesDiff);
-}
-
-/**
- * Absence de PNG de référence pour les écrans @visual = différence (pas succès).
- * @param {boolean} hasBaselinePng
- */
-export function missingBaselinesCountAsCapturesDiff(hasBaselinePng) {
-  return !hasBaselinePng;
+export function isRevueOkRequired(risk) {
+  return Boolean(risk.requireRevueOk);
 }

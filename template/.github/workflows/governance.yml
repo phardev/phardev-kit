@@ -1,10 +1,10 @@
 # Gouvernance PR — pull_request_target + workflow_run (Lot 7 option B).
 #
 # Anti-falsification : checkout UNIQUEMENT la branche de base (défaut).
-# Fichiers / check « visual » lus via l'API — jamais le HEAD PR.
+# Fichiers PR lus via l'API — jamais le HEAD PR.
 #
-# Captures-diff : label posé par le job CI « visual » OU conclusion failure
-# du check-run « visual » sur le head SHA (risk-from-api.visualCheckFailed).
+# Validation visuelle : chemins apps/*/app|components et packages/ui →
+# revue-ok obligatoire (pas de job CI « visual » ni captures-diff en projet).
 #
 # Automerge (plan gratuit = pas de rulesets / pas de --auto GitHub) :
 # après CI terminée (workflow_run), vérifie via l'API que TOUS les checks

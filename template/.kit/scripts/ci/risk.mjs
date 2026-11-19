@@ -13,7 +13,6 @@ export const RISK_LABELS = {
 };
 
 export const REVUE_OK_LABEL = "revue-ok";
-export const CAPTURES_DIFF_LABEL = "captures-diff";
 
 /** Patterns that stay 🟢 when matched (and no promotion). */
 export const GREEN_GLOBS = [
@@ -31,6 +30,21 @@ export const GREEN_GLOBS = [
   "**/public/**/*.jpg",
   "**/public/**/*.webp",
 ];
+
+/**
+ * Chemins UI projet : validation visuelle Victor (revue-ok, jamais d'automerge).
+ * Inclut `src/` (layout template) et sans `src/` (apps Next classiques).
+ */
+export const VISUAL_REVIEW_GLOBS = [
+  "apps/*/app/**",
+  "apps/*/src/app/**",
+  "apps/*/components/**",
+  "apps/*/src/components/**",
+  "packages/ui/**",
+];
+
+export const VISUAL_REVIEW_REASON =
+  "validation visuelle de Victor requise";
 
 /** Always 🔴 when matched. */
 export const RED_GLOBS = [
@@ -203,12 +217,18 @@ function escapeReg(s) {
 }
 
 /**
+ * @param {string} path
+ */
+export function pathRequiresVisualReview(path) {
+  return matchesAny(path.replace(/\\/g, "/"), VISUAL_REVIEW_GLOBS);
+}
+
+/**
  * @typedef {{ path: string, patch?: string, status?: string }} ChangedFile
  *
  * @param {{
  *   files: ChangedFile[],
  *   prBody?: string,
- *   capturesDiff?: boolean,
  * }} input
  */
 export function computeRisk(input) {
@@ -222,6 +242,7 @@ export function computeRisk(input) {
     reasons.push("aucun fichier modifié → 🟡 (défaut prudent)");
   }
 
+  let visualReview = false;
   for (const f of input.files) {
     const fileLevel = levelForPath(f.path, f.patch ?? "");
     if (LEVEL_RANK[fileLevel] > LEVEL_RANK[level]) {
@@ -229,6 +250,9 @@ export function computeRisk(input) {
     }
     if (fileLevel !== "green") {
       reasons.push(`${f.path} → ${emoji(fileLevel)}`);
+    }
+    if (pathRequiresVisualReview(f.path)) {
+      visualReview = true;
     }
   }
 
@@ -240,18 +264,21 @@ export function computeRisk(input) {
     );
   }
 
-  const requireRevueOk = level === "red" || Boolean(input.capturesDiff);
-  if (input.capturesDiff) {
-    reasons.push("captures de référence différentes → revue-ok requis (pas d'automerge)");
+  if (visualReview) {
+    reasons.push(`${VISUAL_REVIEW_REASON} → revue-ok requis (pas d'automerge)`);
   }
+
+  const requireRevueOk = level === "red" || visualReview;
 
   return {
     level,
     label: RISK_LABELS[level],
     requireRevueOk,
-    allowAutomerge: level === "green" && !input.capturesDiff && justifications.length === 0,
+    allowAutomerge:
+      level === "green" && !visualReview && justifications.length === 0,
     reasons,
     justifications,
+    visualReview,
   };
 }
 

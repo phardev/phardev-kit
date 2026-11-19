@@ -7,7 +7,7 @@
  *
  * - Branche par défaut : **dev** (workflow_run / pull_request_target lisent
  *   les workflows de la branche par défaut / de base — voir docs/ci/bootstrap.md)
- * - Labels risque + revue-ok + captures-diff
+ * - Labels risque + revue-ok
  * - Sur plan Team+ (privé) : rulesets main + dev + environnement prod protégé
  * - Sur plan gratuit (privé) : pas de rulesets ni d'environnement protégé ;
  *   la liste des checks requis est affichée pour le jour où le plan change
@@ -30,7 +30,6 @@ export const REQUIRED_CHECKS = [
   "quality",
   "integration",
   "e2e-smoke",
-  "visual",
   "security",
   "kit-guards",
   "budgets-size",
@@ -45,7 +44,6 @@ const LABELS = [
   { name: "risque-🟡", color: "FBCA04", description: "Risque normal — pr-review" },
   { name: "risque-🔴", color: "D93F0B", description: "Risque sensible — revue-ok requis" },
   { name: "revue-ok", color: "5319E7", description: "Relecture Victor (option B)" },
-  { name: "captures-diff", color: "B60205", description: "Diff / absence de captures de référence" },
   { name: "dependencies", color: "0366D6", description: "Renovate / deps" },
   { name: "kit-update", color: "1D76DB", description: "PR copier update" },
 ];

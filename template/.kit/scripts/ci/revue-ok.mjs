@@ -3,13 +3,12 @@
  * Check revue-ok (option B) : succès seulement si le label « revue-ok »
  * a été ajouté par un login autorisé (REVUE_OK_LOGINS, défaut Piamias-Victor).
  *
- * Requis si require_revue_ok=1 OU label captures-diff (quel que soit le niveau).
+ * Requis si require_revue_ok=1 (🔴 ou chemins UI — validation visuelle Victor).
  * Sur synchronize, le workflow retire le label avant d'appeler ce script.
  */
 import { spawnSync } from "node:child_process";
-import { CAPTURES_DIFF_LABEL, REVUE_OK_LABEL } from "./risk.mjs";
+import { REVUE_OK_LABEL } from "./risk.mjs";
 import { isRevueOkRequired } from "./governance-policy.mjs";
-import { visualCheckFailed } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
 function ghJson(args) {
@@ -80,26 +79,15 @@ function main() {
   const labels = (meta.labels ?? []).map(
     (/** @type {{ name: string }} */ l) => l.name,
   );
-  const headSha = process.env.RISK_HEAD_SHA || "";
-  const capturesDiff =
-    labels.includes(CAPTURES_DIFF_LABEL) ||
-    (headSha ? visualCheckFailed(repo, headSha) : false) ||
-    process.env.RISK_CAPTURES_DIFF === "1";
 
   const riskFlag = {
     requireRevueOk: process.env.REQUIRE_REVUE_OK === "1",
   };
-  const required = isRevueOkRequired(riskFlag, capturesDiff);
+  const required = isRevueOkRequired(riskFlag);
 
   if (!required) {
     console.log("revue-ok — non requis pour cette PR (succès explicite)");
     process.exit(0);
-  }
-
-  if (capturesDiff) {
-    console.log(
-      "revue-ok — captures-diff détecté → relecture Victor obligatoire",
-    );
   }
 
   if (!labels.includes(REVUE_OK_LABEL)) {
