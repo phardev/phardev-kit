@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "files": {
     ".github/CODEOWNERS": "d0dc9fc4f8938a99b9d6ace5ccb773650eab04812c4620758bdfb9ad490b7c30",
     ".github/ISSUE_TEMPLATE/config.yml": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
