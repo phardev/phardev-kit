@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   REQUIRED_CHECKS,
+  areReleaseActorsAllowed,
   buildRulesetPayload,
+  detectOrgPlan,
   featuresForGithubPlan,
   isGithubPlanLimitationError,
   isLoginAllowed,
@@ -54,4 +56,26 @@ test("isLoginAllowed respecte REVUE_OK_LOGINS", () => {
   assert.equal(isLoginAllowed("Piamias-Victor", {}), true);
   assert.equal(isLoginAllowed("other", { REVUE_OK_LOGINS: "a, b" }), false);
   assert.equal(isLoginAllowed("a", { REVUE_OK_LOGINS: "a, b" }), true);
+});
+
+test("areReleaseActorsAllowed : actor ET triggering_actor requis", () => {
+  const env = { REVUE_OK_LOGINS: "alice, bob" };
+  assert.equal(areReleaseActorsAllowed("alice", "alice", env), true);
+  assert.equal(areReleaseActorsAllowed("alice", "bob", env), true);
+  assert.equal(areReleaseActorsAllowed("alice", "eve", env), false);
+  assert.equal(areReleaseActorsAllowed("eve", "alice", env), false);
+});
+
+test("detectOrgPlan : erreur API → échec (pas de repli free)", () => {
+  assert.throws(
+    () =>
+      detectOrgPlan("phardev", () => {
+        throw new Error("HTTP 403");
+      }),
+    /fail-closed|impossible de lire le plan/,
+  );
+  assert.throws(
+    () => detectOrgPlan("phardev", () => JSON.stringify({ login: "phardev" })),
+    /plan org.*manquant|inattendu/,
+  );
 });

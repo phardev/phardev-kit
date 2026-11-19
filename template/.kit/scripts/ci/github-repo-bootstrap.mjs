@@ -82,6 +82,17 @@ export function isLoginAllowed(actor, env = process.env) {
 }
 
 /**
+ * Garde release : `github.actor` ET `github.triggering_actor` doivent être autorisés.
+ * (re-run : actor = initiateur d'origine, triggering_actor = qui a relancé)
+ * @param {string} actor
+ * @param {string} triggeringActor
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+export function areReleaseActorsAllowed(actor, triggeringActor, env = process.env) {
+  return isLoginAllowed(actor, env) && isLoginAllowed(triggeringActor, env);
+}
+
+/**
  * @param {string | null | undefined} planName — ex. free, team, enterprise
  * @param {"public" | "private" | string} [visibility]
  * @returns {{
@@ -138,33 +149,59 @@ export function isGithubPlanLimitationError(err) {
 }
 
 /**
+ * Fail-closed : erreur API ou plan manquant → throw (jamais de repli « free »).
  * @param {string} owner
  * @param {(args: string[]) => string} [ghFn]
- * @returns {string} plan name (free si inconnu)
+ * @returns {string} plan name normalisé
  */
 export function detectOrgPlan(owner, ghFn = gh) {
+  let raw;
   try {
-    const org = JSON.parse(ghFn(["api", `orgs/${owner}`]));
-    return String(org?.plan?.name || "free").toLowerCase();
-  } catch {
-    return "free";
+    raw = ghFn(["api", `orgs/${owner}`]);
+  } catch (err) {
+    throw new Error(
+      `bootstrap — impossible de lire le plan org « ${owner} » : ${err instanceof Error ? err.message : err}. Refuse le soft-skip (fail-closed).`,
+    );
   }
+  let org;
+  try {
+    org = JSON.parse(raw);
+  } catch {
+    throw new Error(
+      `bootstrap — réponse org « ${owner} » non JSON. Refuse le soft-skip (fail-closed).`,
+    );
+  }
+  const plan = org?.plan?.name;
+  if (!plan || typeof plan !== "string") {
+    throw new Error(
+      `bootstrap — plan org « ${owner} » manquant ou inattendu dans la réponse API. Refuse le soft-skip (fail-closed).`,
+    );
+  }
+  return plan.toLowerCase();
 }
 
 /**
+ * Fail-closed sur l'API repo (visibilité) et le plan org.
  * @param {string} repo — owner/name
  * @param {(args: string[]) => string} [ghFn]
  * @returns {{ visibility: string, plan: string, features: ReturnType<typeof featuresForGithubPlan> }}
  */
 export function detectRepoGithubCapabilities(repo, ghFn = gh) {
   const [owner] = repo.split("/");
-  let visibility = "private";
+  let meta;
   try {
-    const meta = JSON.parse(ghFn(["api", `repos/${repo}`]));
-    visibility = meta?.private === false ? "public" : "private";
-  } catch {
-    visibility = "private";
+    meta = JSON.parse(ghFn(["api", `repos/${repo}`]));
+  } catch (err) {
+    throw new Error(
+      `bootstrap — impossible de lire le repo « ${repo} » : ${err instanceof Error ? err.message : err}. Refuse le soft-skip (fail-closed).`,
+    );
   }
+  if (typeof meta?.private !== "boolean") {
+    throw new Error(
+      `bootstrap — visibilité du repo « ${repo} » absente ou inattendue. Refuse le soft-skip (fail-closed).`,
+    );
+  }
+  const visibility = meta.private ? "private" : "public";
   const plan = detectOrgPlan(owner, ghFn);
   return {
     visibility,

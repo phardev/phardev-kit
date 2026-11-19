@@ -83,21 +83,33 @@ jobs:
       - name: Garde REVUE_OK_LOGINS (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch'
         env:
+          # actor = initiateur d'origine ; triggering_actor = qui a lancé / re-run.
+          # Les deux doivent être dans REVUE_OK_LOGINS (ADR-0017 Free / Team).
           ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           REVUE_OK_LOGINS: ${{ vars.REVUE_OK_LOGINS }}
         run: |
           set -euo pipefail
           node --input-type=module -e "
-            import { isLoginAllowed, parseRevueOkLogins } from './.kit/scripts/ci/github-repo-bootstrap.mjs';
+            import {
+              areReleaseActorsAllowed,
+              parseRevueOkLogins,
+            } from './.kit/scripts/ci/github-repo-bootstrap.mjs';
             const actor = process.env.ACTOR || '';
-            if (!isLoginAllowed(actor)) {
+            const triggering = process.env.TRIGGERING_ACTOR || '';
+            if (!areReleaseActorsAllowed(actor, triggering)) {
               console.error(
-                'Release deploy — refusé : « ' + actor + ' » n\\'est pas dans REVUE_OK_LOGINS (' +
+                'Release deploy — refusé : actor=« ' + actor +
+                  ' » triggering_actor=« ' + triggering +
+                  ' » — les deux doivent être dans REVUE_OK_LOGINS (' +
                   parseRevueOkLogins().join(', ') + ').',
               );
               process.exit(1);
             }
-            console.log('Release deploy — garde OK (acteur ' + actor + ')');
+            console.log(
+              'Release deploy — garde OK (actor=' + actor +
+                ', triggering_actor=' + triggering + ')',
+            );
           "
 
       - name: En attente du Lot 8

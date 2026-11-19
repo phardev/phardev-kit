@@ -2,8 +2,17 @@
  * Décisions pures de gouvernance PR (Lot 7) — testables sans réseau.
  *
  * Automerge Free : pas de `gh pr merge --auto` (rulesets absents) —
- * squash immédiat seulement si tous les checks requis sont verts.
+ * squash immédiat seulement si tous les checks requis sont verts
+ * et issus de GitHub Actions + du bon workflow kit (base).
  */
+
+import { GITHUB_ACTIONS_INTEGRATION_ID } from "./github-repo-bootstrap.mjs";
+
+/** Workflow CI de référence (jobs quality, visual, …). */
+export const CI_WORKFLOW_PATH = ".github/workflows/ci.yml";
+
+/** Workflow gouvernance (jobs risk, revue-ok, automerge). */
+export const GOVERNANCE_WORKFLOW_PATH = ".github/workflows/governance.yml";
 
 /**
  * Sur synchronize : toujours retirer le label revue-ok (relecture à refaire).
@@ -34,21 +43,58 @@ export function shouldArmAutomerge(risk, ctx = {}) {
 }
 
 /**
- * @typedef {{ name?: string, status?: string, conclusion?: string | null }} StatusCheck
+ * @typedef {{
+ *   name?: string,
+ *   status?: string,
+ *   conclusion?: string | null,
+ *   appId?: number | null,
+ *   workflowPath?: string | null,
+ * }} StatusCheck
  */
 
 /**
- * Tous les checks requis doivent être COMPLETED + success.
- * Rouge / manquant / en cours → pas de merge.
+ * Chemin de workflow attendu pour un check requis (lu depuis la base au runtime).
+ * @param {string} checkName
+ */
+export function expectedWorkflowPathForCheck(checkName) {
+  if (checkName === "risk" || checkName === "revue-ok") {
+    return GOVERNANCE_WORKFLOW_PATH;
+  }
+  return CI_WORKFLOW_PATH;
+}
+
+/**
+ * Un check ne compte que s'il vient de GitHub Actions (15368)
+ * et du workflow kit attendu pour ce nom.
  *
- * @param {StatusCheck[]} checks — rollup ou check-runs
+ * @param {StatusCheck} check
+ * @param {string} [checkName]
+ * @param {{ githubActionsAppId?: number }} [opts]
+ */
+export function isTrustedKitCheck(check, checkName, opts = {}) {
+  const appId = opts.githubActionsAppId ?? GITHUB_ACTIONS_INTEGRATION_ID;
+  const name = checkName || check.name || "";
+  if (check.appId !== appId) return false;
+  if (check.workflowPath !== expectedWorkflowPathForCheck(name)) return false;
+  return true;
+}
+
+/**
+ * Tous les checks requis doivent être COMPLETED + success, issus de
+ * GitHub Actions + du bon workflow. Homonymes d'une autre app / autre
+ * workflow → ignorés → « missing ».
+ *
+ * @param {StatusCheck[]} checks — rollup ou check-runs enrichis
  * @param {string[]} required
+ * @param {{ githubActionsAppId?: number }} [opts]
  * @returns {{ ok: boolean, reason: string | null }}
  */
-export function evaluateRequiredChecks(checks, required) {
+export function evaluateRequiredChecks(checks, required, opts = {}) {
   const byName = new Map();
   for (const c of checks) {
-    if (c?.name) byName.set(c.name, c);
+    if (!c?.name) continue;
+    if (!isTrustedKitCheck(c, c.name, opts)) continue;
+    byName.set(c.name, c);
   }
   for (const name of required) {
     const c = byName.get(name);
@@ -61,6 +107,22 @@ export function evaluateRequiredChecks(checks, required) {
     if (c.conclusion !== "success") {
       return { ok: false, reason: `failed:${name}` };
     }
+  }
+  return { ok: true, reason: null };
+}
+
+/**
+ * TOCTOU : le SHA vérifié doit encore être la tête de la PR.
+ * @param {string | null | undefined} verifiedSha
+ * @param {string | null | undefined} currentHeadSha
+ * @returns {{ ok: boolean, reason: string | null }}
+ */
+export function shouldAttemptSquashMerge(verifiedSha, currentHeadSha) {
+  if (!verifiedSha || !currentHeadSha) {
+    return { ok: false, reason: "missing-sha" };
+  }
+  if (verifiedSha !== currentHeadSha) {
+    return { ok: false, reason: "head-moved" };
   }
   return { ok: true, reason: null };
 }
