@@ -78,7 +78,20 @@ const CONTENT_PROMOTE_YELLOW = [
   /\bdangerouslySetInnerHTML\b/,
 ];
 
+/** Extensions où la promotion contenu s'applique (jamais .md / .html / docs prose). */
+const CODE_EXT_FOR_CONTENT_PROMOTE = /\.(?:ts|tsx|js|mjs|cjs|jsx)$/i;
+
 const LEVEL_RANK = { green: 0, yellow: 1, red: 2 };
+
+/**
+ * Promotion contenu uniquement sur fichiers de code (.ts/.tsx/.js/.mjs/.cjs/.jsx).
+ * @param {string} path
+ */
+export function isCodeFileForContentPromote(path) {
+  const norm = path.replace(/\\/g, "/");
+  const base = norm.split("/").pop() ?? "";
+  return CODE_EXT_FOR_CONTENT_PROMOTE.test(base);
+}
 
 /**
  * @param {string} path
@@ -126,7 +139,12 @@ export function levelForPath(path, patch = "") {
   }
 
   if (matchesAny(norm, GREEN_GLOBS)) {
-    if (CONTENT_PROMOTE_YELLOW.some((re) => re.test(patch))) return "yellow";
+    if (
+      isCodeFileForContentPromote(norm) &&
+      CONTENT_PROMOTE_YELLOW.some((re) => re.test(patch))
+    ) {
+      return "yellow";
+    }
     return "green";
   }
 

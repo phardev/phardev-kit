@@ -40,6 +40,26 @@ test("composant avec use server → 🟡", () => {
   );
 });
 
+test("docs / .md citant use server → pas de promotion contenu (reste 🟢)", () => {
+  const auditMd = [
+    "+ ## Rapport pré-audit",
+    '+ Citation: `"use server"` dans Server Actions.',
+    "+ Aussi `process.env` et `fetch(` documentés.",
+    "+ Ne pas utiliser `dangerouslySetInnerHTML`.",
+  ].join("\n");
+  assert.equal(levelForPath("docs/pre-audit/jalon.md", auditMd), "green");
+  assert.equal(levelForPath("docs/recette/notes.html", "+ use server / process.env\n"), "green");
+  const r = computeRisk({
+    files: [
+      { path: "docs/pre-audit/rapport.md", patch: auditMd },
+      { path: "docs/ci/bootstrap.md", patch: "+ mention fetch(\n" },
+    ],
+  });
+  assert.equal(r.level, "green");
+  assert.equal(r.allowAutomerge, true);
+  assert.equal(r.requireRevueOk, false);
+});
+
 test("nouvelle dépendance → 🔴", () => {
   const patch = [
     "@@ -10,6 +10,7 @@",
