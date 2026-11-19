@@ -126,7 +126,7 @@ test("justification garde-fous → min 🟡, pas d'automerge", () => {
   const justifications = parseGuardrailJustifications(body);
   assert.equal(justifications.length, 1);
   const r = computeRisk({
-    files: [{ path: "apps/web/src/components/Button.tsx" }],
+    files: [{ path: "docs/recette/jalon.md" }],
     prBody: body,
   });
   assert.equal(r.level, "yellow");
@@ -134,14 +134,22 @@ test("justification garde-fous → min 🟡, pas d'automerge", () => {
   assert.ok(r.reasons.some((x) => x.includes("justification")));
 });
 
-test("captures-diff → revue-ok même en 🟢", () => {
+test("composant UI → revue-ok même en 🟢 (pas d'automerge)", () => {
   const r = computeRisk({
     files: [{ path: "apps/web/src/components/Button.tsx" }],
-    capturesDiff: true,
   });
   assert.equal(r.level, "green");
   assert.equal(r.requireRevueOk, true);
   assert.equal(r.allowAutomerge, false);
+});
+
+test("PR docs → pas de revue-ok", () => {
+  const r = computeRisk({
+    files: [{ path: "docs/ci/bootstrap.md", patch: "+ x\n" }],
+  });
+  assert.equal(r.level, "green");
+  assert.equal(r.requireRevueOk, false);
+  assert.equal(r.allowAutomerge, true);
 });
 
 test("matchGlob basics", () => {

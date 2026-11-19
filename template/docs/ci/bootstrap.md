@@ -34,14 +34,14 @@ Après bootstrap : pousser `dev` en premier, ouvrir les PR vers `dev`, merger `d
 
 - PR obligatoire, pas de force-push / suppression de branche  
 - Branche à jour (`strict_required_status_checks_policy`)  
-- Checks requis **épinglés sur l'intégration GitHub Actions** (`integration_id: 15368`) : `quality`, `integration`, `e2e-smoke`, **`visual`**, `security`, `kit-guards`, `budgets-size`, `pagination-lint`, `guardrails`, `risk`, **`revue-ok`**
+- Checks requis **épinglés sur l'intégration GitHub Actions** (`integration_id: 15368`) : `quality`, `integration`, `e2e-smoke`, `security`, `kit-guards`, `budgets-size`, `pagination-lint`, `guardrails`, `risk`, **`revue-ok`**
 - Anti-usurpation : hors `governance.yml`, un workflow ne peut pas déclarer les jobs / `name:` `risk`, `revue-ok`, `automerge` (détecté en kit-guards + governance via API)
 
-`revue-ok` échoue si `captures-diff` (ou check `visual` en failure) sans label `revue-ok` posé par un login autorisé (`REVUE_OK_LOGINS`, défaut `Piamias-Victor`).
+`revue-ok` est requis pour les PR 🔴 **et** pour toute PR qui touche l'UI projet (`apps/*/app/**`, `apps/*/components/**`, `packages/ui/**` — y compris sous `src/`) : validation visuelle de Victor en local, pas de captures automatiques en CI projet. Les baselines / ui-lab restent dans le repo **kit** uniquement. Sans label `revue-ok` posé par un login autorisé (`REVUE_OK_LOGINS`, défaut `Piamias-Victor`), le check échoue.
 
 ## Labels
 
-`risque-🟢` / `risque-🟡` / `risque-🔴`, `revue-ok`, `captures-diff`, `dependencies`, `kit-update`.
+`risque-🟢` / `risque-🟡` / `risque-🔴`, `revue-ok`, `dependencies`, `kit-update`.
 
 ## Environnement `prod` — Team+
 
