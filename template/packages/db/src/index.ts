@@ -92,6 +92,8 @@ export {
 } from "./schema.ts";
 export * as authTables from "./schemas/auth-tables.ts";
 export {
+  AUTH_BACKUP_REENCRYPT_TARGET,
+  WORKER_REENCRYPT_TARGETS,
   createAwsKmsKeyProvider,
   createEnvelopeCrypto,
   createLocalKeyProvider,
@@ -99,8 +101,18 @@ export {
   createSensitiveReadCollector,
   fieldAad,
   generateMasterKeyBase64,
+  localKeyProviderFromEnv,
+  memoryReencryptStore,
   parseMasterKeyBase64,
+  parsePreviousKeysEnv,
+  runReencryptBatch,
+  UnknownCryptoKeyIdError,
+  InvalidEncryptionKeysEnvError,
+  DEFAULT_LOCAL_KEY_ID,
   type KeyProvider,
+  type ReencryptCheckpoint,
+  type ReencryptStateStore,
+  type ReencryptTarget,
   type SensitiveCrypto,
   type SensitiveFieldRef,
   type SensitiveReadCollector,

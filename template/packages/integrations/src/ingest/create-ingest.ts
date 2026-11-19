@@ -2,8 +2,7 @@ import {
   createDb,
   createSensitiveCrypto,
   createSensitiveReadCollector,
-  createLocalKeyProvider,
-  parseMasterKeyBase64,
+  localKeyProviderFromEnv,
   type KeyProvider,
   type Sql,
 } from "@repo/db";
@@ -17,6 +16,8 @@ import {
 const ingestEnvSchema = z.object({
   INGEST_DATABASE_URL: z.string().min(1),
   AUTH_FIELD_ENCRYPTION_KEY: z.string().min(1),
+  AUTH_FIELD_ENCRYPTION_KEY_ID: z.string().min(1).optional(),
+  AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS: z.string().optional(),
 });
 
 export type CreateIngestOptions = {
@@ -36,8 +37,6 @@ export type IngestFacade = {
   close: () => Promise<void>;
 };
 
-const LOCAL_KEY_ID = "local-v1";
-
 /**
  * Webhook store façade — apps/api never imports @repo/db (KIT-0003).
  * Connects as ingest (INSERT-only on inbound_event).
@@ -54,13 +53,10 @@ export function createIngest(opts: CreateIngestOptions = {}): IngestFacade {
   const sql = opts.sql ?? createDb(parsed.data.INGEST_DATABASE_URL);
   const keyProvider =
     opts.keyProvider ??
-    createLocalKeyProvider({
-      keys: {
-        [LOCAL_KEY_ID]: parseMasterKeyBase64(
-          parsed.data.AUTH_FIELD_ENCRYPTION_KEY,
-        ),
-      },
-      currentKeyId: LOCAL_KEY_ID,
+    localKeyProviderFromEnv({
+      currentKeyBase64: parsed.data.AUTH_FIELD_ENCRYPTION_KEY,
+      currentKeyIdRaw: parsed.data.AUTH_FIELD_ENCRYPTION_KEY_ID,
+      previousKeysRaw: parsed.data.AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS,
     });
 
   return {

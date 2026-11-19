@@ -1,13 +1,12 @@
 import {
   createEnvelopeCrypto,
-  createLocalKeyProvider,
-  parseMasterKeyBase64,
+  localKeyProviderFromEnv,
   type KeyProvider,
   type SensitiveFieldRef,
 } from "@repo/db";
 import { requireBackupUserId, runWithBackupUserId } from "./backup-user-context.ts";
 
-export const DEFAULT_LOCAL_KEY_ID = "local-v1";
+export { DEFAULT_LOCAL_KEY_ID } from "@repo/db";
 
 export function backupCodesRef(userId: string): SensitiveFieldRef {
   return {
@@ -18,19 +17,23 @@ export function backupCodesRef(userId: string): SensitiveFieldRef {
   };
 }
 
-/** Build LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY (32-byte base64). */
+/**
+ * Build LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY (+ optional previous).
+ * Prefer loadAuthEnv / keyProviderFromAuthEnv at startup.
+ */
 export function localKeyProviderFromMasterKey(
   masterKeyBase64: string,
-  currentKeyId = DEFAULT_LOCAL_KEY_ID,
+  currentKeyId?: string,
   previousKeys: Readonly<Record<string, string>> = {},
 ): KeyProvider {
-  const keys: Record<string, Uint8Array> = {
-    [currentKeyId]: parseMasterKeyBase64(masterKeyBase64),
-  };
-  for (const [id, raw] of Object.entries(previousKeys)) {
-    keys[id] = parseMasterKeyBase64(raw);
-  }
-  return createLocalKeyProvider({ keys, currentKeyId });
+  const previousRaw = Object.entries(previousKeys)
+    .map(([id, raw]) => `${id}:${raw}`)
+    .join(",");
+  return localKeyProviderFromEnv({
+    currentKeyBase64: masterKeyBase64,
+    currentKeyIdRaw: currentKeyId,
+    previousKeysRaw: previousRaw || undefined,
+  });
 }
 
 /** Encrypt backup-codes payload; AAD bound to userId. */
@@ -38,9 +41,10 @@ export async function encryptBackupCodes(
   masterKeyBase64: string,
   plaintext: string,
   userId: string,
+  previousKeys?: Readonly<Record<string, string>>,
 ): Promise<string> {
   const crypto = createEnvelopeCrypto(
-    localKeyProviderFromMasterKey(masterKeyBase64),
+    localKeyProviderFromMasterKey(masterKeyBase64, undefined, previousKeys),
   );
   return crypto.encrypt(plaintext, backupCodesRef(userId));
 }
@@ -50,9 +54,10 @@ export async function decryptBackupCodes(
   masterKeyBase64: string,
   ciphertext: string,
   userId: string,
+  previousKeys?: Readonly<Record<string, string>>,
 ): Promise<string> {
   const crypto = createEnvelopeCrypto(
-    localKeyProviderFromMasterKey(masterKeyBase64),
+    localKeyProviderFromMasterKey(masterKeyBase64, undefined, previousKeys),
   );
   return crypto.decrypt(ciphertext, backupCodesRef(userId));
 }

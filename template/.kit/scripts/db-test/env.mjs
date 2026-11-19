@@ -56,6 +56,7 @@ const MIGRATION_FILES = [
   "0005_auth_session_2fa.sql",
   "0006_audit_log.sql",
   "0007_integrations_worker.sql",
+  "0008_worker_audit_insert.sql",
 ];
 
 /** @returns {string[]} */
