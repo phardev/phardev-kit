@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { assertStrictScriptCsp } from "../../template/apps/web/src/security/csp.ts";
-import { REQUIRED_HEADER_NAMES } from "../../template/apps/web/src/security/headers.ts";
+import { requiredSecurityHeaderNames } from "../../template/apps/web/src/security/headers.ts";
 import {
   closeDbHelpers,
   resolveTestPassword,
@@ -31,7 +31,7 @@ test("HTTP response includes required security headers and strict CSP", async ()
   const res = await fetch(`${server.baseUrl}/login`);
   assert.equal(res.status, 200);
 
-  for (const name of REQUIRED_HEADER_NAMES) {
+  for (const name of requiredSecurityHeaderNames()) {
     assert.ok(res.headers.get(name), `missing header: ${name}`);
   }
 

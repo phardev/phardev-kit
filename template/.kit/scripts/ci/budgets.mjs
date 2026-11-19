@@ -3,6 +3,15 @@
  * Budgets de taille / complexité (kit.config.ts — KIT-0020 / #18).
  * Compte les lignes de fichier et de fonction (heuristique TS/JS).
  * Complexité cognitive : approx. (if/for/while/case/&&/||/??/catch/ternary).
+ *
+ * Projet généré : exclut uniquement les chemins listés dans `.kit/kit.lock`
+ * et tout le dossier `.kit/` (artefacts kit). Le code métier sous packages/*
+ * (schéma, actions, intégrations) reste soumis aux budgets.
+ *
+ * Entrées :
+ *   BUDGETS_FILES — chemins relatifs, un par ligne (optionnel)
+ *   BUDGETS_FILES_FILE — fichier contenant ces chemins (évite ARG_MAX)
+ *   BUDGETS_INCLUDE_KIT_LOCK=1 — ne pas exclure kit.lock (CI kit)
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, extname } from "node:path";
@@ -20,6 +29,36 @@ const SKIP_DIRS = new Set([
   "e2e",
   "__screenshots__",
 ]);
+
+/**
+ * @returns {Set<string>}
+ */
+export function loadKitLockPaths() {
+  const lockPath = join(ROOT, ".kit", "kit.lock");
+  /** @type {Set<string>} */
+  const out = new Set();
+  if (!existsSync(lockPath)) return out;
+  try {
+    const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+    for (const p of Object.keys(lock.files ?? {})) out.add(p);
+  } catch {
+    // lock illisible → check-kit-lock échouera ailleurs ; ne pas bloquer ici
+  }
+  // kit.lock lui-même n'est jamais dans files (auto-référence)
+  out.add(".kit/kit.lock");
+  return out;
+}
+
+/**
+ * @param {string} rel
+ * @param {Set<string>} locked
+ * @returns {boolean}
+ */
+export function isKitBudgetExempt(rel, locked) {
+  // Tout le dossier .kit/ (scripts, ADR, lock) — hors budgets projet.
+  if (rel === ".kit" || rel.startsWith(".kit/")) return true;
+  return locked.has(rel);
+}
 
 /**
  * @returns {Promise<{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }>}
@@ -144,17 +183,28 @@ export function measureFunctions(src) {
 /**
  * @param {{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }} budgets
  * @param {string[]} [files]
+ * @param {{ skipKitLock?: boolean, lockedPaths?: Set<string>, root?: string }} [opts]
  */
-export function checkBudgets(budgets, files) {
-  const list = files ?? walk(ROOT);
+export function checkBudgets(budgets, files, opts = {}) {
+  const root = opts.root ?? ROOT;
+  const list = files ?? walk(root);
+  const skipKit = opts.skipKitLock !== false && process.env.BUDGETS_INCLUDE_KIT_LOCK !== "1";
+  const locked = opts.lockedPaths ?? (skipKit ? loadKitLockPaths() : new Set());
   /** @type {string[]} */
   const violations = [];
   for (const abs of list) {
-    const rel = relative(ROOT, abs).split("\\").join("/");
+    const rel = relative(root, abs).split("\\").join("/");
     if (rel.startsWith(".kit/skills/vendor/")) continue;
     if (rel.includes(".test.") || rel.includes(".spec.")) continue;
+    if (skipKit && isKitBudgetExempt(rel, locked)) continue;
+    if (!existsSync(abs)) continue;
+    if (!CODE_EXT.has(extname(abs)) && !rel.endsWith(".yml") && !rel.endsWith(".yaml") && !rel.endsWith(".json") && !rel.endsWith(".md")) {
+      // non-code from BUDGETS_FILES — still count lines for yaml/json/md if requested
+    }
     const src = readFileSync(abs, "utf8");
     const lineCount = src.split("\n").length;
+    // Budgets de lignes / complexité : uniquement fichiers code.
+    if (!CODE_EXT.has(extname(abs))) continue;
     if (lineCount > budgets.maxFileLines) {
       violations.push(
         `${rel} — ${lineCount} lignes > maxFileLines ${budgets.maxFileLines}`,
@@ -176,16 +226,30 @@ export function checkBudgets(budgets, files) {
   return violations;
 }
 
+/**
+ * @returns {string[] | undefined}
+ */
+function resolveFilesFromEnv() {
+  const fromFile = process.env.BUDGETS_FILES_FILE?.trim();
+  if (fromFile) {
+    return readFileSync(fromFile, "utf8")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((p) => (p.startsWith("/") ? p : join(ROOT, p)));
+  }
+  const fromEnv = process.env.BUDGETS_FILES?.trim();
+  if (!fromEnv) return undefined;
+  return fromEnv
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((p) => (p.startsWith("/") ? p : join(ROOT, p)));
+}
+
 async function main() {
   const budgets = await loadBudgets();
-  const fromEnv = process.env.BUDGETS_FILES?.trim();
-  const files = fromEnv
-    ? fromEnv
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((p) => (p.startsWith("/") ? p : join(ROOT, p)))
-    : undefined;
+  const files = resolveFilesFromEnv();
   // PR CI : fichiers touchés seulement (plein repo = nuit / après découpage #18).
   const violations = checkBudgets(budgets, files);
   if (violations.length) {

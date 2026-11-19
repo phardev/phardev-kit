@@ -5,11 +5,7 @@ import { whitelistInboundHeaders } from "./headers.ts";
 import { toProviderDate } from "./parse-timestamp.ts";
 import { resolveSignatureHeader } from "./resolve-signature.ts";
 import { verifyHmacSha256 } from "./signature.ts";
-import {
-  assertWebhookTimestamp,
-  MissingTimestampError,
-  StaleWebhookError,
-} from "./timestamp.ts";
+import { assertWebhookTimestamp } from "./timestamp.ts";
 
 export type ReceiveWebhookInput = {
   service: string;
@@ -33,7 +29,6 @@ export type ReceiveWebhookResult =
   | { status: "duplicate" };
 
 export { InvalidSignatureError } from "./errors.ts";
-export { MissingTimestampError, StaleWebhookError };
 
 /** Store encrypted raw body first (idempotent). INSERT-only ingest role. */
 export async function receiveWebhook(

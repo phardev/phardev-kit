@@ -9,7 +9,7 @@ export type AppShellPosition = "viewport" | "container";
 export type ShellNavEntry = { id: string; showInBottomBar?: boolean | undefined };
 
 /** Max items shown directly in the mobile bottom bar (overflow button is extra). */
-export const BOTTOM_BAR_MAX = 5;
+const BOTTOM_BAR_MAX = 5;
 
 export type ShellChromeClasses = {
   /** Desktop icon rail (visibility). */

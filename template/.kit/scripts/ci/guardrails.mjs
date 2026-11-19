@@ -5,7 +5,8 @@
  * (section « ## Justification garde-fous » — voir docs/ci/guardrails.md).
  *
  * Entrées env :
- *   GUARDRAILS_DIFF — patch unifié (obligatoire en CI)
+ *   GUARDRAILS_DIFF_FILE — chemin vers un patch unifié (préféré en CI ; gros diffs)
+ *   GUARDRAILS_DIFF — patch unifié inline (tests / petits diffs)
  *   GUARDRAILS_PR_BODY — corps de la PR
  */
 import { readFileSync } from "node:fs";
@@ -64,7 +65,9 @@ function main() {
       : "");
   const prBody = process.env.GUARDRAILS_PR_BODY ?? "";
   if (!diff) {
-    console.error("guardrails — GUARDRAILS_DIFF vide");
+    console.error(
+      "guardrails — diff vide (définir GUARDRAILS_DIFF_FILE ou GUARDRAILS_DIFF)",
+    );
     process.exit(1);
   }
   const { hits, missing } = checkGuardrails(diff, prBody);

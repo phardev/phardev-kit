@@ -17,7 +17,7 @@ export type ScheduledOptions = {
 /**
  * Purge ciphertext raw_body on processed inbound events older than N days.
  */
-export async function purgeProcessedInboundRaw(
+async function purgeProcessedInboundRaw(
   opts: ScheduledOptions,
 ): Promise<number> {
   const days = opts.inboundRawRetentionDays;
@@ -35,7 +35,7 @@ export async function purgeProcessedInboundRaw(
 }
 
 /** One re-encrypt batch when a KeyProvider with previous keys is configured. */
-export async function runEnvelopeReencrypt(
+async function runEnvelopeReencrypt(
   opts: ScheduledOptions,
 ): Promise<{ reencrypted: number; done: boolean }> {
   if (!opts.keyProvider) return { reencrypted: 0, done: true };

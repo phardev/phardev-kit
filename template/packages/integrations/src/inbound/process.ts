@@ -1,6 +1,6 @@
 import type { Sql } from "@repo/db";
 
-export type ProcessInboundResult =
+type ProcessInboundResult =
   | { status: "processed"; id: string }
   | { status: "already_processed"; id: string }
   | { status: "missing"; id: string };

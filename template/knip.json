@@ -1,11 +1,287 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": [
-    "apps/**/{main,index,proxy,layout,page,route}.{ts,tsx}",
-    "packages/**/src/index.ts",
-    "kit.config.ts"
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": [
+    "tailwindcss"
   ],
-  "project": ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}"],
-  "ignore": [".kit/**", "docs/**", "**/*.test.ts", "**/*.spec.ts"],
-  "ignoreDependencies": ["@repo/*"]
+  "ignoreUnresolved": [
+    "\\.next/types/"
+  ],
+  "ignoreIssues": {
+    "packages/core/src/engine/action-audit.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/core-api.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/create-core.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/define-private.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/define-public.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/enqueue-outbound.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/errors.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/input-size.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/matrix-expect.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/matrix-load.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/matrix.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/pagination.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/parse.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/permissions.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/ready-gate.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/registry.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/run-private.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/session.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/test-session.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/types.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/whitelist.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [
+        "kit.config.ts",
+        "e2e/**/*.{ts,mjs}",
+        "playwright.config.ts",
+        "vitest.*.ts",
+        "eslint.config.*"
+      ],
+      "project": [
+        "kit.config.ts",
+        "e2e/**/*.{ts,mjs}",
+        "playwright.config.ts",
+        "vitest.*.ts"
+      ],
+      "ignore": [
+        ".kit/**",
+        "docs/**",
+        "**/.next/**",
+        "**/__screenshots__/**"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "src/proxy.ts",
+        "src/instrumentation.ts",
+        "src/app/**/{page,layout,route,loading,error,not-found,forbidden,unauthorized,default}.{ts,tsx}",
+        "src/security/**/*.{ts,tsx}",
+        "next.config.ts",
+        "postcss.config.mjs"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/.next/**"
+      ]
+    },
+    "apps/api": {
+      "entry": [
+        "src/index.ts",
+        "src/main.ts",
+        "src/**/index.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "apps/worker": {
+      "entry": [
+        "src/index.ts",
+        "src/main.ts",
+        "src/**/index.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/db": {
+      "entry": [
+        "src/index.ts",
+        "src/audit/index.ts",
+        "src/crypto/index.ts",
+        "scripts/**/*.{mjs,js,ts}"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/auth": {
+      "entry": [
+        "src/index.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/core": {
+      "entry": [
+        "src/index.ts",
+        "src/engine/test-session.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/integrations": {
+      "entry": [
+        "src/index.ts",
+        "src/worker/index.ts",
+        "src/ingest/create-ingest.ts",
+        "hibp/index.ts",
+        "ses/index.ts",
+        "_template/index.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/ui": {
+      "entry": [
+        "src/index.ts",
+        "src/tokens/index.ts",
+        "src/tokens/types.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,mjs}"
+      ],
+      "ignore": [
+        "**/*.test.ts",
+        "**/*.spec.ts"
+      ]
+    },
+    "packages/config": {
+      "entry": [
+        "src/index.ts",
+        "eslint.config.*",
+        "**/*.ts"
+      ],
+      "project": [
+        "**/*.{ts,mjs,js}"
+      ]
+    }
+  }
 }

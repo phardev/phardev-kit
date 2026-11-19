@@ -28,7 +28,7 @@ import type { ScreenId } from "./screen-types.ts";
 const ICON = "size-5";
 
 /** Fake nav (v1.1 tactile et aéré): 4 items in the bottom bar, the 5th in the overflow sheet. */
-export const SHELL_ITEMS: AppShellNavItem[] = [
+const SHELL_ITEMS: AppShellNavItem[] = [
   { id: "accueil", label: "Accueil", href: "#accueil", icon: <House className={ICON} />, showInBottomBar: true },
   { id: "liste", label: "Liste", href: "#liste", icon: <List className={ICON} />, showInBottomBar: true },
   { id: "formulaire", label: "Formulaire", href: "#formulaire", icon: <FormInput className={ICON} />, showInBottomBar: true },
@@ -45,7 +45,7 @@ const SCREEN_NAV: Record<ScreenId, string> = {
 };
 
 /** Rail brand: the mark is always visible, the label is clipped while the rail is collapsed. */
-export const SHELL_BRAND_MARK = (
+const SHELL_BRAND_MARK = (
   <span
     aria-hidden
     className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-fg"
@@ -53,10 +53,10 @@ export const SHELL_BRAND_MARK = (
     K
   </span>
 );
-export const SHELL_BRAND_LABEL = <span className="text-md font-semibold text-foreground">Kit</span>;
+const SHELL_BRAND_LABEL = <span className="text-md font-semibold text-foreground">Kit</span>;
 
 /** Rail footer (avatar always visible, name clipped while collapsed). */
-export const SHELL_RAIL_FOOTER = (
+const SHELL_RAIL_FOOTER = (
   <span className="flex items-center justify-center gap-0 whitespace-nowrap group-hover/rail:justify-start group-hover/rail:gap-3 group-focus-within/rail:justify-start group-focus-within/rail:gap-3">
     <Avatar name="Jeanne Martin" size="sm" />
     <span className={cn(RAIL_LABEL_CLASS, "text-sm text-foreground-muted")}>Jeanne Martin</span>
@@ -80,7 +80,7 @@ function useIsDesktopViewport(): boolean {
   );
 }
 
-export type PrimaryActionProps = Omit<ButtonProps, "children" | "size"> & {
+type PrimaryActionProps = Omit<ButtonProps, "children" | "size"> & {
   label: ReactNode;
   /** Tooltip text (action name + shortcut hint). */
   tooltip?: string | undefined;
@@ -104,7 +104,7 @@ export function PrimaryAction({ label, tooltip, size = "sm", ...buttonProps }: P
   );
 }
 
-export type ScreenFrameProps = {
+type ScreenFrameProps = {
   screen: ScreenId;
   /** Content title (also the mobile header title). */
   title: string;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { purgeProcessedInboundRaw } from "../../template/packages/integrations/src/worker/scheduled.ts";
+import { runScheduledTasks } from "../../template/packages/integrations/src/worker/scheduled.ts";
 import {
   closeDbHelpers,
   createCarrierDb,
@@ -48,7 +48,7 @@ test("purge clears raw_body on old processed inbound events", async () => {
           processed_at = now() - interval '20 days'
   `;
 
-  const purged = await purgeProcessedInboundRaw({
+  const { purged } = await runScheduledTasks({
     sql: workerSql,
     inboundRawRetentionDays: 14,
   });

@@ -16,10 +16,15 @@ export const STATIC_SECURITY_HEADERS: ReadonlyArray<{
   { key: "X-Frame-Options", value: "DENY" },
 ];
 
-export const REQUIRED_HEADER_NAMES = [
+/** Names asserted by kit HTTP security tests (and project e2e if needed). */
+const REQUIRED_HEADER_NAMES = [
   "content-security-policy",
   "strict-transport-security",
   "x-content-type-options",
   "referrer-policy",
   "permissions-policy",
 ] as const;
+
+export function requiredSecurityHeaderNames(): readonly string[] {
+  return REQUIRED_HEADER_NAMES;
+}

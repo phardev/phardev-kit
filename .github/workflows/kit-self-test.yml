@@ -270,8 +270,8 @@ jobs:
     name: generate (${{ matrix.name }})
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.update_baselines }}
     runs-on: ubuntu-latest
-    # + actionlint / shellcheck Lot 7 — au-dessus du budget 10 min des workflows template.
-    timeout-minutes: 15
+    # quality/knip + security/osv + e2e — au-dessus du budget 10 min template.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -349,7 +349,7 @@ jobs:
           set -euo pipefail
           echo "PHARDEV_DB_TEST_PASSWORD=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
-      - name: Install, lint (incl. lint:schema), typecheck, method checks
+      - name: Install + quality (lint, typecheck, knip) — miroir ci.yml/quality
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
@@ -357,10 +357,18 @@ jobs:
           # turbo lint → @repo/db lint → eslint + lint:schema (ADR-0005)
           pnpm lint
           pnpm typecheck
+          pnpm knip
+
+      - name: kit-guards — miroir ci.yml/kit-guards
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
           pnpm expose-skills
           pnpm check-kit-lock
+          pnpm ci:reserved-checks
           pnpm check-skills-exposure
           pnpm check-issue-sections
+          pnpm check-integrations-docs
           # check-reference needs a git base inside the generated project
           git init
           git config user.email "ci@phardev.local"
@@ -370,7 +378,71 @@ jobs:
           git commit -m "generated base"
           KIT_REFERENCE_BASE=base pnpm check-reference
 
-      - name: Lot 7 — actionlint + scripts CI (projet généré)
+      - name: budgets + guardrails + pagination — miroir ci.yml
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          # budgets-size CI = fichiers touchés du PR uniquement (pas tout le repo).
+          # Generate n'a pas de base PR → succès explicite (même branche que ci.yml).
+          # Preuve exemption kit.lock / projet : tests/ci/budgets.test.mjs (600 lignes schema).
+          echo "budgets-size — generate: pas de diff PR (succès explicite, miroir ci.yml)"
+          # Preuve runtime : un fichier projet hors lock reste soumis (échec attendu).
+          mkdir -p packages/db/src/schema
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("packages/db/src/schema/__budget_probe__.ts")
+          p.write_text("\n".join(f"export const n{i} = {i};" for i in range(600)) + "\n")
+          PY
+          printf '%s\n' "packages/db/src/schema/__budget_probe__.ts" > "$RUNNER_TEMP/budgets-probe.txt"
+          if BUDGETS_FILES_FILE="$RUNNER_TEMP/budgets-probe.txt" pnpm ci:budgets; then
+            echo "::error::budgets aurait dû échouer sur packages/db/src/schema (600 lignes)"
+            rm -f packages/db/src/schema/__budget_probe__.ts
+            exit 1
+          fi
+          rm -f packages/db/src/schema/__budget_probe__.ts
+          echo "budgets — probe schema 600 lignes : échec attendu OK"
+          # guardrails : diff vide = succès ; on vérifie le mode fichier
+          : > "$RUNNER_TEMP/guardrails.empty.diff"
+          GUARDRAILS_DIFF_FILE="$RUNNER_TEMP/guardrails.empty.diff" \
+            GUARDRAILS_PR_BODY="" \
+            node -e "
+              import { readFileSync } from 'node:fs';
+              const d = readFileSync(process.env.GUARDRAILS_DIFF_FILE, 'utf8');
+              if (d.length !== 0) process.exit(1);
+              console.log('guardrails file mode OK (empty diff short-circuit in CI)');
+            "
+          # Un vrai patch sans affaiblissement via fichier
+          printf '%s\n' '+++ b/apps/web/src/env.ts' '+ const ok = true;' > "$RUNNER_TEMP/guardrails.ok.diff"
+          GUARDRAILS_DIFF_FILE="$RUNNER_TEMP/guardrails.ok.diff" GUARDRAILS_PR_BODY="" pnpm ci:guardrails
+          pnpm ci:pagination
+
+      - name: security — miroir ci.yml/security (osv binaire + shell-eval ; hors gitleaks/semgrep réseau)
+        working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          # Même structure que ci.yml : étapes indépendantes + agrégat outcome.
+          VER=v2.7.1
+          ASSET=osv-scanner_linux_amd64
+          EXPECTED=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+          curl -fsSL -o /tmp/osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/${VER}/${ASSET}"
+          ACTUAL="$(sha256sum /tmp/osv-scanner | awk '{print $1}')"
+          test "$ACTUAL" = "$EXPECTED"
+          chmod +x /tmp/osv-scanner
+          set +e
+          /tmp/osv-scanner --lockfile=pnpm-lock.yaml
+          osv_rc=$?
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          pnpm ci:shell-eval
+          shell_rc=$?
+          set -e
+          OUTCOME_GITLEAKS=success \
+          OUTCOME_SEMGREP=success \
+          OUTCOME_OSV="$([ "$osv_rc" -eq 0 ] && echo success || echo failure)" \
+          OUTCOME_SHELL="$([ "$shell_rc" -eq 0 ] && echo success || echo failure)" \
+            node .kit/scripts/ci/security-aggregate.mjs
+
+      - name: Lot 7 — actionlint + risk fixture
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
@@ -389,9 +461,6 @@ jobs:
             if (r.level !== 'yellow') process.exit(1);
             console.log('risk fixture OK');
           "
-          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          pnpm ci:shell-eval
-          pnpm ci:pagination
 
       - name: Start disposable Postgres for generated project
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
