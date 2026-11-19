@@ -15,13 +15,13 @@ export type OutboxRow = {
   status: string;
 };
 
-export type ClaimedOutboxRow = OutboxRow & {
+type ClaimedOutboxRow = OutboxRow & {
   payload: string;
   attempts: number;
 };
 
 /** Reclaim rows stuck in processing past processing_until. */
-export async function reclaimExpiredOutbox(sql: Sql): Promise<number> {
+async function reclaimExpiredOutbox(sql: Sql): Promise<number> {
   const rows = await sql`
     UPDATE app.outbox
     SET status = 'pending',

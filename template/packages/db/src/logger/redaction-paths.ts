@@ -2,7 +2,7 @@ import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import { getClassification } from "../meta.ts";
 
 /** Always redact these keys even before schema scan. */
-export const DEFAULT_REDACT_PATHS = [
+const DEFAULT_REDACT_PATHS = [
   "email",
   "nir",
   "*.email",

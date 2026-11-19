@@ -3,13 +3,13 @@
  * Tenant tables: column org_id OR FK to auth.organization.
  */
 
-export type TenantRlsCatalogIssue = {
+type TenantRlsCatalogIssue = {
   schema: string;
   table: string;
   message: string;
 };
 
-export type TenantRlsCatalogResult = {
+type TenantRlsCatalogResult = {
   ok: boolean;
   issues: TenantRlsCatalogIssue[];
 };

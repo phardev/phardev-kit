@@ -205,6 +205,8 @@
     "packages/db": {
       "entry": [
         "src/index.ts",
+        "src/audit/index.ts",
+        "src/crypto/index.ts",
         "scripts/**/*.{mjs,js,ts}"
       ],
       "project": [
@@ -259,7 +261,9 @@
     },
     "packages/ui": {
       "entry": [
-        "src/index.ts"
+        "src/index.ts",
+        "src/tokens/index.ts",
+        "src/tokens/types.ts"
       ],
       "project": [
         "**/*.{ts,tsx,mjs}"

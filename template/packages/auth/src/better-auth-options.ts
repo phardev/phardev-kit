@@ -4,7 +4,7 @@ import type { AuthEnv } from "./env.ts";
 import type { AuthEventSink, EmailSender } from "./ports.ts";
 import { authRateLimitOptions } from "./rate-limit-options.ts";
 
-export function emailPasswordOpts(
+function emailPasswordOpts(
   kit: AuthKitConfig,
   email: EmailSender | undefined,
   events: AuthEventSink,
@@ -32,7 +32,7 @@ export function emailPasswordOpts(
   };
 }
 
-export function emailVerificationOpts(
+function emailVerificationOpts(
   kit: AuthKitConfig,
   email: EmailSender | undefined,
 ) {

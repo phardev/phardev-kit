@@ -15,7 +15,7 @@ export type ProbeClientOptions = {
   fetch?: ProbeFetcher;
 };
 
-export type ProbeCallOptions = {
+type ProbeCallOptions = {
   /** Outbox message id — send as Idempotency-Key when the provider supports it. */
   idempotencyKey: string;
 };

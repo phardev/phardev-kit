@@ -5,7 +5,7 @@
 export type EnvMap = { readonly [key: string]: string | undefined };
 
 /** Read process.env at call time without depending on @types/node. */
-export function readProcessEnv(): EnvMap {
+function readProcessEnv(): EnvMap {
   const proc = (globalThis as { process?: { env?: EnvMap } }).process;
   return proc?.env ?? {};
 }
