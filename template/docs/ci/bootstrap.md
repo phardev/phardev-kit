@@ -6,15 +6,31 @@ Script (Victor uniquement) :
 node .kit/scripts/ci/github-repo-bootstrap.mjs owner/mon-projet
 ```
 
+Relançable sans risque (idempotent) : labels / rulesets / env sont créés ou mis à jour.
+
+## Plan GitHub
+
+Le script détecte le plan org + la visibilité du repo.
+
+| Plan / visibilité | Rulesets `dev`+`main` | Environnement `prod` protégé |
+| --- | --- | --- |
+| **Free + privé** | **non** (SKIP explicite + raison) | **non** |
+| Free + public | oui | non |
+| Team / Business / Enterprise | oui | oui (reviewers `REVUE_OK_LOGINS`) |
+
+Sur Free privé : le script se termine en **succès**, affiche ce qui n'est pas appliqué et **conserve** la liste des checks requis pour le jour où le plan passe en Team+.
+
+Sans rulesets, la discipline merge est écrite (ADR-0017 / AGENTS-core 13ter) : Victor ne merge que si tous les checks sont verts ; les agents ne mergent jamais. L'automerge 🟢 vérifie les checks via l'API puis squash (pas de `--auto` natif).
+
 ## Branche par défaut = `dev`
 
 Le script force **`dev`** comme branche par défaut du dépôt.
 
-Pourquoi : `pull_request_target` et `workflow_run` exécutent la **définition de workflow** présente sur la branche de base / par défaut (pas le HEAD de la PR). Si `main` restait la défaut sans les workflows Lot 7, la gouvernance et le ré-armement automerge après CI ne tourneraient pas.
+Pourquoi : `pull_request_target` et `workflow_run` exécutent la **définition de workflow** présente sur la branche de base / par défaut (pas le HEAD de la PR). Si `main` restait la défaut sans les workflows Lot 7, la gouvernance et l'automerge après CI ne tourneraient pas.
 
 Après bootstrap : pousser `dev` en premier, ouvrir les PR vers `dev`, merger `dev` → `main` via le workflow Release.
 
-## Rulesets (`dev` + `main`)
+## Rulesets (`dev` + `main`) — Team+
 
 - PR obligatoire, pas de force-push / suppression de branche  
 - Branche à jour (`strict_required_status_checks_policy`)  
@@ -27,6 +43,8 @@ Après bootstrap : pousser `dev` en premier, ouvrir les PR vers `dev`, merger `d
 
 `risque-🟢` / `risque-🟡` / `risque-🔴`, `revue-ok`, `captures-diff`, `dependencies`, `kit-update`.
 
-## Environnement `prod`
+## Environnement `prod` — Team+
 
-Créé avec **reviewers obligatoires** = logins de `REVUE_OK_LOGINS` (résolus via l'API users). Si aucun reviewer n'est résolu, le bootstrap **échoue** — jamais d'environnement `prod` sans approbateur.
+Créé avec **reviewers obligatoires** = logins de `REVUE_OK_LOGINS` (résolus via l'API users). Si aucun reviewer n'est résolu, le bootstrap **échoue** — jamais d'environnement `prod` protégé sans approbateur.
+
+Sur Free : SKIP (pas d'environnement protégé). Le workflow Release garde quand même `REVUE_OK_LOGINS` sur `workflow_dispatch` pour l'étape deploy.
