@@ -7,8 +7,8 @@ doivent se réenrôler.
 
 Les codes de secours utilisent `AUTH_FIELD_ENCRYPTION_KEY` (clé maîtresse
 KeyProvider : **32 octets aléatoires en base64**, sans dérivation) :
-leur rotation est une procédure séparée (ré-chiffrement enveloppe + id de
-version de clé).
+leur rotation est une procédure séparée — voir
+[`rotation-cles.md`](./rotation-cles.md) (dual-key + job `crypto.reencrypt_batch`).
 
 ## Prérequis
 

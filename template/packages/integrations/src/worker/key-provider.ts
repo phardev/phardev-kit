@@ -1,30 +1,14 @@
 import {
-  createLocalKeyProvider,
-  parseMasterKeyBase64,
+  keyProviderFromEnvSource,
   type KeyProvider,
 } from "@repo/db";
-import { z } from "zod";
 
-const workerCryptoEnv = z.object({
-  AUTH_FIELD_ENCRYPTION_KEY: z.string().min(1),
-});
-
-const LOCAL_KEY_ID = "local-v1";
-
-/** Resolve LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY when present. */
+/** Resolve LocalKeyProvider from AUTH_FIELD_ENCRYPTION_* when present. */
 export function resolveWorkerKeyProvider(
   source: NodeJS.ProcessEnv,
   override?: KeyProvider,
 ): KeyProvider | undefined {
   if (override) return override;
-  const cryptoEnv = workerCryptoEnv.safeParse(source);
-  if (!cryptoEnv.success) return undefined;
-  return createLocalKeyProvider({
-    keys: {
-      [LOCAL_KEY_ID]: parseMasterKeyBase64(
-        cryptoEnv.data.AUTH_FIELD_ENCRYPTION_KEY,
-      ),
-    },
-    currentKeyId: LOCAL_KEY_ID,
-  });
+  if (!source.AUTH_FIELD_ENCRYPTION_KEY?.trim()) return undefined;
+  return keyProviderFromEnvSource(source);
 }

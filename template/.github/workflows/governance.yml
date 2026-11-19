@@ -1,15 +1,15 @@
 # Gouvernance PR — pull_request_target + workflow_run (Lot 7 option B).
 #
 # Anti-falsification : checkout UNIQUEMENT la branche de base (défaut).
-# Fichiers / check « visual » lus via l'API — jamais le HEAD PR.
+# Fichiers PR lus via l'API — jamais le HEAD PR.
 #
-# Captures-diff : label posé par le job CI « visual » OU conclusion failure
-# du check-run « visual » sur le head SHA (risk-from-api.visualCheckFailed).
+# Validation visuelle : chemins apps/*/app|components et packages/ui →
+# revue-ok obligatoire (pas de job CI « visual » ni captures-diff en projet).
 #
-# Automerge : armé sur les events PR ; re-déclenché quand le workflow CI
-# se termine (workflow_run). Si des checks sont encore en cours,
-# `gh pr merge --squash --auto` arme l'automerge GitHub (attend le vert
-# + branche à jour) sans merger tout de suite.
+# Automerge (plan gratuit = pas de rulesets / pas de --auto GitHub) :
+# après CI terminée (workflow_run), vérifie via l'API que TOUS les checks
+# requis sont verts, que la PR est 🟢 éligible et à jour, puis squash.
+# Sinon : ne fait rien.
 name: Governance
 
 on:
@@ -87,7 +87,6 @@ jobs:
           ")"
           if [ "$CLEAR" = "1" ]; then
             gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/revue-ok" 2>/dev/null || echo "revue-ok déjà absent"
-            gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto 2>/dev/null || echo "automerge déjà désarmé"
           fi
           # Anti-usurpation : workflows modifiés (API, pas d'exec HEAD) ne doivent
           # pas déclarer risk / revue-ok / automerge hors governance.yml.
@@ -140,7 +139,7 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Automerge 🟢 (squash, branche à jour)
+      - name: Automerge 🟢 (squash si tous checks verts)
         env:
           GH_TOKEN: ${{ github.token }}
           RISK_REPO: ${{ github.repository }}
@@ -152,10 +151,6 @@ jobs:
           set -euo pipefail
           if [ -z "${RISK_PR}" ]; then
             echo "automerge — pas de PR (succès explicite)"
-            exit 0
-          fi
-          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$CI_CONCLUSION" != "success" ]; then
-            echo "automerge — CI non verte ($CI_CONCLUSION) ; pas d'armement"
             exit 0
           fi
           node .kit/scripts/ci/automerge.mjs

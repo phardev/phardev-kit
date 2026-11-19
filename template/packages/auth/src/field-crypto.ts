@@ -1,13 +1,18 @@
 import {
   createEnvelopeCrypto,
-  createLocalKeyProvider,
-  parseMasterKeyBase64,
+  keyProviderFromEnvSource,
+  type EncryptionKeysEnv,
   type KeyProvider,
   type SensitiveFieldRef,
 } from "@repo/db";
 import { requireBackupUserId, runWithBackupUserId } from "./backup-user-context.ts";
 
-export const DEFAULT_LOCAL_KEY_ID = "local-v1";
+export { DEFAULT_LOCAL_KEY_ID } from "@repo/db";
+
+type EncryptionEnvSource =
+  | EncryptionKeysEnv
+  | NodeJS.ProcessEnv
+  | Record<string, string | undefined>;
 
 export function backupCodesRef(userId: string): SensitiveFieldRef {
   return {
@@ -18,42 +23,24 @@ export function backupCodesRef(userId: string): SensitiveFieldRef {
   };
 }
 
-/** Build LocalKeyProvider from AUTH_FIELD_ENCRYPTION_KEY (32-byte base64). */
-export function localKeyProviderFromMasterKey(
-  masterKeyBase64: string,
-  currentKeyId = DEFAULT_LOCAL_KEY_ID,
-  previousKeys: Readonly<Record<string, string>> = {},
-): KeyProvider {
-  const keys: Record<string, Uint8Array> = {
-    [currentKeyId]: parseMasterKeyBase64(masterKeyBase64),
-  };
-  for (const [id, raw] of Object.entries(previousKeys)) {
-    keys[id] = parseMasterKeyBase64(raw);
-  }
-  return createLocalKeyProvider({ keys, currentKeyId });
-}
-
-/** Encrypt backup-codes payload; AAD bound to userId. */
+/** Encrypt backup-codes payload; AAD bound to userId. Env must pass the shared key loader. */
 export async function encryptBackupCodes(
-  masterKeyBase64: string,
+  envSource: EncryptionEnvSource,
   plaintext: string,
   userId: string,
 ): Promise<string> {
-  const crypto = createEnvelopeCrypto(
-    localKeyProviderFromMasterKey(masterKeyBase64),
-  );
+  // Always via shared loader — never accept a raw unvalidated master key.
+  const crypto = createEnvelopeCrypto(keyProviderFromEnvSource(envSource));
   return crypto.encrypt(plaintext, backupCodesRef(userId));
 }
 
 /** Decrypt backup-codes; fails if sealed for a different userId. */
 export async function decryptBackupCodes(
-  masterKeyBase64: string,
+  envSource: EncryptionEnvSource,
   ciphertext: string,
   userId: string,
 ): Promise<string> {
-  const crypto = createEnvelopeCrypto(
-    localKeyProviderFromMasterKey(masterKeyBase64),
-  );
+  const crypto = createEnvelopeCrypto(keyProviderFromEnvSource(envSource));
   return crypto.decrypt(ciphertext, backupCodesRef(userId));
 }
 

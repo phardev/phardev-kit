@@ -1,21 +1,77 @@
 #!/usr/bin/env node
 /**
- * shellcheck + interdiction d'eval sur variables d'environnement (PA-SEC-08 / #10).
+ * shellcheck + interdiction d'eval sur variables d'environnement (PA-SEC-08 / #10 / #42).
+ * Seuil : warnings bloquants (`-S warning`). Collecte : `*.sh` / `*.bash` + shebang shell.
+ * Voir docs/ci/shell-eval.md.
  */
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { openSync, readSync, closeSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
+
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  ".next",
+  "dist",
+  "build",
+  "coverage",
+  ".turbo",
+  ".venv",
+]);
+
+/** Extensions clairement hors shell — pas de lecture shebang. */
+const NON_SHELL_EXT =
+  /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|mdx|ya?ml|toml|lock|css|scss|html|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|eot|map|sql|prisma|txt|csv|xml|pdf|zip|gz|tgz|wasm|node|pyc|py|rb|go|rs|java|kt|swift|env|example|jinja|snap)$/i;
+
+const SHELL_EXT = /\.(?:sh|bash)$/i;
+
+/** Shebang shell : /bin/sh|bash|dash|zsh ou env sh|bash|dash|zsh. */
+const SHELL_SHEBANG =
+  /^#!\s*(?:\/usr\/bin\/env\s+(?:ba|da)?sh|\/usr\/bin\/env\s+zsh|\/bin\/(?:ba|da)?sh|\/bin\/zsh|\/usr\/bin\/(?:ba|da)?sh)\b/;
 
 const EVAL_RE =
   /\beval\s+(?:["'`][^"'`]*\$\{?(?:[A-Z_][A-Z0-9_]*|![^}]+)\}?[^"'`]*["'`]|\$\{?[A-Z_][A-Z0-9_]*\}?|\$(?:[A-Z_][A-Z0-9_]*|\{[A-Z_][A-Z0-9_]*\}))/;
 
 /**
- * @param {string} dir
- * @param {string[]} acc
+ * @param {string} abs
+ * @returns {string}
  */
-function collectShellFiles(dir, acc = []) {
+export function readShebangLine(abs) {
+  const fd = openSync(abs, "r");
+  try {
+    const buf = Buffer.alloc(120);
+    const n = readSync(fd, buf, 0, buf.length, 0);
+    const text = buf.subarray(0, n).toString("utf8");
+    const nl = text.indexOf("\n");
+    return (nl === -1 ? text : text.slice(0, nl)).replace(/\r$/, "");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/**
+ * @param {string} name
+ * @param {string} abs
+ * @returns {boolean}
+ */
+export function isShellEntrypoint(name, abs) {
+  if (SHELL_EXT.test(name)) return true;
+  if (NON_SHELL_EXT.test(name)) return false;
+  try {
+    return SHELL_SHEBANG.test(readShebangLine(abs));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * @param {string} dir
+ * @param {string[]} [acc]
+ * @returns {string[]}
+ */
+export function collectShellFiles(dir, acc = []) {
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
@@ -23,10 +79,15 @@ function collectShellFiles(dir, acc = []) {
     return acc;
   }
   for (const e of entries) {
-    if (e.name === "node_modules" || e.name === ".git") continue;
+    if (e.name === "." || e.name === "..") continue;
+    if (e.isDirectory()) {
+      if (SKIP_DIRS.has(e.name)) continue;
+      collectShellFiles(join(dir, e.name), acc);
+      continue;
+    }
+    if (!e.isFile()) continue;
     const abs = join(dir, e.name);
-    if (e.isDirectory()) collectShellFiles(abs, acc);
-    else if (e.isFile() && /\.(sh|bash)$/.test(e.name)) acc.push(abs);
+    if (isShellEntrypoint(e.name, abs)) acc.push(abs);
   }
   return acc;
 }
@@ -65,10 +126,10 @@ function main() {
   }
 
   if (files.length === 0) {
-    console.log("shell-eval — aucun script .sh (OK)");
+    console.log("shell-eval — aucun script shell (OK)");
   } else {
-    // -S error : warnings (SC2034 unused, SC2016 JMESPath AWS) visibles mais non bloquants.
-    const sc = spawnSync("shellcheck", ["-x", "-S", "error", ...files], {
+    // -S warning : warnings (SC2034, …) bloquants — docs/ci/shell-eval.md
+    const sc = spawnSync("shellcheck", ["-x", "-S", "warning", ...files], {
       encoding: "utf8",
       cwd: ROOT,
     });
@@ -81,7 +142,9 @@ function main() {
     if (sc.status !== 0) {
       process.exit(sc.status ?? 1);
     }
-    console.log(`shell-eval — shellcheck OK (${files.length} fichier(s), seuil error)`);
+    console.log(
+      `shell-eval — shellcheck OK (${files.length} fichier(s), seuil warning)`,
+    );
   }
 }
 

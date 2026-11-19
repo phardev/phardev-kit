@@ -1,14 +1,37 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeRisk, CAPTURES_DIFF_LABEL } from "../../template/.kit/scripts/ci/risk.mjs";
+import {
+  VISUAL_REVIEW_REASON,
+  computeRisk,
+  pathRequiresVisualReview,
+} from "../../template/.kit/scripts/ci/risk.mjs";
 
-test("capturesDiff (label ou check visual) → revue-ok, pas d'automerge", () => {
-  const viaFlag = computeRisk({
+test("chemin UI → revue-ok, pas d'automerge (validation visuelle Victor)", () => {
+  const r = computeRisk({
     files: [{ path: "apps/web/src/components/Button.tsx" }],
-    capturesDiff: true,
   });
-  assert.equal(viaFlag.requireRevueOk, true);
-  assert.equal(viaFlag.allowAutomerge, false);
-  assert.ok(viaFlag.reasons.some((r) => r.includes("captures")));
-  assert.equal(CAPTURES_DIFF_LABEL, "captures-diff");
+  assert.equal(r.level, "green");
+  assert.equal(r.visualReview, true);
+  assert.equal(r.requireRevueOk, true);
+  assert.equal(r.allowAutomerge, false);
+  assert.ok(r.reasons.some((x) => x.includes(VISUAL_REVIEW_REASON)));
+});
+
+test("packages/ui → revue-ok", () => {
+  const r = computeRisk({
+    files: [{ path: "packages/ui/src/button.tsx" }],
+  });
+  assert.equal(r.requireRevueOk, true);
+  assert.equal(r.allowAutomerge, false);
+  assert.ok(pathRequiresVisualReview("packages/ui/src/button.tsx"));
+});
+
+test("docs seuls → pas de revue-ok, automerge possible", () => {
+  const r = computeRisk({
+    files: [{ path: "docs/recette/jalon.md", patch: "+ note\n" }],
+  });
+  assert.equal(r.level, "green");
+  assert.equal(r.visualReview, false);
+  assert.equal(r.requireRevueOk, false);
+  assert.equal(r.allowAutomerge, true);
 });

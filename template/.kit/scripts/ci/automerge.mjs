@@ -1,42 +1,50 @@
 #!/usr/bin/env node
 /**
- * Automerge 🟢 : squash + branche à jour (GitHub --auto attend les checks).
+ * Automerge 🟢 sans fonction native GitHub (`--auto`).
  *
- * Sur synchronize : d'abord --disable-auto, puis recalcul ; ré-arme seulement
- * si toujours 🟢 éligible (voir governance-policy.mjs).
+ * Sur plan gratuit (pas de rulesets) : après CI verte (workflow_run),
+ * vérifie via l'API que TOUS les checks requis sont verts sur le head SHA
+ * (app GitHub Actions 15368 + workflow kit attendu), que la PR est 🟢
+ * éligible et à jour, puis `gh pr merge --squash --match-head-commit <sha>`.
+ * Si la tête a bougé entre vérif et merge → pas de merge, sortie 0.
  *
- * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION (opened|synchronize|…)
+ * Env : RISK_REPO, RISK_PR, GH_TOKEN, PR_ACTION, EVENT_NAME, CI_CONCLUSION
  */
 import { spawnSync } from "node:child_process";
+import { computeRisk } from "./risk.mjs";
 import {
-  CAPTURES_DIFF_LABEL,
-  RISK_LABELS,
-  computeRisk,
-} from "./risk.mjs";
-import {
-  shouldArmAutomerge,
-  shouldDisableAutomergeOnSynchronize,
+  shouldAttemptSquashMerge,
+  shouldSquashMergeNow,
 } from "./governance-policy.mjs";
-import { fetchPrPayload, visualCheckFailed } from "./risk-from-api.mjs";
+import {
+  GITHUB_ACTIONS_INTEGRATION_ID,
+  REQUIRED_CHECKS,
+} from "./github-repo-bootstrap.mjs";
+import { fetchPrPayload } from "./risk-from-api.mjs";
 
 /** @param {string[]} args */
 function gh(args) {
   return spawnSync("gh", args, { encoding: "utf8" });
 }
 
-export function disableAutomerge(repo, pr) {
-  const r = gh([
-    "pr",
-    "merge",
-    String(pr),
-    "--repo",
-    repo,
-    "--disable-auto",
-  ]);
-  return r.status === 0;
+/**
+ * @param {string[]} args
+ * @returns {unknown}
+ */
+function ghApiJson(args) {
+  const r = spawnSync("gh", ["api", ...args], { encoding: "utf8" });
+  if (r.status !== 0) {
+    throw new Error(r.stderr || r.stdout || `gh api failed: ${args.join(" ")}`);
+  }
+  return r.stdout ? JSON.parse(r.stdout) : null;
 }
 
-export function armAutomerge(repo, pr) {
+/**
+ * @param {string} repo
+ * @param {number} pr
+ * @param {string} headSha — SHA vérifié (TOCTOU)
+ */
+export function squashMergeNow(repo, pr, headSha) {
   return gh([
     "pr",
     "merge",
@@ -44,42 +52,137 @@ export function armAutomerge(repo, pr) {
     "--repo",
     repo,
     "--squash",
-    "--auto",
+    "--match-head-commit",
+    headSha,
   ]);
+}
+
+/**
+ * @param {string | null | undefined} htmlUrl
+ * @returns {string | null}
+ */
+export function extractActionsRunId(htmlUrl) {
+  const m = String(htmlUrl || "").match(/\/actions\/runs\/(\d+)/);
+  return m ? m[1] : null;
+}
+
+/**
+ * Normalise check-runs REST / rollup enrichi.
+ *
+ * @param {unknown} rollupOrRuns
+ * @param {Record<string, string | null>} [workflowPathByRunId]
+ * @returns {import("./governance-policy.mjs").StatusCheck[]}
+ */
+export function normalizeCheckRollup(rollupOrRuns, workflowPathByRunId = {}) {
+  if (!Array.isArray(rollupOrRuns)) return [];
+  return rollupOrRuns.map((c) => {
+    const row = /** @type {Record<string, unknown>} */ (c || {});
+    const app = /** @type {Record<string, unknown> | null} */ (row.app ?? null);
+    const appIdRaw = app?.id ?? row.appId ?? null;
+    const appId =
+      typeof appIdRaw === "number"
+        ? appIdRaw
+        : typeof appIdRaw === "string" && /^\d+$/.test(appIdRaw)
+          ? Number(appIdRaw)
+          : null;
+    const runId = extractActionsRunId(
+      typeof row.html_url === "string"
+        ? row.html_url
+        : typeof row.detailsUrl === "string"
+          ? row.detailsUrl
+          : null,
+    );
+    const fromMap = runId ? workflowPathByRunId[runId] : undefined;
+    const workflowPath =
+      fromMap !== undefined
+        ? fromMap
+        : typeof row.workflowPath === "string"
+          ? row.workflowPath
+          : null;
+    const statusRaw = typeof row.status === "string" ? row.status : "";
+    const conclusionRaw = row.conclusion;
+    return {
+      name: typeof row.name === "string" ? row.name : undefined,
+      status: statusRaw ? statusRaw.toUpperCase() : undefined,
+      conclusion:
+        conclusionRaw === null || conclusionRaw === undefined
+          ? null
+          : String(conclusionRaw).toLowerCase(),
+      appId,
+      workflowPath,
+    };
+  });
+}
+
+/**
+ * Charge les check-runs du commit + chemin workflow Actions (base).
+ *
+ * @param {string} repo
+ * @param {string} headSha
+ * @param {(args: string[]) => unknown} [api]
+ */
+export function fetchEnrichedCommitChecks(repo, headSha, api = ghApiJson) {
+  /** @type {unknown[]} */
+  const runs = [];
+  let page = 1;
+  for (;;) {
+    const data = /** @type {{ check_runs?: unknown[] }} */ (
+      api([
+        `repos/${repo}/commits/${headSha}/check-runs?per_page=100&page=${page}`,
+      ])
+    );
+    const chunk = data?.check_runs ?? [];
+    if (!Array.isArray(chunk) || chunk.length === 0) break;
+    runs.push(...chunk);
+    if (chunk.length < 100) break;
+    page += 1;
+  }
+
+  /** @type {Record<string, string | null>} */
+  const workflowPathByRunId = {};
+  for (const raw of runs) {
+    const row = /** @type {Record<string, unknown>} */ (raw || {});
+    const runId = extractActionsRunId(
+      typeof row.html_url === "string" ? row.html_url : null,
+    );
+    if (!runId || runId in workflowPathByRunId) continue;
+    try {
+      const run = /** @type {{ path?: string }} */ (
+        api([`repos/${repo}/actions/runs/${runId}`])
+      );
+      workflowPathByRunId[runId] =
+        typeof run?.path === "string" ? run.path : null;
+    } catch {
+      workflowPathByRunId[runId] = null;
+    }
+  }
+
+  return normalizeCheckRollup(runs, workflowPathByRunId);
 }
 
 function main() {
   const repo = process.env.RISK_REPO;
   const pr = Number(process.env.RISK_PR);
-  const action = process.env.PR_ACTION || "";
+  const eventName = process.env.EVENT_NAME || "";
+  const ciConclusion = process.env.CI_CONCLUSION || "";
   if (!repo || !pr) {
     console.error("automerge — RISK_REPO / RISK_PR requis");
     process.exit(1);
   }
 
-  if (shouldDisableAutomergeOnSynchronize(action)) {
-    disableAutomerge(repo, pr);
-    console.log("automerge — désarmé (synchronize)");
-  }
-
-  const payload = fetchPrPayload(repo, pr);
-  const capturesDiff =
-    payload.labels.includes(CAPTURES_DIFF_LABEL) ||
-    visualCheckFailed(repo, payload.headSha);
-  const result = computeRisk({
-    files: payload.files,
-    prBody: payload.body,
-    capturesDiff,
-  });
-
-  if (!shouldArmAutomerge(result)) {
-    // S'assurer que l'auto reste off si on n'est plus 🟢
-    disableAutomerge(repo, pr);
+  if (eventName !== "workflow_run") {
     console.log(
-      "automerge — non éligible (pas 🟢, justification, ou captures-diff) ; désarmé",
+      `automerge — event ${eventName || "(vide)"} : pas de merge (attente workflow_run CI)`,
     );
     process.exit(0);
   }
+
+  const payload = fetchPrPayload(repo, pr);
+  const verifiedSha = payload.headSha;
+  const result = computeRisk({
+    files: payload.files,
+    prBody: payload.body,
+  });
 
   const view = gh([
     "pr",
@@ -88,41 +191,58 @@ function main() {
     "--repo",
     repo,
     "--json",
-    "mergeStateStatus,state,statusCheckRollup",
+    "mergeStateStatus,state,headRefOid",
   ]);
   if (view.status !== 0) {
     console.error(view.stderr || view.stdout);
     process.exit(1);
   }
   const meta = JSON.parse(view.stdout);
-  if (meta.state !== "OPEN") {
-    console.log(`automerge — PR ${meta.state}`);
+  const checks = fetchEnrichedCommitChecks(repo, verifiedSha);
+
+  const decision = shouldSquashMergeNow({
+    risk: result,
+    checks,
+    requiredChecks: REQUIRED_CHECKS,
+    mergeStateStatus: meta.mergeStateStatus,
+    prState: meta.state,
+    eventName,
+    ciConclusion,
+  });
+
+  if (!decision.merge) {
+    console.log(`automerge — pas de merge (${decision.reason})`);
     process.exit(0);
   }
 
-  const rollup = meta.statusCheckRollup ?? [];
-  const pending = rollup.filter(
-    (/** @type {{ status?: string, name?: string }} */ c) =>
-      c.status !== "COMPLETED" &&
-      c.name !== "automerge" &&
-      c.name !== "risk" &&
-      c.name !== "revue-ok",
-  );
-  if (pending.length) {
+  // Relecture tête juste avant merge (TOCTOU).
+  const fresh = fetchPrPayload(repo, pr);
+  const headGate = shouldAttemptSquashMerge(verifiedSha, fresh.headSha);
+  if (!headGate.ok) {
     console.log(
-      `automerge — ${pending.length} check(s) encore en cours ; armement --auto (squash, up-to-date)`,
+      `automerge — pas de merge (${headGate.reason} : vérifié ${verifiedSha}, tête ${fresh.headSha}). Sortie 0.`,
     );
+    process.exit(0);
   }
 
-  const merge = armAutomerge(repo, pr);
+  const merge = squashMergeNow(repo, pr, verifiedSha);
   console.log(merge.stdout || "");
   if (merge.stderr) console.error(merge.stderr);
   if (merge.status !== 0) {
-    console.log(
-      "automerge — armement impossible pour l'instant (droits / conflict / ruleset). Sortie 0.",
-    );
+    const err = `${merge.stderr || ""} ${merge.stdout || ""}`.toLowerCase();
+    if (err.includes("match-head-commit") || err.includes("head")) {
+      console.log(
+        `automerge — tête divergée au merge (--match-head-commit ${verifiedSha}). Pas de merge. Sortie 0.`,
+      );
+    } else {
+      console.log(
+        "automerge — squash impossible pour l'instant (droits / conflit). Sortie 0.",
+      );
+    }
   } else {
-    console.log("automerge — squash auto armé ou effectué");
+    console.log(
+      `automerge — squash effectué (sha ${verifiedSha}, app ${GITHUB_ACTIONS_INTEGRATION_ID})`,
+    );
   }
 }
 

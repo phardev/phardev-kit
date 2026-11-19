@@ -13,8 +13,9 @@ Branche par défaut du repo projet : **`dev`** (voir `bootstrap.md`) — `workfl
 
 - `workflow_dispatch` (confirm=`release`) ou push `main`  
 - Suite complète requise  
-- Environnement GitHub **`prod`** (approbation Victor)  
-- Étape **deploy** : message « en attente du Lot 8 », pas de déploiement réel
+- Environnement GitHub **`prod`** (approbation Victor sur Team+ ; absent sur Free)  
+- Étape **deploy** : message « en attente du Lot 8 », pas de déploiement réel  
+- Garde : sur `workflow_dispatch`, **`github.actor` et `github.triggering_actor`** doivent tous deux être dans `REVUE_OK_LOGINS` (échec sinon — y compris en re-run)
 
 ## Renovate (`renovate.json`)
 

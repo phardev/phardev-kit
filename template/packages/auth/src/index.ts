@@ -26,11 +26,14 @@ export {
   backupCodesRef,
   decryptBackupCodes,
   encryptBackupCodes,
-  localKeyProviderFromMasterKey,
   runWithBackupUserId,
 } from "./field-crypto.ts";
 export { enterBackupUserId } from "./backup-user-context.ts";
-export { loadAuthEnv, type AuthEnv } from "./env.ts";
+export {
+  keyProviderFromAuthEnv,
+  loadAuthEnv,
+  type AuthEnv,
+} from "./env.ts";
 export { hasSessionCookie } from "./session-cookie.ts";
 export { subjectFingerprint } from "./subject-fingerprint.ts";
 export {

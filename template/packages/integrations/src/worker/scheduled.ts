@@ -1,14 +1,21 @@
-import type { Sql } from "@repo/db";
+import {
+  createAuditWriter,
+  runReencryptBatch,
+  WORKER_REENCRYPT_TARGETS,
+  type KeyProvider,
+  type Sql,
+} from "@repo/db";
 
 export type ScheduledOptions = {
   sql: Sql;
   /** Days to keep processed inbound raw_body (kit.config). */
   inboundRawRetentionDays: number;
+  keyProvider?: KeyProvider;
+  reencryptBatchSize?: number;
 };
 
 /**
  * Purge ciphertext raw_body on processed inbound events older than N days.
- * Part B wires encryption; Part A already clears the column.
  */
 export async function purgeProcessedInboundRaw(
   opts: ScheduledOptions,
@@ -27,10 +34,26 @@ export async function purgeProcessedInboundRaw(
   return rows.length;
 }
 
-/** Placeholder scheduled sync — Part B fills cursors. */
+/** One re-encrypt batch when a KeyProvider with previous keys is configured. */
+export async function runEnvelopeReencrypt(
+  opts: ScheduledOptions,
+): Promise<{ reencrypted: number; done: boolean }> {
+  if (!opts.keyProvider) return { reencrypted: 0, done: true };
+  const result = await runReencryptBatch({
+    sql: opts.sql,
+    provider: opts.keyProvider,
+    audit: createAuditWriter(opts.sql),
+    targets: WORKER_REENCRYPT_TARGETS,
+    batchSize: opts.reencryptBatchSize ?? 50,
+  });
+  return { reencrypted: result.reencrypted, done: result.done };
+}
+
+/** Scheduled purge + optional envelope re-encrypt batch. */
 export async function runScheduledTasks(
   opts: ScheduledOptions,
-): Promise<{ purged: number }> {
+): Promise<{ purged: number; reencrypted: number }> {
   const purged = await purgeProcessedInboundRaw(opts);
-  return { purged };
+  const { reencrypted } = await runEnvelopeReencrypt(opts);
+  return { purged, reencrypted };
 }

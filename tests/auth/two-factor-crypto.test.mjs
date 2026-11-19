@@ -41,27 +41,16 @@ after(async () => {
 
 test("backup codes round-trip via KeyProvider envelope bound to userId", async () => {
   assert.ok(env);
-  const cipher = await encryptBackupCodes(
-    env.AUTH_FIELD_ENCRYPTION_KEY,
-    '["a","b"]',
-    USER_A,
-  );
+  const cipher = await encryptBackupCodes(env, '["a","b"]', USER_A);
   assert.ok(cipher.startsWith(ENVELOPE_PREFIX));
-  assert.equal(
-    await decryptBackupCodes(env.AUTH_FIELD_ENCRYPTION_KEY, cipher, USER_A),
-    '["a","b"]',
-  );
+  assert.equal(await decryptBackupCodes(env, cipher, USER_A), '["a","b"]');
 });
 
 test("backup codes AAD: copy to another user fails decrypt", async () => {
   assert.ok(env);
-  const cipher = await encryptBackupCodes(
-    env.AUTH_FIELD_ENCRYPTION_KEY,
-    '["code"]',
-    USER_A,
-  );
+  const cipher = await encryptBackupCodes(env, '["code"]', USER_A);
   await assert.rejects(
-    () => decryptBackupCodes(env.AUTH_FIELD_ENCRYPTION_KEY, cipher, USER_B),
+    () => decryptBackupCodes(env, cipher, USER_B),
     /auth|Unsupported|unable|bad|decrypt|Cipher/i,
   );
   assert.equal(backupCodesRef(USER_A).rowId, USER_A);
@@ -78,11 +67,7 @@ test("backup store uses KeyProvider; TOTP path remains BA secret", () => {
 test("backup encrypt differs from raw BA secret fingerprint", async () => {
   assert.ok(env);
   const payload = JSON.stringify(["code-one", "code-two"]);
-  const withField = await encryptBackupCodes(
-    env.AUTH_FIELD_ENCRYPTION_KEY,
-    payload,
-    USER_A,
-  );
+  const withField = await encryptBackupCodes(env, payload, USER_A);
   const baHash = createHash("sha256")
     .update(env.BETTER_AUTH_SECRET)
     .digest("hex")

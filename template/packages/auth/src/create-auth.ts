@@ -7,8 +7,7 @@ import {
 } from "./auth-config.ts";
 import { coreAuthOptions } from "./better-auth-options.ts";
 import { createAuthDb, type AuthDb } from "./create-auth-db.ts";
-import { loadAuthEnv, type AuthEnv } from "./env.ts";
-import { localKeyProviderFromMasterKey } from "./field-crypto.ts";
+import { keyProviderFromAuthEnv, loadAuthEnv, type AuthEnv } from "./env.ts";
 import { getVerifiedSession } from "./get-verified-session.ts";
 import { authPlugins } from "./plugins.ts";
 import type {
@@ -50,9 +49,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
   const env = loadAuthEnv(opts.env);
   const kit: AuthKitConfig = { ...defaultAuthKitConfig, ...opts.kit };
   const authDb = createAuthDb(env.AUTH_DATABASE_URL);
-  const keyProvider =
-    opts.keyProvider ??
-    localKeyProviderFromMasterKey(env.AUTH_FIELD_ENCRYPTION_KEY);
+  const keyProvider = opts.keyProvider ?? keyProviderFromAuthEnv(env);
   const email = opts.email;
   const auth = betterAuth({
     ...coreAuthOptions(env, kit, email, opts.events, opts.env ?? process.env),

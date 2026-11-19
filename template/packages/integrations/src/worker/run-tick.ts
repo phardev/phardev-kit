@@ -22,7 +22,7 @@ export type RunTickOptions = {
   onDead?: (row: OutboxRow, error: string) => void;
 };
 
-/** One outbox poll + scheduled purge cycle. */
+/** One outbox poll + scheduled purge / re-encrypt cycle. */
 export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
   await pollOutboxOnce({
     sql: opts.sql,
@@ -43,8 +43,10 @@ export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
       reads.drain();
     },
   });
-  await runScheduledTasks({
+  const scheduled: Parameters<typeof runScheduledTasks>[0] = {
     sql: opts.sql,
     inboundRawRetentionDays: opts.inboundRawRetentionDays,
-  });
+  };
+  if (opts.keyProvider) scheduled.keyProvider = opts.keyProvider;
+  await runScheduledTasks(scheduled);
 }

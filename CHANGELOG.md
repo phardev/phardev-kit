@@ -15,6 +15,23 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+## [1.0.0-rc.2] — 2026-11-19
+
+### Added
+
+- **Rotation des clés (#50 / #60, Closes #26)** : `previousKeys` dual-key (`AUTH_FIELD_ENCRYPTION_PREVIOUS_KEYS` / `KEY_ID`), AES-GCM unique (`aes-gcm.ts`), erreur `CRYPTO_KEY_UNKNOWN`, job `crypto.reencrypt_batch` (lots idempotents, reprise par état `keyId ≠ courant`, audit `sourceKeyCounts` + clé cible), chargeur unique env→provider (`encryption-keys-env` + Zod contenu), runbook `rotation-cles.md`, PA-SEC-13
+- **Retours premier projet — kit-proposals (#56 / #57 / #58)** : `.gitignore` `input/` ; promotion risque contenu **code-only** ; retrait du job visual projet + `revue-ok` sur chemins UI (ADR-0019)
+
+### Changed
+
+- **Plan GitHub gratuit (#51)** : bootstrap soft (pas d’échec si rulesets/automerge indisponibles), automerge via API merge (plus de `--auto`), garde `release.yml` sur `actor` + `triggering_actor` ; revue : `--match-head-commit`, checks requis = app Actions + workflow `ci.yml` uniquement
+- **Budgets CI (#49, #18)** : découpe `lint-schema` / `db-test` sous les plafonds kit
+
+### Fixed
+
+- **Shellcheck (#46, #42)** : warnings bloquants + shebang sur les entrypoints
+- **Pagination CI (#47 / #48, #43)** : plafond `max` accepté hors `paginationSchema` ; littéral `max` ≤ `maxPageSize` kit
+
 ## [1.0.0-rc.1] — 2026-11-18
 
 ### Added
@@ -97,7 +114,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.2...HEAD
+[1.0.0-rc.2]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/phardev/phardev-kit/compare/v0.3.0...v1.0.0-rc.1
 [0.3.0]: https://github.com/phardev/phardev-kit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/phardev/phardev-kit/compare/v0.1.0...v0.2.0

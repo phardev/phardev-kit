@@ -1,4 +1,8 @@
-import { createDb, type KeyProvider, type Sql } from "@repo/db";
+import {
+  createDb,
+  type KeyProvider,
+  type Sql,
+} from "@repo/db";
 import { mapToSafeOutboxCode, sanitizeLastError } from "../last-error.ts";
 import type { OutboundHandler } from "../outbox/dispatch.ts";
 import { loadWorkerEnv } from "./env.ts";
