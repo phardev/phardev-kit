@@ -46,6 +46,15 @@ export const kitConfig = {
     verificationExpiresSeconds: 60 * 30,
     invitationExpiresSeconds: 60 * 60 * 48,
     twoFactorMaxFailedAttempts: 10,
+    /**
+     * Optional: colonne rôle lue par auth_svc (AUTH_DATABASE_URL).
+     * Identifiants SQL valides uniquement ([A-Za-z_][A-Za-z0-9_]*).
+     * Après création de la table : appliquer sessionRoleSourceGrantSql(...)
+     * (GRANT SELECT(org_id, column) + policy FORCE RLS) en migration projet.
+     * Exemple :
+     * // sessionRoleSource: { schema: "app", table: "org_profile", column: "org_kind" },
+     * // resolveSessionRole: async ({ readRoleColumn }) => (await readRoleColumn()) ?? undefined,
+     */
   },
 
   /**

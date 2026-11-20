@@ -55,6 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          PR_ACTION: ${{ github.event.action || '' }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           REPO: ${{ github.repository }}
         run: |
@@ -79,7 +80,7 @@ jobs:
           fi
 
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1" PR_ACTION="${{ github.event.action }}"
+          export RISK_REPO="$REPO" RISK_PR="$PR_NUMBER" RISK_APPLY="1" PR_ACTION="$PR_ACTION"
           # Décision pure testée (governance-policy.shouldClearRevueOkOnSynchronize).
           CLEAR="$(node --input-type=module -e "
             import { shouldClearRevueOkOnSynchronize } from './.kit/scripts/ci/governance-policy.mjs';

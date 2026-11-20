@@ -13,6 +13,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/assert-auth-kit-config.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/audit-event-sink.ts": [
       "exports",
       "types",
@@ -85,6 +91,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/log-session-role-unresolved.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/login-lockout.ts": [
       "exports",
       "types",
@@ -115,6 +127,18 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/read-session-role-column.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/auth/src/resolve-session-role.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/security-hooks.ts": [
       "exports",
       "types",
@@ -134,6 +158,12 @@
       "nsTypes"
     ],
     "packages/auth/src/session-cookie.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/auth/src/session-role-errors.ts": [
       "exports",
       "types",
       "nsExports",
@@ -728,6 +758,18 @@
       "nsTypes"
     ],
     "packages/db/src/schemas/sync-cursor.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/db/src/session-role-source.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/db/src/sql-ident.ts": [
       "exports",
       "types",
       "nsExports",

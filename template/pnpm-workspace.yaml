@@ -1,3 +1,12 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Supply-chain (Semgrep p/owasp-top-ten — package_managers.pnpm.*)
+# - blockExoticSubdeps: transitive deps must come from the registry (no git/tarball URLs).
+# - minimumReleaseAge: 10080 min = 7 days before a newly published version can install.
+# - trustPolicy: no-downgrade — refuse installs if trust evidence weakened vs earlier releases.
+# Keys recognized by Semgrep; enforced by pnpm ≥ 10.16 / 10.21 / 10.26 (packageManager still 9.15.9).
+blockExoticSubdeps: true
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade

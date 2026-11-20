@@ -14,19 +14,19 @@ Les suites Playwright atteignaient 45 minutes (création de base, seed, e2e).
 
 | Lieu | Contenu |
 |---|---|
-| **Local (avant push)** | lint + typecheck + tests des **packages touchés** seulement, **≤ 2 workers** |
-| **CI** | suite complète, génération de projet, builds Next, e2e |
-| **Local exception** | `generate-local` uniquement pour **déboguer un échec CI** lié au template |
+| **Local (avant PR)** | `pnpm ci:local` — lint, typecheck, knip, budgets, guardrails, security, tests des **packages touchés** (≤ 2 workers, db jetable), risque ; rapport Markdown à coller dans la PR |
+| **CI GitHub** | optionnelle / payante — Victor s'appuie sur `ci:local` en plan gratuit |
+| **Exclu de `ci:local`** | suite complète monorepo, builds Next, e2e |
 
-Jamais deux agents qui lancent des tests en même temps sur le même checkout.
+Jamais deux agents qui lancent `ci:local` en même temps (verrou machine).
 
 **Budgets :**
 
 | Boucle | Durée |
 |---|---|
 | TDD (Vitest watch, tests touchés) | < 5 s |
-| Pre-push local (lint + typecheck + tests packages touchés, ≤ 2 workers) | < 1 min |
-| CI de PR | cible 3–5 min, **échec au-delà de 10 min** |
+| `pnpm ci:local` (gate PR locale) | cible quelques minutes (security + tests touchés) |
+| CI GitHub de PR (si activée) | cible 3–5 min, **échec au-delà de 10 min** |
 | Suite complète | la nuit et avant merge vers `main`, en sharding — **CI uniquement** |
 
 **Moyens :**
@@ -54,6 +54,7 @@ BE-19, BE-21 (0 % de tests, CI sans tests).
 
 ## Historique
 
+- **2026-11-20** — Gate PR locale `pnpm ci:local` (template + kit) : miroir des contrôles ci.yml utiles, rapport Markdown collé dans la PR ; Victor ne merge que si vert sur le dernier commit ; un agent à la fois. Remplace le pré-push « lint+typecheck+tests touchés » comme preuve de merge sans GitHub Actions payant. (demande Victor)
 - **2026-11-18** — Récolte kit : local = lint + typecheck + tests packages touchés (≤ 2 workers) ; suite complète / generate / Next / e2e = CI seulement ; pas deux agents en parallèle sur les tests ; `generate-local` local seulement pour debug CI template. (demande Victor)
 - **2026-11-16** — Clarification : isolation par clone TEMPLATE par fichier (pas de transaction annulée — audit 4d hors txn) ; seed `dbTest.modelSeed` ; Playwright port 3100 / `reuseExistingServer: false`.
 - **2026-11-12** — Lot 5 : harnais TEMPLATE + Playwright smoke/axe/viewports.

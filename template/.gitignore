@@ -13,3 +13,6 @@ e2e/artifacts/
 test-results/
 playwright-report/
 blob-report/
+
+# Rapport pnpm ci:local (collé dans la PR, pas versionné)
+ci-local-report.md

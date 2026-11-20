@@ -1,5 +1,8 @@
 /** Defaults and kit.config auth extension shape (KIT-0020). */
 
+import type { SessionRoleSource } from "@repo/db";
+import type { ResolveSessionRoleCtx } from "./resolve-session-role.ts";
+
 export const DEFAULT_SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 export const DEFAULT_SESSION_IDLE_SECONDS = 60 * 30;
 export const DEFAULT_VERIFICATION_EXPIRES_SECONDS = 60 * 30;
@@ -21,6 +24,18 @@ export type AuthKitConfig = {
   verificationExpiresSeconds: number;
   invitationExpiresSeconds: number;
   twoFactorMaxFailedAttempts: number;
+  /**
+   * Optional: schema.table.column (key = org_id) for session role from DB.
+   * Grants SELECT(org_id, column) to auth_svc — see sessionRoleSourceGrantSql.
+   */
+  sessionRoleSource?: SessionRoleSource;
+  /**
+   * Optional: derive app role after membership, before mint (server only).
+   * Requires sessionRoleSource. Fail-closed → SESSION_ROLE_UNRESOLVED.
+   */
+  resolveSessionRole?: (
+    ctx: ResolveSessionRoleCtx,
+  ) => Promise<string | undefined> | string | undefined;
 };
 
 export const defaultAuthKitConfig: AuthKitConfig = {

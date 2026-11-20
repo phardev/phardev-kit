@@ -15,6 +15,17 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+## [1.0.0-rc.6] — 2026-11-20
+
+### Added
+
+- **`resolveSessionRole`** (#71 / issue #70) : hook optionnel après membership / avant mint ; `sessionRoleSource` + `sessionRoleSourceGrantSql` (GRANT colonne `auth_svc` + policy liée à `app.role_lookup_org`) ; lecture sous `auth_svc` via identifiants postgres.js (pas d'`unsafe`) ; fail-closed `SESSION_ROLE_UNRESOLVED` (throw / undefined / null / `""` / rôle invalide → pas de session, journal + `audit_log` denied).
+- **`pnpm ci:local`** (#73) : gate PR locale (template + kit) sans GitHub Actions payant — miroir des contrôles utiles de `ci.yml`, rapport Markdown (SHA, OK/KO, `SAUTÉ — raison`, risque, durée) à coller dans la PR ; verrou un agent ; refuse un working tree dirty ; un contrôle KO → exit ≠ 0 ; AGENTS-core / start-issue / modèle de PR / ADR-0015 & 0017.
+
+### Fixed
+
+- **Semgrep `generate`** (#72) : retire `--no-suppress-errors` de `semgrep scan` (flag réservé à `semgrep ci` → `unknown option` sous 1.186.0) ; conserve `--error` / `--metrics=off` / JSON + plantage si résultats absents ; corrections associées (shell env, AES `authTagLength`, pnpm supply-chain, OSV ignores CI-only).
+
 ## [1.0.0-rc.5] — 2026-11-20
 
 ### Changed

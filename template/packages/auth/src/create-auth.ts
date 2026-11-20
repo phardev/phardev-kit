@@ -5,6 +5,7 @@ import {
   defaultAuthKitConfig,
   type AuthKitConfig,
 } from "./auth-config.ts";
+import { assertAuthKitConfig } from "./assert-auth-kit-config.ts";
 import { coreAuthOptions } from "./better-auth-options.ts";
 import { createAuthDb, type AuthDb } from "./create-auth-db.ts";
 import { keyProviderFromAuthEnv, loadAuthEnv, type AuthEnv } from "./env.ts";
@@ -48,6 +49,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
   }
   const env = loadAuthEnv(opts.env);
   const kit: AuthKitConfig = { ...defaultAuthKitConfig, ...opts.kit };
+  assertAuthKitConfig(kit);
   const authDb = createAuthDb(env.AUTH_DATABASE_URL);
   const keyProvider = opts.keyProvider ?? keyProviderFromAuthEnv(env);
   const email = opts.email;
@@ -80,6 +82,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
         authDb,
         headers,
         kit,
+        opts.events,
       ),
     close: async () => {
       await authDb.client.end({ timeout: 5 });
