@@ -2,3 +2,11 @@ title = "phardev project gitleaks"
 
 [extend]
 useDefault = true
+
+# SHA-256 du kit.lock ≠ secrets ; fixtures skills Playwright (abc123).
+[[allowlists]]
+description = "kit.lock hashes + skill auth-flow fixtures"
+paths = [
+  '''\.kit/kit\.lock$''',
+  '''playwright-best-practices/advanced/authentication-flows\.md$''',
+]

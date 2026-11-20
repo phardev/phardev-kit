@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findKitLockCoverageGaps } from "./kit-lock-coverage.mjs";
 
 const KIT_PROPOSAL_MSG = "fais une kit-proposal";
 
@@ -137,6 +138,19 @@ function main() {
         failed = true;
       }
     }
+  }
+
+  const coverageGaps = findKitLockCoverageGaps(projectRoot, files, {
+    existsSync,
+    readdirSync,
+    join,
+    relative,
+  });
+  for (const found of coverageGaps) {
+    console.error(
+      `${found}: chemin kit absent du kit.lock — ${KIT_PROPOSAL_MSG}`,
+    );
+    failed = true;
   }
 
   if (failed) {

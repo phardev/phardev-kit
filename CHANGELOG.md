@@ -15,6 +15,14 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+## [1.0.0-rc.4] — 2026-11-20
+
+### Fixed
+
+- **gitleaks** : binaire épinglé + SHA256 (plus de `gitleaks-action`, licence org) ; agrégat `steps.*.outcome` inchangé
+- **Budgets template** : découpe `fake-data.ts` / ui-lab sous `maxFileLines` ; job `generate` vérifie les budgets full-repo hors `kit.lock` ; lock ADR-0020 étendu (`auth` / `config` / `ui` / `integrations` / `db` hors `schema/`) ; expositions `.claude|cursor/skills/` hors budgets (miroirs `.kit/skills/`)
+- **kit.lock couverture** : `check-kit-lock` (projets générés) échoue si un fichier sous chemin kit n’est pas dans le lock ; zones projet documentées (`docs/kit-lock-zones.md`, AGENTS-core) : `schema/`, `core` hors `engine/`, `integrations/src/adapters/`, `ui/src/project/` — corrige l’oubli rc.3 (209 fichiers)
+
 ## [1.0.0-rc.3] — 2026-11-19
 
 ### Fixed
@@ -121,7 +129,9 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.4...HEAD
+[1.0.0-rc.4]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.3...v1.0.0-rc.4
+[1.0.0-rc.3]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.2...v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/phardev/phardev-kit/compare/v0.3.0...v1.0.0-rc.1
 [0.3.0]: https://github.com/phardev/phardev-kit/compare/v0.2.0...v0.3.0
