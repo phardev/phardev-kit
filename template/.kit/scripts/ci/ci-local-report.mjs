@@ -1,6 +1,7 @@
 /**
  * Rapport Markdown pour coller dans une PR (KIT-0017 / ci:local).
  */
+import { spawnSync } from "node:child_process";
 
 /**
  * @typedef {{
@@ -11,6 +12,51 @@
  *   ms: number,
  * }} CiLocalStep
  */
+
+/**
+ * Refuse un working tree dirty : le SHA du rapport ne correspondrait plus aux fichiers.
+ * @param {string} [cwd]
+ */
+export function assertGitWorktreeClean(cwd = process.cwd()) {
+  const r = spawnSync("git", ["status", "--porcelain"], {
+    cwd,
+    encoding: "utf8",
+  });
+  if (r.status !== 0) {
+    throw new Error(
+      `ci:local : git status --porcelain a échoué (${r.stderr || r.status})`,
+    );
+  }
+  const dirty = (r.stdout || "").trim();
+  if (dirty) {
+    throw new Error(
+      `ci:local refusé : modifications non commitées (le rapport SHA ne correspondrait pas).\n${dirty}\nCommit ou stash, puis relancer.`,
+    );
+  }
+}
+
+/**
+ * Un contrôle en échec, ou un skip sans raison → échec global (exit ≠ 0).
+ * @param {CiLocalStep[]} steps
+ */
+export function ciLocalHasFailure(steps) {
+  return steps.some((s) => {
+    if (s.skipped) return !(s.detail || "").trim();
+    return !s.ok;
+  });
+}
+
+/**
+ * Libellé résultat pour le rapport (skip = « SAUTÉ — raison », jamais silencieux).
+ * @param {CiLocalStep} s
+ */
+export function formatStepStatus(s) {
+  if (s.skipped) {
+    const reason = (s.detail || "").trim() || "raison manquante";
+    return `SAUTÉ — ${reason}`;
+  }
+  return s.ok ? "✅ OK" : "❌ KO";
+}
 
 /**
  * @param {{
@@ -25,8 +71,7 @@
  */
 export function formatCiLocalReport(input) {
   const totalMs = input.finishedAt.getTime() - input.startedAt.getTime();
-  const failed = input.steps.filter((s) => !s.ok && !s.skipped);
-  const allOk = failed.length === 0;
+  const allOk = !ciLocalHasFailure(input.steps);
   const lines = [
     `## Rapport \`pnpm ci:local\` (${input.kind})`,
     "",
@@ -41,7 +86,7 @@ export function formatCiLocalReport(input) {
     "|---|---|---|---|",
   ];
   for (const s of input.steps) {
-    const status = s.skipped ? "⏭ skip" : s.ok ? "✅ OK" : "❌ KO";
+    const status = formatStepStatus(s);
     const detail = (s.detail ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
     lines.push(
       `| ${s.name} | ${status} | ${formatDuration(s.ms)} | ${detail} |`,

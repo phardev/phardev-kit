@@ -17,6 +17,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { acquireCiLocalLock } from "../template/.kit/scripts/ci/ci-local-lock.mjs";
 import {
+  assertGitWorktreeClean,
+  ciLocalHasFailure,
   formatCiLocalReport,
   kitNeedsGenerate,
 } from "../template/.kit/scripts/ci/ci-local-report.mjs";
@@ -24,6 +26,13 @@ import { computeRisk } from "../template/.kit/scripts/ci/risk.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(repoRoot);
+
+try {
+  assertGitWorktreeClean(repoRoot);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+}
 
 /** @type {import('../template/.kit/scripts/ci/ci-local-report.mjs').CiLocalStep[]} */
 const steps = [];
@@ -125,7 +134,7 @@ writeFileSync(reportPath, report + "\n");
 console.log("\n" + report);
 console.log(`\nci:local (kit) — rapport écrit : ${reportPath}`);
 
-const failed = steps.some((s) => !s.ok && !s.skipped);
+const failed = ciLocalHasFailure(steps);
 release();
 process.exit(failed ? 1 : 0);
 
@@ -145,6 +154,12 @@ function runStep(name, fn) {
       detail: err instanceof Error ? err.message : String(err),
     };
   }
+  if (result.skipped && !(result.detail || "").trim()) {
+    result = {
+      ok: false,
+      detail: "sauté sans raison (interdit — doit apparaître SAUTÉ — raison)",
+    };
+  }
   const ms = Date.now() - t0;
   steps.push({
     name,
@@ -153,9 +168,12 @@ function runStep(name, fn) {
     detail: result.detail,
     ms,
   });
-  console.log(
-    `<== ${name} ${result.skipped ? "SKIP" : result.ok ? "OK" : "FAIL"} (${ms} ms)`,
-  );
+  const mark = result.skipped
+    ? `SAUTÉ — ${result.detail}`
+    : result.ok
+      ? "OK"
+      : "FAIL";
+  console.log(`<== ${name} ${mark} (${ms} ms)`);
 }
 
 function resolveBase() {
@@ -261,7 +279,7 @@ function kitTestScriptsForPaths(paths) {
       n.startsWith("template/.kit/scripts/ci/") ||
       n.startsWith("scripts/ci-local")
     ) {
-      // Pas de script dédié — couvert par lint/typecheck ; skip.
+      scripts.add("test:ci");
     }
   }
   return [...scripts].toSorted();

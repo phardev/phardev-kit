@@ -27,6 +27,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { acquireCiLocalLock } from "./ci-local-lock.mjs";
 import {
+  assertGitWorktreeClean,
+  ciLocalHasFailure,
   formatCiLocalReport,
   packagesFromPaths,
 } from "./ci-local-report.mjs";
@@ -34,6 +36,13 @@ import { computeRisk } from "./risk.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 process.chdir(root);
+
+try {
+  assertGitWorktreeClean(root);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+}
 
 const GITLEAKS_VER = "8.30.1";
 const GITLEAKS_LINUX =
@@ -213,7 +222,7 @@ writeFileSync(reportPath, report + "\n");
 console.log("\n" + report);
 console.log(`\nci:local — rapport écrit : ${reportPath}`);
 
-const failed = steps.some((s) => !s.ok && !s.skipped);
+const failed = ciLocalHasFailure(steps);
 release();
 process.exit(failed ? 1 : 0);
 
@@ -233,6 +242,12 @@ async function runStep(name, fn) {
       detail: err instanceof Error ? err.message : String(err),
     };
   }
+  if (result.skipped && !(result.detail || "").trim()) {
+    result = {
+      ok: false,
+      detail: "sauté sans raison (interdit — doit apparaître SAUTÉ — raison)",
+    };
+  }
   const ms = Date.now() - t0;
   steps.push({
     name,
@@ -241,11 +256,13 @@ async function runStep(name, fn) {
     detail: result.detail,
     ms,
   });
-  const mark = result.skipped ? "SKIP" : result.ok ? "OK" : "FAIL";
+  const mark = result.skipped
+    ? `SAUTÉ — ${result.detail}`
+    : result.ok
+      ? "OK"
+      : "FAIL";
   console.log(`<== ${name} ${mark} (${ms} ms)`);
-  if (!result.ok && !result.skipped) {
-    // Continue toutes les étapes pour un rapport complet (comme continue-on-error + agrégat).
-  }
+  // Continue toutes les étapes pour un rapport complet (agrégat en fin).
 }
 
 function resolveBase() {

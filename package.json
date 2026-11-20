@@ -1,7 +1,7 @@
 {
   "name": "phardev-kit",
   "private": true,
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "type": "module",
   "packageManager": "pnpm@9.15.9",
   "engines": {
@@ -21,6 +21,7 @@
     "test": "node scripts/run-kit-tests.mjs 'tests/**/*.test.mjs'",
     "test:api": "node scripts/run-kit-tests.mjs 'tests/api/**/*.test.mjs'",
     "test:auth": "node scripts/run-kit-tests.mjs 'tests/auth/**/*.test.mjs'",
+    "test:ci": "node scripts/run-kit-tests.mjs 'tests/ci/**/*.test.mjs'",
     "test:core": "node scripts/run-kit-tests.mjs 'tests/core/**/*.test.mjs'",
     "test:db": "node scripts/run-kit-tests.mjs 'tests/db/**/*.test.mjs'",
     "test:ui": "node scripts/run-kit-tests.mjs 'tests/ui/**/*.test.mjs'",

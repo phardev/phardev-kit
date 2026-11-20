@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "files": {
     ".github/CODEOWNERS": "d0dc9fc4f8938a99b9d6ace5ccb773650eab04812c4620758bdfb9ad490b7c30",
     ".github/ISSUE_TEMPLATE/config.yml": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
@@ -54,8 +54,8 @@
     ".kit/scripts/ci/automerge.mjs": "6b80ee542a2496dd8de1bf666769843201aea2192bfba71f94fa5ea27688c818",
     ".kit/scripts/ci/budgets.mjs": "d7a0d7c88752b7cbf5699d6215209a6b933b37c817c3ac2e655afb39fc1249ae",
     ".kit/scripts/ci/ci-local-lock.mjs": "4d2693bd81f19b562b074b192b71dea988309ea90c62b6825f60a99f4c89adee",
-    ".kit/scripts/ci/ci-local-report.mjs": "28a3315b785464addb672f316481a7248e304592f8b0e1bd0562c985e9bd4d0a",
-    ".kit/scripts/ci/ci-local.mjs": "1de2ccaa4ace0d8095c36b7d311b2fc671da68f6839a25150fd7bfb8cf3caea9",
+    ".kit/scripts/ci/ci-local-report.mjs": "29be7926cd2ce0081d5ce976df457b274ec5c4a088e444ba10adeed207cb172a",
+    ".kit/scripts/ci/ci-local.mjs": "1d52122a99f6ebc7f43c71c98af159b3378f8abcde61828e14513cd8b434aabe",
     ".kit/scripts/ci/github-repo-bootstrap.mjs": "1c571b6ec0c56923f6b5a700b12fbd98a2a5d35e2df5d6c96f9a94534b0f0238",
     ".kit/scripts/ci/governance-policy.mjs": "8648997201d5cb32e26e6a207fd7a133c73c49ceac4130a84db5f2ebb39d066a",
     ".kit/scripts/ci/guardrails.mjs": "f948b88d3c2b42901bcd6c8e761a1c33a7f3dc5a64a0474d9ad015a563da0e27",
