@@ -25,13 +25,15 @@ python3 -m pip install --require-hashes -r "${REQS}"
 rm -f "${RESULTS}"
 
 set +e
+# semgrep scan (pas `semgrep ci` — ce dernier suppose un compte Semgrep).
 # --error: findings → exit 1 (doc CLI)
-# --no-suppress-errors: internal errors → non-zero (not silent 0)
 # --metrics=off: no phone-home in CI
+# Plantage (crash moteur / config / règles) : pas de JSON valide → rouge via
+# evaluateSemgrepRun (missing-results). Ne pas utiliser --no-suppress-errors :
+# flag réservé à `semgrep ci`, rejeté par `semgrep scan` (unknown option).
 semgrep scan \
   --config="${CONFIG}" \
   --error \
-  --no-suppress-errors \
   --metrics=off \
   --json-output="${RESULTS}" \
   "${ROOT}"
