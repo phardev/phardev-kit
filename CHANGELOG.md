@@ -15,6 +15,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+- **Semgrep `generate`** : retire `--no-suppress-errors` de `semgrep scan` (flag réservé à `semgrep ci` → `unknown option` sous 1.186.0) ; conserve `--error` / `--metrics=off` / JSON + plantage si résultats absents.
+
 ## [1.0.0-rc.5] — 2026-11-20
 
 ### Changed

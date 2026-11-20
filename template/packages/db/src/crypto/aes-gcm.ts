@@ -31,13 +31,24 @@ export function aesGcmOpen(
   blob: Uint8Array,
   aad?: Uint8Array,
 ): Uint8Array {
-  if (blob.byteLength < AES_GCM_IV_LEN + AES_GCM_TAG_LEN + 1) {
+  if (blob.byteLength < AES_GCM_IV_LEN) {
     throw new Error("AES-GCM blob too short");
   }
   const iv = blob.subarray(0, AES_GCM_IV_LEN);
+  // Slice may be shorter than 16 if the blob was truncated — reject before setAuthTag.
   const tag = blob.subarray(AES_GCM_IV_LEN, AES_GCM_IV_LEN + AES_GCM_TAG_LEN);
+  if (tag.byteLength !== AES_GCM_TAG_LEN) {
+    throw new Error(
+      `AES-GCM auth tag length must be ${AES_GCM_TAG_LEN}, got ${tag.byteLength}`,
+    );
+  }
   const data = blob.subarray(AES_GCM_IV_LEN + AES_GCM_TAG_LEN);
-  const decipher = createDecipheriv(ALGO, key, iv);
+  if (data.byteLength < 1) {
+    throw new Error("AES-GCM blob too short");
+  }
+  const decipher = createDecipheriv(ALGO, key, iv, {
+    authTagLength: AES_GCM_TAG_LEN,
+  });
   if (aad) decipher.setAAD(Buffer.from(aad));
   decipher.setAuthTag(tag);
   return new Uint8Array(
