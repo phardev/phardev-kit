@@ -28,15 +28,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Valider déclenchement
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CONFIRM: ${{ inputs.confirm }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.confirm }}" != "release" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$CONFIRM" != "release" ]; then
               echo "Release — annulé (confirm ≠ release)"
               exit 1
             fi
           fi
-          echo "Release — gate OK (${{ github.event_name }})"
+          echo "Release — gate OK ($EVENT_NAME)"
 
   full-suite:
     name: full-suite
