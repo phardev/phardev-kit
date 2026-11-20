@@ -56,6 +56,11 @@ test("sessionRoleSourceGrantSql quotes idents and grants only org_id + column", 
   assert.match(sql, /GRANT SELECT \("org_id", "org_kind"\) ON TABLE "app"\."org_profile" TO auth_svc/);
   assert.match(sql, /CREATE POLICY "auth_svc_session_role_read"/);
   assert.match(sql, /FOR SELECT TO auth_svc/);
+  assert.match(
+    sql,
+    /USING \("org_id" = nullif\(current_setting\('app\.role_lookup_org', true\), ''\)::uuid\)/,
+  );
+  assert.doesNotMatch(sql, /USING \(true\)/);
   assert.doesNotMatch(sql, /secret_payload|GRANT (INSERT|UPDATE|DELETE|ALL)/);
   assert.throws(
     () =>

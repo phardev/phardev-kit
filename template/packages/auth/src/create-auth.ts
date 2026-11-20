@@ -82,6 +82,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
         authDb,
         headers,
         kit,
+        opts.events,
       ),
     close: async () => {
       await authDb.client.end({ timeout: 5 });

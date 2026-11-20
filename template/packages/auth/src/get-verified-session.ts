@@ -2,7 +2,9 @@ import type { VerifiedSession } from "@repo/core";
 import type { AuthKitConfig } from "./auth-config.ts";
 import type { AuthDb } from "./create-auth-db.ts";
 import { loadMembership } from "./load-member.ts";
+import { logSessionRoleUnresolved } from "./log-session-role-unresolved.ts";
 import { mintVerifiedSession } from "./mint-session.ts";
+import type { AuthEventSink } from "./ports.ts";
 import { createReadRoleColumn } from "./read-session-role-column.ts";
 import { resolveFinalSessionRole } from "./resolve-session-role.ts";
 import { SessionRoleUnresolvedError } from "./session-role-errors.ts";
@@ -31,6 +33,7 @@ export async function getVerifiedSession(
   authDb: AuthDb,
   headers: Headers,
   kit: AuthKitConfig,
+  events: AuthEventSink,
 ): Promise<VerifiedSession | null> {
   const result = await auth.api.getSession({ headers });
   if (!result) return null;
@@ -59,7 +62,10 @@ export async function getVerifiedSession(
       readRoleColumn: boundRead,
     });
   } catch (err) {
-    if (err instanceof SessionRoleUnresolvedError) return null;
+    if (err instanceof SessionRoleUnresolvedError) {
+      await logSessionRoleUnresolved(events, result.user.id, orgId);
+      return null;
+    }
     throw err;
   }
 

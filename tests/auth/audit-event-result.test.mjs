@@ -33,6 +33,7 @@ test("authEventResult maps failures to denied", () => {
   assert.equal(authEventResult("two_factor_success"), "allowed");
   assert.equal(authEventResult("password_reset_requested"), "allowed");
   assert.equal(authEventResult("role_changed"), "allowed");
+  assert.equal(authEventResult("session_role_unresolved"), "denied");
 });
 
 test("AuthEventSink persists denied for failure events", async () => {

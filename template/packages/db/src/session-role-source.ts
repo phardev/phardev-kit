@@ -11,6 +11,9 @@ export type SessionRoleSource = {
   column: string;
 };
 
+/** GUC set in the read transaction before SELECT (FORCE RLS). */
+export const ROLE_LOOKUP_ORG_GUC = "app.role_lookup_org";
+
 export class SessionRoleSourceConfigError extends Error {
   readonly code = "SESSION_ROLE_SOURCE_CONFIG";
   constructor(message: string) {
@@ -48,11 +51,8 @@ export function assertSessionRoleSource(
 
 /**
  * GRANT SELECT (org_id, column) + USAGE + SELECT policy for auth_svc.
- * Run as migrator/superuser after the table exists (project migration / bootstrap).
- * Runtime query uses AUTH_DATABASE_URL → auth_svc (NOBYPASSRLS) — never migrator.
- *
- * When the table has FORCE RLS, the policy is required (column GRANT alone is
- * not enough). Safe to apply on non-RLS tables too (policy idle until ENABLE).
+ * Policy binds org_id to set_config(app.role_lookup_org) — not USING (true).
+ * Runtime: AUTH_DATABASE_URL → auth_svc (NOBYPASSRLS).
  */
 export function sessionRoleSourceGrantSql(source: SessionRoleSource): string {
   const s = assertSessionRoleSource(source);
@@ -62,6 +62,7 @@ export function sessionRoleSourceGrantSql(source: SessionRoleSource): string {
   const org = quoteSqlIdent("org_id", "org_id");
   const qualified = `${sch}.${tbl}`;
   const policy = "auth_svc_session_role_read";
+  const guc = ROLE_LOOKUP_ORG_GUC;
   return [
     `-- sessionRoleSource grants for auth_svc (NOBYPASSRLS)`,
     `GRANT USAGE ON SCHEMA ${sch} TO auth_svc;`,
@@ -70,6 +71,6 @@ export function sessionRoleSourceGrantSql(source: SessionRoleSource): string {
     `DROP POLICY IF EXISTS ${quoteSqlIdent(policy, "policy")} ON ${qualified};`,
     `CREATE POLICY ${quoteSqlIdent(policy, "policy")} ON ${qualified}`,
     `  AS PERMISSIVE FOR SELECT TO auth_svc`,
-    `  USING (true);`,
+    `  USING (${org} = nullif(current_setting('${guc}', true), '')::uuid);`,
   ].join("\n");
 }

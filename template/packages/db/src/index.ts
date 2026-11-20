@@ -64,6 +64,7 @@ export {
 } from "./sql-ident.ts";
 export {
   assertSessionRoleSource,
+  ROLE_LOOKUP_ORG_GUC,
   sessionRoleSourceGrantSql,
   SessionRoleSourceConfigError,
   type SessionRoleSource,

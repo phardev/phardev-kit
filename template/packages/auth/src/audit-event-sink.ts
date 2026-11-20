@@ -13,6 +13,7 @@ const DENIED_TYPES = new Set<AuthEvent["type"]>([
   "login_lockout",
   "two_factor_failure",
   "password_reset_refused",
+  "session_role_unresolved",
 ]);
 
 export function authEventResult(type: AuthEvent["type"]): AuditResult {
@@ -44,6 +45,10 @@ export function createAuditAuthEventSink(
         "email" in event && typeof event.email === "string"
           ? subjectFingerprint(subjectHmacKey, event.email)
           : undefined;
+      const errorCode =
+        "code" in event && typeof event.code === "string"
+          ? event.code
+          : undefined;
 
       await audit.write({
         action: `auth.${event.type}`,
@@ -53,6 +58,7 @@ export function createAuditAuthEventSink(
         meta: {
           eventType: event.type,
           ...(fingerprint ? { subjectFingerprint: fingerprint } : {}),
+          ...(errorCode ? { errorCode } : {}),
         },
       });
     },
