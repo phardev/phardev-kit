@@ -15,6 +15,17 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+## [1.0.0-rc.5] — 2026-11-20
+
+### Changed
+
+- **Go Victor + guide de test manuel** : avant toute issue, explication simple (quoi / comment / pourquoi / impact utilisateur ou sécurité), questions, plan, stop pour go ; en fin de PR, guide de test manuel (comptes, pages, attendu, refus — ou ce que la CI prouve si rien n'est visible). AGENTS-core, `start-issue`, modèle de PR, ADR-0027.
+- **Semgrep CLI** : remplace `semgrep-action` (obsolète) par `pip install --require-hashes` (`semgrep==1.186.0`, fichier `.kit/ci/semgrep-requirements.txt`) ; règles `p/owasp-top-ten` depuis le registre (jamais vendues dans le kit) ; plantage (exit hors 0/1 ou fichier résultats absent) → étape rouge ; `kit-self-test` / `generate` exécute réellement le scan.
+
+### Fixed
+
+- **Semgrep faux vert** : un crash moteur (ex. sévérité MEDIUM rejetée par une vieille CLI) ne peut plus être marqué `success` — outcome + agrégat security.
+
 ## [1.0.0-rc.4] — 2026-11-20
 
 ### Fixed
@@ -129,7 +140,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.4...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.5...HEAD
+[1.0.0-rc.5]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.4...v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.3...v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.2...v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.1...v1.0.0-rc.2

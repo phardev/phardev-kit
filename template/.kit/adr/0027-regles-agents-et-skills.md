@@ -25,7 +25,8 @@ Skills éparpillés entre `.claude/`, `.agents/` et `.cursor/` ; deux outils (Cu
   - pas de nouvelle dépendance sans justification ;
   - s'arrêter et demander : contradiction avec data-model / GLOSSARY, changement de matrice, critère ambigu, zone 🔴 non prévue ;
   - **timebox** : après 3 tentatives échouées sur la **même erreur** ou 1h30 sur une issue → stop, push, expliquer le blocage dans la PR ;
-  - compte rendu de fin de session standard (dans la PR).
+  - **go Victor** avant tout travail sur une issue : explication en langage simple (quoi, comment, pourquoi, ce que ça change pour l'utilisateur ou la sécurité), questions éventuelles, plan technique, puis stop jusqu'au go ;
+  - compte rendu de fin de session standard (dans la PR), avec **guide de test manuel** pour Victor (comptes, pages, attendu, refus) ; si rien n'est visible à l'écran, le dire et expliquer ce que les tests automatiques prouvent.
 - Étapes de la méthode (référentiel pour le catalogue de skills) :
 
 | Étape | Rôle |
@@ -57,6 +58,7 @@ A06-2021-03. Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-11-20** — demande Victor : go obligatoire avant tout travail sur une issue (explication simple + questions + plan) ; guide de test manuel obligatoire en fin de PR (modèle PR + `start-issue` + AGENTS-core).
 - **2026-11-11** — harvest 2026-11 : timebox ; alias `GLOSSARY.md` → `CONTEXT.md` ; caveman Phardev ; handoffs = commentaire issue/PR ; tableau des étapes de la méthode.
 - **2026-11-11** — relecture Pocock 2b : `domain-modeling` écrit `GLOSSARY.md` ; inversion — `GLOSSARY.md` = vocabulaire projet, `CONTEXT.md` = alias ; kit embarqué `.kit/GLOSSARY-kit.md` ; `setup-matt-pocock-skills` et `handoff` retirés des retenus ; `grilling` ajouté.
 - **2026-11-11** — étape revue : `pr-review` (wrap `code-review`) remplace Bugbot (ADR-0018).
