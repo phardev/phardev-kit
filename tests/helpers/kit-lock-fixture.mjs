@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdtempSync,
   mkdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -37,12 +38,18 @@ export function createProjectFixture() {
   mkdirSync(join(dir, "docs", "reference"), { recursive: true });
   mkdirSync(join(dir, "apps"), { recursive: true });
   mkdirSync(join(dir, "packages"), { recursive: true });
-  // Lot 4b — engine paths are locked outside .kit/ (ADR-0020)
-  cpSync(
-    join(templateRoot, "packages/core/src/engine"),
-    join(dir, "packages/core/src/engine"),
-    { recursive: true },
+  // Fichiers packages/* du kit.lock (ADR-0020) — copie depuis le template.
+  const lock = JSON.parse(
+    readFileSync(join(templateRoot, ".kit", "kit.lock"), "utf8"),
   );
+  for (const rel of Object.keys(lock.files ?? {})) {
+    if (!rel.startsWith("packages/")) continue;
+    const src = join(templateRoot, rel);
+    if (!existsSync(src)) continue;
+    const dst = join(dir, rel);
+    mkdirSync(dirname(dst), { recursive: true });
+    cpSync(src, dst);
+  }
   return dir;
 }
 

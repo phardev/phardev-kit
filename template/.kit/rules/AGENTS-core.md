@@ -48,7 +48,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 6. **Garde-fous** — Ne jamais affaiblir un garde-fou (`@ts-ignore`, `eslint-disable`, `.skip`, suppression de test, `--no-verify`, baisse d'un seuil `kit.config.ts` ou d'un budget perf / temps) sans justification écrite. (KIT-0020, KIT-0027)
 
-7. **Fichiers kit et ADR** — Ne jamais modifier `.kit/`. Ne jamais modifier un ADR accepté, sauf demande explicite de Victor : dans ce cas, ajouter une section Historique (date, raison). Sinon, proposer un nouvel ADR qui remplace l'ancien. Toute évolution structurelle → `kit-proposal`. (KIT-0020, KIT-0027)
+7. **Fichiers kit et ADR** — Ne jamais modifier `.kit/`. Ne jamais modifier un fichier listé dans `.kit/kit.lock` (empreinte) : toute divergence → `kit-proposal`. Sous un chemin kit, un **nouveau** fichier hors zone projet échoue aussi (`check-kit-lock`). Zones projet (nouveaux fichiers OK) : `packages/db/src/schema/`, `packages/core/**` hors `src/engine/`, `packages/integrations/src/adapters/`, `packages/ui/src/project/` — détail `docs/kit-lock-zones.md`. Ne jamais modifier un ADR accepté, sauf demande explicite de Victor : dans ce cas, ajouter une section Historique (date, raison). Sinon, proposer un nouvel ADR qui remplace l'ancien. Toute évolution structurelle → `kit-proposal`. (KIT-0020, KIT-0027)
 
 8. **Référence** — Dans `docs/reference/` : on peut **ajouter** un nouveau dossier daté `docs/reference/<source>-<AAAA-MM-JJ>/` ; on ne **modifie** ni ne **supprime** jamais un fichier déjà présent sur la branche de base. Interdit d'importer depuis `apps/` ou `packages/`. (KIT-0024, KIT-0027)
 

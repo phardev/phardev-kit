@@ -109,12 +109,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Étapes indépendantes : gitleaks / osv / semgrep / shell-eval tournent
       # même si une autre échoue (continue-on-error + if: always + agrégat).
-      - name: Gitleaks
+      - name: Gitleaks (binaire + SHA256)
         id: gitleaks
         continue-on-error: true
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VER=8.30.1
+          ASSET="gitleaks_${VER}_linux_x64.tar.gz"
+          # Pin checksum from gitleaks_${VER}_checksums.txt / linux_x64
+          EXPECTED=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -fsSL -o /tmp/gitleaks.tgz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/${ASSET}"
+          ACTUAL="$(sha256sum /tmp/gitleaks.tgz | awk '{print $1}')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::gitleaks checksum mismatch (got $ACTUAL, want $EXPECTED)"
+            exit 1
+          fi
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
+          /tmp/gitleaks detect --source . -v
       - name: OSV-Scanner (binaire + SHA256)
         id: osv
         continue-on-error: true

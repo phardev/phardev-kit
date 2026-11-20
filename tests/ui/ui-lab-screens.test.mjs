@@ -430,8 +430,17 @@ test("one-click: single primary action per screen (desktop header / mobile bar)"
   };
 
   for (const width of [1440, 375]) {
+    const expectDesktop = width >= 768;
     await page.setViewportSize({ width, height: 900 });
     await openScreensTab(page);
+    // SSR snapshot assumes desktop; wait until client matchMedia + primary slot agree.
+    await page.waitForFunction((desktop) => {
+      if (window.matchMedia("(min-width: 768px)").matches !== desktop) return false;
+      const inHeader = document.querySelector(
+        '[data-testid="app-shell-desktop-header"] [data-testid="ui-lab-primary-action"]',
+      );
+      return desktop ? !!inHeader : !inHeader;
+    }, expectDesktop);
     for (const [screen, testId] of Object.entries(primaries)) {
       await selectScreenState(page, screen, "ready");
       assert.equal(await page.getByTestId("ui-lab-primary-action").count(), 1, `${screen}@${width}`);
@@ -440,7 +449,7 @@ test("one-click: single primary action per screen (desktop header / mobile bar)"
         .getByTestId("app-shell-desktop-header")
         .getByTestId(testId)
         .count();
-      assert.equal(inDesktopHeader, width >= 768 ? 1 : 0, `${screen} header slot @${width}`);
+      assert.equal(inDesktopHeader, expectDesktop ? 1 : 0, `${screen} header slot @${width}`);
     }
     await selectScreenState(page, "import", "empty");
     assert.equal(await page.getByTestId("ui-lab-primary-action").count(), 1);

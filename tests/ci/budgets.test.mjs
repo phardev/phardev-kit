@@ -14,7 +14,7 @@ const BUDGETS = {
   maxCognitiveComplexity: 15,
 };
 
-test("exclut uniquement kit.lock + .kit/ (pas les préfixes packages/*)", () => {
+test("exclut kit.lock + .kit/ + expositions skills (pas les préfixes packages/* hors lock)", () => {
   const locked = new Set([
     ".github/workflows/ci.yml",
     "packages/core/src/engine/parse.ts",
@@ -28,6 +28,14 @@ test("exclut uniquement kit.lock + .kit/ (pas les préfixes packages/*)", () => 
   assert.equal(isKitBudgetExempt("renovate.json", locked), true);
   assert.equal(isKitBudgetExempt(".kit/kit.lock", locked), true);
   assert.equal(isKitBudgetExempt(".kit/scripts/ci/budgets.mjs", locked), true);
+  assert.equal(
+    isKitBudgetExempt(".claude/skills/eas-workflows/scripts/fetch.js", locked),
+    true,
+  );
+  assert.equal(
+    isKitBudgetExempt(".cursor/skills/eas-workflows/scripts/fetch.js", locked),
+    true,
+  );
 
   // Code projet / packages hors lock → soumis aux budgets
   assert.equal(
