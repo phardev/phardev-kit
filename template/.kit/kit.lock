@@ -64,7 +64,7 @@
     ".kit/scripts/ci/revue-ok.mjs": "94229df2303fd67236ff1af6e4f71ffd835b875aa61e52a58d1732fccba48913",
     ".kit/scripts/ci/risk-from-api.mjs": "360ce1614c8364282574ea8017bc283c305c29929287cba9f7801bd40940a82c",
     ".kit/scripts/ci/risk.mjs": "7fc04f36e1e59b17509fd4425cfe013be467fb086b2f73915acf1cf317d9244b",
-    ".kit/scripts/ci/run-semgrep.sh": "4f0307c1a11c8ffc13a4e4f6499d9f2e0fda5f82df7d56f79402ee27afcf9c3b",
+    ".kit/scripts/ci/run-semgrep.sh": "e0296747e45f504c8fd3e627eddbe3a0af631e3f69b4beb624cb529382bc5838",
     ".kit/scripts/ci/security-aggregate.mjs": "894c1c1f735f002c391fdd5a5ad01bf61f79e64a0e970c4333095b4cfd1380e7",
     ".kit/scripts/ci/semgrep-outcome.mjs": "65965027559a80ddeec0b02bba68a8184e243cf77d96c60600290c4ac58e021a",
     ".kit/scripts/ci/shell-eval.mjs": "3eb27fb8019212cc9ad0a1a1273515dc8520c537b76d5b6756b4644a6e2e0e52",

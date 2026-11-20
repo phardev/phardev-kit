@@ -17,6 +17,9 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+- **`pnpm ci:local` (kit)** : `db:test:up` / `down` autour des tests de zones qui touchent la base (plus d’`ECONNREFUSED` entre `test:core` et `test:db`).
+- **Semgrep local** : install dans un venv (`SEMGREP_VENV`) — compatible PEP 668 / Homebrew Python pour `ci:local`.
+
 ## [1.0.0-rc.6] — 2026-11-20
 
 ### Added
