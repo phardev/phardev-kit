@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@repo/ui";
-import type { FieldErrors, FormValues } from "./form-schema.ts";
+import type { FormValues } from "./form-schema.ts";
 
 type SetField = <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
 

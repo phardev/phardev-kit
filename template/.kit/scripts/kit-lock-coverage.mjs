@@ -1,10 +1,13 @@
 /**
  * Politique de couverture kit.lock (ADR-0020).
- * Tout fichier sous un préfixe kit doit être dans kit.lock, sauf allowlist projet.
  *
- * Source de vérité pour le projet généré. Le repo kit
- * (`scripts/build-kit-lock.mjs`) doit rester aligné (LOCKED_PREFIXES ⊇ ces
- * préfixes packages / workflows ; LOCKED_PREFIX_EXCLUDES = allowlist schéma).
+ * - Seuls les fichiers **listés** dans kit.lock sont verrouillés (empreinte).
+ * - Sous un préfixe kit (`KIT_COVERAGE_PREFIXES`), tout fichier absent du lock
+ *   échoue — sauf s'il est dans une **zone projet** (`KIT_COVERAGE_PROJECT_ALLOWLIST`).
+ * - Hors préfixe kit (ex. `apps/`, `packages/core` hors `src/engine/`) : libre.
+ *
+ * Aligné avec `scripts/build-kit-lock.mjs` (LOCKED_PREFIXES / EXCLUDES).
+ * Doc : `docs/kit-lock-zones.md` + AGENTS-core.
  */
 
 export const KIT_COVERAGE_PREFIXES = [
@@ -19,14 +22,28 @@ export const KIT_COVERAGE_PREFIXES = [
 ];
 
 /**
- * Fichiers / préfixes projet sous un chemin kit — hors kit.lock volontairement.
- * Ajouter ici uniquement après décision explicite (pas pour contourner un oubli).
+ * Zones projet sous un chemin kit — nouveaux fichiers OK sans kit-proposal.
+ * Ajouter ici uniquement après décision explicite.
  */
 export const KIT_COVERAGE_PROJECT_ALLOWLIST = [
-  // Schéma métier du projet (budgets + knip restent applicables)
+  // Tables / schéma métier du projet
   "packages/db/src/schema/",
+  // Adaptateurs d'intégration propres au projet
+  "packages/integrations/src/adapters/",
+  // Composants UI propres au projet (hors design system kit)
+  "packages/ui/src/project/",
   // Artefact lock lui-même
   ".kit/kit.lock",
+];
+
+/**
+ * Zones projet hors préfixe kit (documentées ; pas besoin d'allowlist couverture).
+ * - packages/core/** hors src/engine/ (actions / règles métier)
+ * - apps/**, docs/**, AGENTS.local.md, …
+ */
+export const KIT_PROJECT_ZONES_OUTSIDE_COVERAGE = [
+  "packages/core/src/project/",
+  "packages/core/ (hors src/engine/)",
 ];
 
 const SKIP_DIRS = new Set([

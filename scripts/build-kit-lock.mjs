@@ -66,9 +66,11 @@ export const LOCKED_PREFIXES = [
   "packages/db/src/",
 ];
 
-/** Préfixes exclus du lock même s'ils matchent LOCKED_PREFIXES. */
+/** Préfixes exclus du lock même s'ils matchent LOCKED_PREFIXES (= zones projet). */
 export const LOCKED_PREFIX_EXCLUDES = [
   "packages/db/src/schema/",
+  "packages/integrations/src/adapters/",
+  "packages/ui/src/project/",
   ".kit/kit.lock",
 ];
 
