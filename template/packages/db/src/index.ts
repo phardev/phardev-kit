@@ -57,6 +57,17 @@ export {
   tenantOrgSql,
   workerAllTenantsPolicy,
 } from "./rls.ts";
+export {
+  assertSqlIdent,
+  quoteSqlIdent,
+  SqlIdentError,
+} from "./sql-ident.ts";
+export {
+  assertSessionRoleSource,
+  sessionRoleSourceGrantSql,
+  SessionRoleSourceConfigError,
+  type SessionRoleSource,
+} from "./session-role-source.ts";
 export { requireDatabaseUrl } from "./require-database-url.ts";
 export { isTenantTable } from "./tenant-table.ts";
 export {

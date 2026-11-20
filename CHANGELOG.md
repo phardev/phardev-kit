@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`resolveSessionRole`** (issue #70) : hook optionnel après membership / avant mint ; `sessionRoleSource` + `sessionRoleSourceGrantSql` (GRANT colonne `auth_svc` + policy FORCE RLS) ; lecture sous `auth_svc` uniquement ; fail-closed `SESSION_ROLE_UNRESOLVED` (throw / rôle invalide → pas de session).
+
 ### Changed
 
 ### Fixed
