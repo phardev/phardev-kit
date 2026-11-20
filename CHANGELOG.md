@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`app.user_id` via `withTenant`** (#77 / kit-proposal 011) : `set_config('app.user_id', …, true)` paramétré quand un `userId` UUID est fourni (actions avec session) ; omis pour worker / système ; helper `sessionUserSql` pour policies ; `runPrivateAction` passe `session.userId` ; F-02 intact (pas de cast `VerifiedSession`).
+
 ### Changed
 
 ### Fixed

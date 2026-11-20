@@ -11,6 +11,7 @@ import { mockDbNever, mockDbOk, resetCoreTestRoles, requiredCoreDeps } from "../
 
 const ORG_A = "00000000-0000-7000-8000-0000000000a1";
 const ORG_B = "00000000-0000-7000-8000-0000000000b2";
+const USER_A = "00000000-0000-7000-8000-000000000001";
 
 const roles = /** @type {const} */ (["member", "admin"]);
 const permissions = /** @type {const} */ ({
@@ -48,7 +49,7 @@ test("F-02: strict input rejects orgId/role/userId and they never become actor",
   });
 
   const session = createTestSession({
-    userId: "user-a",
+    userId: USER_A,
     orgId: ORG_A,
     role: "member",
   });
@@ -71,7 +72,7 @@ test("F-02: strict input rejects orgId/role/userId and they never become actor",
   const out = await listDocs.run({ q: "ok" }, session);
   assert.deepEqual(out, { ok: true });
   assert.deepEqual(seenActor, {
-    userId: "user-a",
+    userId: USER_A,
     orgId: ORG_A,
     role: "member",
   });
@@ -88,7 +89,7 @@ test("permission checked before input validation — ForbiddenError not Validati
   });
 
   const member = createTestSession({
-    userId: "user-a",
+    userId: USER_A,
     orgId: ORG_A,
     role: "member",
   });
@@ -115,7 +116,7 @@ test("output schema strips undeclared fields (F-41)", async () => {
   });
 
   const session = createTestSession({
-    userId: "user-a",
+    userId: USER_A,
     orgId: ORG_A,
     role: "member",
   });

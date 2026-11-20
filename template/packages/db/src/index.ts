@@ -53,6 +53,7 @@ export {
   forceRlsSql,
   ingestInsertPolicy,
   requireForceRls,
+  sessionUserSql,
   tenantIsolationPolicy,
   tenantOrgSql,
   workerAllTenantsPolicy,

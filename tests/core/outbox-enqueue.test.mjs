@@ -90,7 +90,7 @@ after(async () => {
 
 test("outbox row rolls back with the business transaction", async () => {
   const session = createTestSession({
-    userId: "00000000-0000-7000-8000-00000000e0u1",
+    userId: "00000000-0000-7000-8000-00000000e001",
     orgId: ORG,
     role: "member",
   });
@@ -107,7 +107,7 @@ test("outbox row rolls back with the business transaction", async () => {
 
 test("payload is encrypted at rest (not plaintext)", async () => {
   const session = createTestSession({
-    userId: "00000000-0000-7000-8000-00000000e0u1",
+    userId: "00000000-0000-7000-8000-00000000e001",
     orgId: ORG,
     role: "member",
   });

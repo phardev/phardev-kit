@@ -83,3 +83,37 @@ test("unknown role rejected before any database query", async () => {
   );
   assert.equal(began, 0);
 });
+
+test("malformed userId rejected before any database query (no injection)", async () => {
+  let began = 0;
+  const sql = {
+    begin: async () => {
+      began += 1;
+      throw new Error("begin must not run");
+    },
+  };
+  const org = "00000000-0000-7000-8000-0000000000a1";
+  const injection = "x'; drop table app.user_notes;--";
+
+  await assert.rejects(
+    () => withTenant(sql, org, "member", async () => {}, injection),
+    (err) => {
+      assert.ok(err instanceof TenantContextError);
+      assert.match(err.message, /userId must be a valid UUID/i);
+      assert.match(err.message, /before any database query/i);
+      return true;
+    },
+  );
+  assert.equal(began, 0);
+
+  await assert.rejects(
+    () => withTenant(sql, org, "member", async () => {}, "not-a-uuid"),
+    TenantContextError,
+  );
+  assert.equal(began, 0);
+
+  assert.throws(
+    () => assertTenantContext(org, "member", injection),
+    TenantContextError,
+  );
+});

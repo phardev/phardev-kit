@@ -133,13 +133,13 @@ test("action → withTenant: each tenant only lists own docs", async () => {
   assert.ok(listDocs);
   const forA = await listDocs.run(
     {},
-    createTestSession({ userId: "user-a", orgId: ORG_A, role: "member" }),
+    createTestSession({ userId: "00000000-0000-7000-8000-000000000001", orgId: ORG_A, role: "member" }),
   );
   assert.deepEqual(forA.items, [{ id: DOC_A, title: "alpha" }]);
 
   const forB = await listDocs.run(
     {},
-    createTestSession({ userId: "user-b", orgId: ORG_B, role: "member" }),
+    createTestSession({ userId: "00000000-0000-7000-8000-000000000002", orgId: ORG_B, role: "member" }),
   );
   assert.deepEqual(forB.items, [{ id: DOC_B, title: "beta" }]);
 });
@@ -150,7 +150,7 @@ test("other tenant resource → NotFoundError (not Forbidden)", async () => {
     () =>
       getDoc.run(
         { id: DOC_B },
-        createTestSession({ userId: "user-a", orgId: ORG_A, role: "member" }),
+        createTestSession({ userId: "00000000-0000-7000-8000-000000000001", orgId: ORG_A, role: "member" }),
       ),
     (err) => {
       assert.ok(err instanceof NotFoundError);

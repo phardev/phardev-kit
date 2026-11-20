@@ -95,6 +95,7 @@ export async function runPrivateAction<
         };
         return parseOutput(opts.output, await opts.handler(input, ctx));
       },
+      session.userId,
     );
     await writeActionAudit(
       deps.audit,
