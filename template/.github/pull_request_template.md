@@ -25,6 +25,9 @@ Si rien n'est visible à l'écran : le dire clairement et expliquer ce que les t
 
 ## Testé
 
+<!-- Coller ici le rapport Markdown produit par `pnpm ci:local` (SHA = dernier commit).
+Victor ne merge que si le rapport est vert. -->
+
 -
 
 ## Pas fait
@@ -39,7 +42,7 @@ Voir docs/ci/guardrails.md. Toute justification → PR au minimum 🟡 (pas d'au
 
 ## Merge (discipline — plan gratuit)
 
-- [ ] Je ne merge que si **tous** les checks sont verts (`revue-ok` compris pour une PR 🔴 ou UI). Les agents ne mergent jamais.
+- [ ] Je ne merge que si le rapport **`pnpm ci:local`** est vert sur le **dernier commit** (`revue-ok` compris pour une PR 🔴 ou UI). Les agents ne mergent jamais.
 - [ ] Validé visuellement par Victor (si la PR touche `apps/*/app/**`, `apps/*/components/**` ou `packages/ui/**`).
 
 ## Questions

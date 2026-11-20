@@ -12,6 +12,7 @@
     "check:integrations-docs": "node scripts/check-integrations-docs.mjs",
     "check:kit-lock": "node scripts/build-kit-lock.mjs --check",
     "check:kit-skills": "node scripts/check-kit-skills-exposure.mjs",
+    "ci:local": "node scripts/ci-local.mjs",
     "db:test:down": "node scripts/db-test-down.mjs",
     "db:test:up": "node scripts/db-test-up.mjs",
     "expose:kit-skills": "node scripts/expose-kit-skills.mjs",

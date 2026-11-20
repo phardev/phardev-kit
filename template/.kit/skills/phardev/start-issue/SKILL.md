@@ -1,6 +1,6 @@
 ---
 name: start-issue
-description: "Démarre le travail sur une issue GitHub : vérifie ready-for-agent et les bloqueurs, lit l'issue + docs AGENTS-core, go Victor (explication simple + questions + plan, stop), worktree Cursor ou branche feature/<num>-<slug>, lance implement-spec, lint/typecheck/tests locaux (packages touchés, ≤2 workers), ouvre la PR avec Closes #<n> + guide de test manuel (ne merge jamais), timebox, CR standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue. Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
+description: "Démarre le travail sur une issue GitHub : vérifie ready-for-agent et les bloqueurs, lit l'issue + docs AGENTS-core, go Victor (explication simple + questions + plan, stop), worktree Cursor ou branche feature/<num>-<slug>, lance implement-spec, pnpm ci:local avant PR (rapport collé, un agent à la fois), ouvre la PR avec Closes #<n> + guide de test manuel (ne merge jamais), timebox, CR standard. À utiliser pour « commence l'issue #N », « AFK sur #N ». Remplace issue-to-prompt. Ne pas pour découper un PRD (to-issues) ni pour un fix sans issue. Ne jamais appeler implement-spec seul. (KIT-0019, KIT-0027)"
 ---
 
 # start-issue
@@ -57,24 +57,21 @@ Appliquer les **conditions d'arrêt** et la **timebox** d'AGENTS-core (3 tentati
 
 Zone 🔴 non prévue, contradiction glossaire/data-model, matrice, critère ambigu → s'arrêter et demander.
 
-## 6. Avant la PR (tests locaux)
+## 6. Avant la PR (`pnpm ci:local`)
 
-En local, **uniquement** :
+Avant d'ouvrir **ou** de mettre à jour une PR :
 
-- lint + typecheck + tests des **packages touchés** ;
-- **2 workers maximum**.
+1. Lancer **`pnpm ci:local`** (verrou machine : **jamais** deux agents en parallèle).
+2. Corriger tout échec jusqu'à rapport **vert**.
+3. Coller le rapport Markdown (SHA, contrôles OK/KO, risque, durée) dans la PR.
 
-**Ne pas** lancer en local : suite complète du monorepo, `generate-local`, builds Next, e2e — c'est le rôle de la **CI**. (KIT-0015)
+Victor ne merge que si le rapport est vert et porte sur le **dernier commit**. (KIT-0015, KIT-0017)
 
-`generate-local` en local seulement pour **déboguer un échec de CI** lié au template.
-
-Jamais deux agents qui lancent des tests en même temps sur la même machine / le même checkout.
-
-Corriger les échecs locaux avant d'ouvrir ou de pousser la PR.
+Le script couvre lint / typecheck / knip / budgets / guardrails / security / tests packages touchés (≤ 2 workers) / risque. **Pas** : suite complète, build Next, e2e.
 
 ## 7. PR
 
-Ouvrir la PR vers `dev` (brouillon puis ready si besoin). Corps / description : **`Closes #<numéro>`** + sections du modèle de PR (explication, guide de test manuel, etc.). **Ne jamais merger** ni approuver sa propre PR. (KIT-0019)
+Ouvrir la PR vers `dev` (brouillon puis ready si besoin). Corps / description : **`Closes #<numéro>`** + sections du modèle de PR (explication, guide de test manuel, **rapport `ci:local`**, etc.). **Ne jamais merger** ni approuver sa propre PR. (KIT-0019)
 
 ## 8. Compte rendu
 
@@ -82,7 +79,7 @@ Dans la PR, en **prose normale** :
 
 - **Explication** — quoi / comment / pourquoi / ce que ça change (langage simple)
 - **Fait**
-- **Testé** — vérifications locales légères + résultat de la CI
+- **Testé** — rapport `pnpm ci:local` collé (vert, dernier commit)
 - **Guide de test manuel** — comptes, pages / écrans, résultat attendu, ce qui doit être **refusé** ; si rien n'est visible à l'écran : le dire et expliquer ce que les tests automatiques prouvent
 - **Pas fait**
 - **Questions**
