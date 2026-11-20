@@ -14,8 +14,11 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 ### Changed
 
 - **Go Victor + guide de test manuel** : avant toute issue, explication simple (quoi / comment / pourquoi / impact utilisateur ou sécurité), questions, plan, stop pour go ; en fin de PR, guide de test manuel (comptes, pages, attendu, refus — ou ce que la CI prouve si rien n'est visible). AGENTS-core, `start-issue`, modèle de PR, ADR-0027.
+- **Semgrep CLI** : remplace `semgrep-action` (obsolète) par `pip install --require-hashes` (`semgrep==1.186.0`, fichier `.kit/ci/semgrep-requirements.txt`) ; règles `p/owasp-top-ten` depuis le registre (jamais vendues dans le kit) ; plantage (exit hors 0/1 ou fichier résultats absent) → étape rouge ; `kit-self-test` / `generate` exécute réellement le scan.
 
 ### Fixed
+
+- **Semgrep faux vert** : un crash moteur (ex. sévérité MEDIUM rejetée par une vieille CLI) ne peut plus être marqué `success` — outcome + agrégat security.
 
 ## [1.0.0-rc.4] — 2026-11-20
 

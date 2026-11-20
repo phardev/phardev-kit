@@ -270,8 +270,8 @@ jobs:
     name: generate (${{ matrix.name }})
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.update_baselines }}
     runs-on: ubuntu-latest
-    # quality/knip + security/osv + e2e — au-dessus du budget 10 min template.
-    timeout-minutes: 25
+    # quality/knip + security (gitleaks/osv/semgrep CLI) + e2e — au-delà de 10 min template.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -418,7 +418,7 @@ jobs:
           GUARDRAILS_DIFF_FILE="$RUNNER_TEMP/guardrails.ok.diff" GUARDRAILS_PR_BODY="" pnpm ci:guardrails
           pnpm ci:pagination
 
-      - name: security — miroir ci.yml/security (gitleaks+osv binaires + shell-eval ; hors semgrep réseau)
+      - name: security — miroir ci.yml/security (gitleaks+osv+semgrep CLI+shell-eval)
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
@@ -444,11 +444,35 @@ jobs:
           gitleaks_rc=$?
           /tmp/osv-scanner --lockfile=pnpm-lock.yaml
           osv_rc=$?
+          chmod +x .kit/scripts/ci/run-semgrep.sh
+          .kit/scripts/ci/run-semgrep.sh .
+          semgrep_rc=$?
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
           pnpm ci:shell-eval
           shell_rc=$?
           set -e
-          OUTCOME_SEMGREP=success \
+          # Preuve plantage → job security rouge (fichier résultats absent)
+          node --input-type=module -e "
+            import { evaluateSemgrepRun } from './.kit/scripts/ci/semgrep-outcome.mjs';
+            import { aggregateSecurityOutcomes } from './.kit/scripts/ci/security-aggregate.mjs';
+            const crash = evaluateSemgrepRun({ exitCode: 2, resultsFileExists: false });
+            if (crash.ok || crash.kind !== 'crash') {
+              console.error('evaluateSemgrepRun doit classer exit 2 sans fichier comme crash');
+              process.exit(1);
+            }
+            const agg = aggregateSecurityOutcomes({
+              OUTCOME_GITLEAKS: 'success',
+              OUTCOME_OSV: 'success',
+              OUTCOME_SEMGREP: 'failure',
+              OUTCOME_SHELL: 'success',
+            });
+            if (agg.ok || !agg.failed.includes('semgrep')) {
+              console.error('plantage semgrep simulé doit rendre l\\'agrégat security rouge');
+              process.exit(1);
+            }
+            console.log('semgrep plantage → aggregate red OK');
+          "
+          OUTCOME_SEMGREP="$([ "$semgrep_rc" -eq 0 ] && echo success || echo failure)" \
           OUTCOME_GITLEAKS="$([ "$gitleaks_rc" -eq 0 ] && echo success || echo failure)" \
           OUTCOME_OSV="$([ "$osv_rc" -eq 0 ] && echo success || echo failure)" \
           OUTCOME_SHELL="$([ "$shell_rc" -eq 0 ] && echo success || echo failure)" \
