@@ -4,7 +4,7 @@ function contentLengthTooLarge(lenHdr: string | undefined, maxBytes: number): bo
   return Number.isFinite(n) && n > maxBytes;
 }
 
-export function concatUint8(chunks: Uint8Array[]): Uint8Array {
+function concatUint8(chunks: Uint8Array[]): Uint8Array {
   if (chunks.length === 0) return new Uint8Array(0);
   if (chunks.length === 1) return chunks[0]!;
   let total = 0;

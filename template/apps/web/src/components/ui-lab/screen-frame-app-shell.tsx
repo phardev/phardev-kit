@@ -11,7 +11,7 @@ import {
 import { MobilePrimaryBar } from "./screen-frame-mobile-primary.tsx";
 import { ScreenFrameDesktopPrimary } from "./screen-frame-desktop-primary.tsx";
 
-export function ScreenFrameAppShell(props: {
+type ScreenFrameAppShellProps = {
   title: string;
   layout: AppShellLayout;
   path: string;
@@ -19,8 +19,12 @@ export function ScreenFrameAppShell(props: {
   primaryAction?: ReactNode;
   desktop: boolean;
   children: ReactNode;
-}) {
+};
+
+export function ScreenFrameAppShell(props: ScreenFrameAppShellProps) {
   const { title, layout, path, setPath, primaryAction, desktop, children } = props;
+  const desktopEnd =
+    primaryAction && desktop ? <ScreenFrameDesktopPrimary action={primaryAction} /> : null;
   return (
     <AppShell
       items={SHELL_ITEMS}
@@ -32,9 +36,7 @@ export function ScreenFrameAppShell(props: {
       layout={layout}
       positionMode="container"
       headerEnd={<Avatar name="Jeanne Martin" size="sm" />}
-      desktopHeaderEnd={
-        primaryAction && desktop ? <ScreenFrameDesktopPrimary action={primaryAction} /> : null
-      }
+      desktopHeaderEnd={desktopEnd}
       railFooter={SHELL_RAIL_FOOTER}
     >
       <div className="ui-fade-slide-in">{children}</div>

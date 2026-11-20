@@ -30,19 +30,18 @@ export function ImportScreen({ state, onStateChange }: ScreenProps) {
   const title = "Import CSV";
   const actions = useImportScreen(onStateChange);
 
+  const primary =
+    state === "empty" || state === "ready" ? (
+      <ImportPrimaryAction
+        state={state}
+        confirmed={actions.confirmed}
+        pickFile={actions.pickFile}
+        confirmImport={actions.confirmImport}
+      />
+    ) : null;
+
   return (
-    <ScreenFrame
-      screen="import"
-      title={title}
-      primaryAction={
-        <ImportPrimaryAction
-          state={state}
-          confirmed={actions.confirmed}
-          pickFile={actions.pickFile}
-          confirmImport={actions.confirmImport}
-        />
-      }
-    >
+    <ScreenFrame screen="import" title={title} primaryAction={primary}>
       <ScreenTitle title={title} description="Aperçu des lignes avant confirmation." />
       <ImportBody
         state={state}
