@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`resolveSessionRole`** (issue #70) : hook optionnel après membership / avant mint ; `sessionRoleSource` + `sessionRoleSourceGrantSql` (GRANT colonne `auth_svc` + policy liée à `app.role_lookup_org`) ; lecture sous `auth_svc` via identifiants postgres.js (pas d'`unsafe`) ; fail-closed `SESSION_ROLE_UNRESOLVED` (throw / undefined / null / `""` / rôle invalide → pas de session, journal + `audit_log` denied).
+
 ### Changed
 
 ### Fixed

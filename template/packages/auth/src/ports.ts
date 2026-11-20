@@ -8,7 +8,13 @@ export type AuthEvent =
   | { type: "two_factor_failure"; userId: string }
   | { type: "password_reset_requested"; email: string }
   | { type: "password_reset_refused"; email: string }
-  | { type: "role_changed"; userId: string; orgId: string; role: string };
+  | { type: "role_changed"; userId: string; orgId: string; role: string }
+  | {
+      type: "session_role_unresolved";
+      userId: string;
+      orgId: string;
+      code: "SESSION_ROLE_UNRESOLVED";
+    };
 
 export type AuthEventSink = {
   emit(event: AuthEvent): Promise<void>;

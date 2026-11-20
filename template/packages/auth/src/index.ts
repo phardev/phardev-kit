@@ -9,12 +9,15 @@ export {
   DEFAULT_VERIFICATION_EXPIRES_SECONDS,
   type AuthKitConfig,
 } from "./auth-config.ts";
+export { assertAuthKitConfig } from "./assert-auth-kit-config.ts";
 export {
   createAppAuth,
   type AppAuthFacade,
   type CreateAppAuthOptions,
 } from "./create-app-auth.ts";
 export { createAuth, type AuthFacade, type CreateAuthOptions } from "./create-auth.ts";
+export { SessionRoleUnresolvedError } from "./session-role-errors.ts";
+export type { ResolveSessionRoleCtx } from "./resolve-session-role.ts";
 export {
   authEventResult,
   createAuditAuthEventSink,
