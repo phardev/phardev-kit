@@ -1,3 +1,24 @@
+## Explication
+
+<!-- Langage simple, sans jargon.
+- Quoi
+- Comment
+- Pourquoi
+- Ce que ça change pour l'utilisateur ou la sécurité -->
+
+-
+
+## Guide de test manuel
+
+<!-- Pour Victor.
+- Comptes à utiliser
+- Pages / écrans
+- Résultat attendu
+- Ce qui doit être refusé
+Si rien n'est visible à l'écran : le dire clairement et expliquer ce que les tests automatiques prouvent. -->
+
+-
+
 ## Fait
 
 -

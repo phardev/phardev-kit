@@ -13,6 +13,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
+- **Go Victor + guide de test manuel** : avant toute issue, explication simple (quoi / comment / pourquoi / impact utilisateur ou sécurité), questions, plan, stop pour go ; en fin de PR, guide de test manuel (comptes, pages, attendu, refus — ou ce que la CI prouve si rien n'est visible). AGENTS-core, `start-issue`, modèle de PR, ADR-0027.
+
 ### Fixed
 
 ## [1.0.0-rc.4] — 2026-11-20

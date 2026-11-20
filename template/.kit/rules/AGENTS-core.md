@@ -17,6 +17,7 @@ Vocabulaire projet : `GLOSSARY.md`. Vocabulaire kit : `.kit/GLOSSARY-kit.md`. Al
 3. Lire `AGENTS.local.md` (règles propres au projet).
 4. Si l'issue touche aux données : lire `docs/data-model.md`.
 5. Lire les ADR cités par l'issue (KIT-NNNN et/ou ADR du projet dans `docs/adr/`).
+6. **Go Victor (obligatoire)** — avant toute autre action (branche, code, tests) : exposer en langage simple, sans jargon : **quoi** (ce qu'on va faire), **comment** (approche), **pourquoi** (intérêt), **ce que ça change** pour l'utilisateur ou la sécurité ; puis les **questions** éventuelles à Victor ; puis le **plan technique**. **Stop** et attendre son go. Pas de branche ni d'implémentation avant.
 
 (KIT-0019, KIT-0027)
 
@@ -86,8 +87,10 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 16. **Timebox** — Après **3 tentatives échouées sur la même erreur**, ou **1h30** sur une issue → stop, push, expliquer le blocage dans la PR. (KIT-0027)
 
 17. **Compte rendu de session** — En fin de session, compte rendu standard **dans la PR** (pas dans des fichiers `docs/prompts/`), en **prose normale** même si `caveman` est actif :
+    - **Explication** — quoi / comment / pourquoi / ce que ça change (même exigence de langage simple que le go)
     - **Fait**
     - **Testé** — vérifications locales légères + résultat de la CI
+    - **Guide de test manuel** — pour Victor : comptes à utiliser, pages / écrans, résultat attendu, ce qui doit être **refusé** ; si **rien n'est visible à l'écran**, le dire clairement et expliquer ce que les **tests automatiques** prouvent à la place
     - **Pas fait**
     - **Questions**
     (KIT-0019, KIT-0027)
