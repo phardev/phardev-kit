@@ -70,16 +70,18 @@ runStep("tests (zones touchées)", () => {
   return { ok: true, detail: testScripts.join(", ") };
 });
 
-const doGenerate =
-  process.env.CI_LOCAL_SKIP_GENERATE !== "1" &&
-  kitNeedsGenerate(changedPaths);
+const needsGenerate = kitNeedsGenerate(changedPaths);
+const skipGenerateEnv = process.env.CI_LOCAL_SKIP_GENERATE === "1";
+const doGenerate = needsGenerate && !skipGenerateEnv;
 
 runStep("generate (web-api-worker-phardev)", () => {
   if (!doGenerate) {
     return {
       ok: true,
       skipped: true,
-      detail: "PR hors template/copier.yml/scripts",
+      detail: skipGenerateEnv
+        ? "CI_LOCAL_SKIP_GENERATE=1"
+        : "PR hors template/copier.yml/scripts",
     };
   }
   return runGenerateOnce();
