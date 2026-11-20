@@ -45,7 +45,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 4. **TDD** — TDD sur `packages/core`. Tout bug corrigé commence par un test qui le reproduit. (KIT-0015, KIT-0027)
 
-5. **Tests locaux vs CI** — Avant un push, en local : **uniquement** lint + typecheck + tests des **packages touchés**, **2 workers maximum**. Suite complète, génération de projet (`generate-local`), builds Next et e2e : **uniquement dans la CI**. Jamais deux agents qui lancent des tests en même temps. `generate-local` en local seulement pour déboguer un échec de CI lié au template. La boucle TDD (tests en mode watch sur le code en cours) reste la norme ; cette règle encadre le contrôle avant push. (KIT-0015, KIT-0027)
+5. **`pnpm ci:local` (gate PR)** — Avant d'ouvrir ou de mettre à jour une PR : lancer `pnpm ci:local` et coller le rapport Markdown dans la PR. Un seul agent à la fois (verrou machine). Victor ne merge que si le rapport est **vert** et porte sur le **dernier commit**. Le script enchaîne lint, typecheck, knip, budgets, guardrails, pagination, kit-guards, security, tests des packages touchés (≤ 2 workers, db jetable) et le niveau de risque — pas la suite complète, pas le build Next, pas les e2e. Sur le repo kit : génération d'UNE combinaison seulement si la PR touche `template/`, `copier.yml` ou `scripts/`. La boucle TDD (watch) reste la norme pendant le code. (KIT-0015, KIT-0017, KIT-0027)
 
 6. **Garde-fous** — Ne jamais affaiblir un garde-fou (`@ts-ignore`, `eslint-disable`, `.skip`, suppression de test, `--no-verify`, baisse d'un seuil `kit.config.ts` ou d'un budget perf / temps) sans justification écrite. (KIT-0020, KIT-0027)
 
@@ -71,7 +71,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 
 13bis. **Gouvernance GitHub (option B)** — Un agent **ne pose jamais** le label `revue-ok`, **ne merge jamais** une PR et **n'arme jamais** l'automerge. Interdit : `gh pr merge` (y compris `--auto` / `--squash`). Seul Victor pose `revue-ok` et décide du merge. Les agents partagent souvent son identité GitHub : la CI freine les accidents, pas un détenteur du token. (KIT-0017, KIT-0019)
 
-13ter. **Plan GitHub gratuit (pas de verrou ruleset)** — Sur organisation Free / repos privés, GitHub n'applique pas de rulesets ni d'environnement protégé. Discipline écrite (ADR-0017) : **Victor ne merge que si tous les checks sont verts**, `revue-ok` compris pour les 🔴 ; les agents ne mergent jamais. L'automerge 🟢 du kit vérifie les checks via l'API puis squash — ce n'est pas un remplacement de la discipline Victor sur les 🔴. (KIT-0017, KIT-0019)
+13ter. **Plan GitHub gratuit (pas de verrou ruleset)** — Sur organisation Free / repos privés, GitHub n'applique pas de rulesets ni d'environnement protégé. Discipline écrite (ADR-0017) : preuve de merge = rapport **`pnpm ci:local`** vert sur le **dernier commit** (collé dans la PR) ; `revue-ok` reste requis pour les 🔴 / UI ; les agents ne mergent jamais. Si une CI GitHub tourne, l'automerge 🟢 vérifie ses checks via l'API — ce n'est pas un remplacement de `ci:local` ni de la discipline Victor sur les 🔴. (KIT-0017, KIT-0019)
 
 13quater. **Validation visuelle UI (projets)** — Pas de job CI de captures automatiques dans les projets. Une PR qui touche `apps/*/app/**`, `apps/*/components/**` ou `packages/ui/**` (y compris sous `src/`) exige `revue-ok` quel que soit le niveau de risque (pas d'automerge) : **Victor valide l'interface en local**. Les captures / baselines restent uniquement dans le repo kit (`ui-lab`). (KIT-0021, KIT-0019)
 

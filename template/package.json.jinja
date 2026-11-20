@@ -29,6 +29,7 @@
     "test:e2e:visual": "playwright test --grep @visual",
     "test:e2e:night": "playwright test",
     "test": "pnpm test:unit && pnpm test:integration",
+    "ci:local": "node .kit/scripts/ci/ci-local.mjs",
     "ci:guardrails": "node .kit/scripts/ci/guardrails.mjs",
     "ci:shell-eval": "node .kit/scripts/ci/shell-eval.mjs",
     "ci:budgets": "node .kit/scripts/ci/budgets.mjs",

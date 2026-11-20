@@ -14,3 +14,6 @@ tests/ui-visual/.report/
 playwright-report/
 test-results/
 .tmp-knip-check/
+
+# Rapport pnpm ci:local (collé dans la PR, pas versionné)
+ci-local-report.md

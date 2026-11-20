@@ -33,6 +33,7 @@ F-19, BE-22, BE-28, F-04, F-20, BE-05, BE-15, BE-11, A06-2021-01, A06-2021-03, A
 
 ## Historique
 
+- **2026-11-20** — Sans GitHub Actions payant : preuve de merge = rapport `pnpm ci:local` collé dans la PR (AGENTS-core / start-issue) ; Victor ne merge que si vert sur le dernier commit. (demande Victor)
 - **2026-11-20** — Semgrep : `semgrep scan` sans `--no-suppress-errors` (flag `semgrep ci` uniquement — rejet CLI sinon) ; plantage toujours détecté via JSON absent/invalide. (demande Victor)
 - **2026-11-20** — Semgrep : abandon de `semgrep-action` / semgrep-agent ; CLI via `pip --require-hashes` (version épinglée) ; règles `p/owasp-top-ten` chargées depuis le registre au scan (pas de copie dans le kit) ; plantage (exit hors 0/1 ou JSON résultats absent) → job security rouge ; le job `generate` du kit-self-test exécute le scan. (demande Victor)
 - **2026-11-19** — Plan GitHub **gratuit** (organisation sans Team, repos privés) : pas de rulesets ni d'environnement protégé applicables. Le bootstrap détecte le plan, saute ces verrous, affiche clairement ce qui n'est pas appliqué, conserve la liste des checks requis, et se termine en succès (relançable). Automerge sans `--auto` natif : après CI (`workflow_run`), vérification API que **tous** les checks requis sont verts, PR 🟢 éligible et à jour, puis squash — sinon no-op. Discipline écrite : **Victor ne merge que si tous les checks sont verts** (`revue-ok` compris pour les 🔴) ; **les agents ne mergent jamais**. Release deploy : garde `REVUE_OK_LOGINS` sur `workflow_dispatch`. (demande Victor)
