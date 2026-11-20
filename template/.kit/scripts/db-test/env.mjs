@@ -5,6 +5,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { listMigrationSqlFiles } from "./journal.mjs";
 import { POSTGRES_IMAGE } from "./postgres-image.mjs";
 
 export { POSTGRES_IMAGE };
@@ -47,30 +48,21 @@ export const LOGIN = {
   ingest: "kit_ingest",
 };
 
-const MIGRATION_FILES = [
-  "0000_bootstrap.sql",
-  "0001_auth_schema.sql",
-  "0002_auth_tables.sql",
-  "0003_auth_two_factor.sql",
-  "0004_auth_rate_limit_lockout.sql",
-  "0005_auth_session_2fa.sql",
-  "0006_audit_log.sql",
-  "0007_integrations_worker.sql",
-  "0008_worker_audit_insert.sql",
-];
-
-/** @returns {string[]} */
-export function migrationSqlPaths() {
+/** @returns {string} */
+export function resolveMigrationsDir() {
   const root = getProjectRoot();
   const dirs = [
     join(root, "packages/db/migrations"),
     join(root, "template/packages/db/migrations"),
   ];
   const dir = dirs.find((d) => existsSync(d));
-  if (!dir) {
-    throw new Error("db-test: packages/db/migrations not found");
-  }
-  return MIGRATION_FILES.map((f) => join(dir, f));
+  if (!dir) throw new Error("db-test: packages/db/migrations not found");
+  return dir;
+}
+
+/** All `*.sql` under migrations/, sorted (kit 0000–0008 + projet 0009+). */
+export function migrationSqlPaths() {
+  return listMigrationSqlFiles(resolveMigrationsDir());
 }
 
 /** Password for disposable DB (KIT-0012: never a fixed default in source). */

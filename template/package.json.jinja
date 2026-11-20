@@ -18,6 +18,7 @@
     "check-method": "pnpm check-kit-lock && pnpm check-skills-exposure && pnpm check-issue-sections && pnpm check-reference && pnpm check-integrations-docs",
     "lint:schema": "pnpm --filter @repo/db lint:schema",
     "knip": "knip --no-config-hints",
+    "db:migrate": "node .kit/scripts/db-test/migrate.mjs",
     "db:test:up": "node .kit/scripts/db-test/up.mjs",
     "db:test:down": "node .kit/scripts/db-test/down.mjs",
     "test:unit": "vitest run --config vitest.unit.config.ts",

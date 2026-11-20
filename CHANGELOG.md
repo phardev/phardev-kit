@@ -12,8 +12,16 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 ### Added
 
 - **`app.user_id` via `withTenantFromSession`** (#77 / kit-proposal 011) : seul chemin qui pose le GUC (champs session) ; `withTenant` (worker / système) ne le pose jamais ; `runPrivateAction` utilise `withTenantFromSession` ; helper `sessionUserSql` ; F-02 intact (pas de cast `VerifiedSession`, pas d’arg `userId` libre).
+- **Schéma projet auto branché (#79 / kit-proposal 007)** : `drizzle.config` charge `src/schema.ts` + `src/schema/index.ts` ; `lint:schema` via `listRegisteredTables()` (kit + projet) ; journal Drizzle `migrations/meta/_journal.json` (0000–0008) ; `pnpm db:migrate` + db-test appliquent **tous** les `*.sql` triés via le journal (hash, plus de liste figée). Dette lint kit `audit_log` actor_* en warn jusqu’à #008.
 
 ### Changed
+
+#### Migration projets existants (ex. apothical-trade-v2)
+
+1. **Journal** : ne pas écraser `packages/db/migrations/meta/_journal.json` au copier update s’il contient déjà `0009_+`. Après update, lancer une fois `pnpm db:migrate` (ou `db:test:up`) — `syncJournalFromSqlFiles` **ajoute** les tags kit `0000`–`0008` manquants sans supprimer les entrées projet.
+2. **DB déjà migrée à la main** : les hash déjà présents dans `drizzle.__drizzle_migrations` sont sautés ; si le kit a été appliqué hors journal, les SQL kit se ré-exécutent → sur une DB non vide, baseline les hash `0000`–`0008` (insert dans `__drizzle_migrations` sans rejouer) ou recrée le disposable (`db:test:down` / `up`).
+3. **Retirer les contournements** : `seed-ensure-migrations.mjs`, `lint-schema-project.mjs`, et le `drizzle.config` limité à `schema/index.ts` — revenir au template (dual schema + `lint:schema` kit).
+4. **Generate** : tant qu’il n’y a pas de snapshot baseline kit, `drizzle-kit generate` avec dual schema peut tenter de recréer le DDL kit — conserver un generate ciblé `schema/index.ts` si besoin, ou régénérer une baseline après alignement journal.
 
 ### Fixed
 
