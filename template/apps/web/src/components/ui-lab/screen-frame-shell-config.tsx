@@ -39,4 +39,3 @@ export const SHELL_RAIL_FOOTER = (
   </span>
 );
 
-export const DESKTOP_QUERY = "(min-width: 768px)";

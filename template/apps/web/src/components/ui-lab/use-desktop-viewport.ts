@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { DESKTOP_QUERY } from "./screen-frame-shell-config.tsx";
+
+const DESKTOP_QUERY = "(min-width: 768px)";
 
 function subscribeDesktop(onChange: () => void) {
   const mq = window.matchMedia(DESKTOP_QUERY);
@@ -9,11 +10,11 @@ function subscribeDesktop(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
+function getDesktopSnapshot(): boolean {
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
+
 /** `md+` viewport. Server snapshot assumes desktop (corrected right after hydration). */
 export function useIsDesktopViewport(): boolean {
-  return useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => true,
-  );
+  return useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 }

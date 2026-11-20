@@ -2,13 +2,7 @@
 
 import type { ReactNode } from "react";
 
-export function ScreenFrameDesktopPrimary({
-  action,
-  desktop,
-}: {
-  action?: ReactNode;
-  desktop: boolean;
-}) {
-  if (!action || !desktop) return null;
+/** Desktop header slot for the screen primary (caller gates on desktop viewport). */
+export function ScreenFrameDesktopPrimary({ action }: { action: ReactNode }) {
   return <div data-testid="ui-lab-primary-action">{action}</div>;
 }

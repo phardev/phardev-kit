@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { comfortRedirectsEnabled } from "./env.ts";
 
 /** Absolute URL from WEB_APP_URL (Better Auth base) when set. */
-export function absolutePath(path: string, request: NextRequest): URL {
+function absolutePath(path: string, request: NextRequest): URL {
   const base = process.env.WEB_APP_URL;
   return base ? new URL(path, base) : new URL(path, request.url);
 }

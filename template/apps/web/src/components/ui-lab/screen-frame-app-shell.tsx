@@ -32,7 +32,9 @@ export function ScreenFrameAppShell(props: {
       layout={layout}
       positionMode="container"
       headerEnd={<Avatar name="Jeanne Martin" size="sm" />}
-      desktopHeaderEnd={<ScreenFrameDesktopPrimary action={primaryAction} desktop={desktop} />}
+      desktopHeaderEnd={
+        primaryAction && desktop ? <ScreenFrameDesktopPrimary action={primaryAction} /> : null
+      }
       railFooter={SHELL_RAIL_FOOTER}
     >
       <div className="ui-fade-slide-in">{children}</div>
