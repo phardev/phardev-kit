@@ -65,7 +65,7 @@ test("oversized input is rejected before permission / db", async () => {
     handler: async () => ({ ok: true }),
   });
   const session = createTestSession({
-    userId: "u1",
+    userId: "00000000-0000-7000-8000-000000000001",
     orgId: ORG_A,
     role: "member",
   });
@@ -91,7 +91,7 @@ test("input within default maxInputBytes is accepted", async () => {
     handler: async () => ({ ok: true }),
   });
   const session = createTestSession({
-    userId: "u1",
+    userId: "00000000-0000-7000-8000-000000000001",
     orgId: ORG_A,
     role: "member",
   });

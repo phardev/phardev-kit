@@ -1,5 +1,5 @@
 # OSV overrides for this directory only (semgrep-requirements.txt).
-# semgrep==1.186.0 pins mcp==1.29.0 and opentelemetry-api==1.37.0 ; bumping them
+# semgrep==1.186.0 pins mcp / opentelemetry-api / wcmatch ; bumping them
 # is ResolutionImpossible (semgrep hard-deps). These packages are CI tooling only —
 # never shipped in production runtime of generated projects.
 
@@ -14,3 +14,9 @@ name = "opentelemetry-api"
 ecosystem = "PyPI"
 ignore = true
 reason = "outil de CI (semgrep-requirements.txt), jamais livré — pin forcé par semgrep 1.186.0"
+
+[[PackageOverrides]]
+name = "wcmatch"
+ecosystem = "PyPI"
+ignore = true
+reason = "outil de CI (semgrep-requirements.txt), jamais livré — pin forcé par semgrep 1.186.0 (GHSA-53pm-wgxf-c6qf)"

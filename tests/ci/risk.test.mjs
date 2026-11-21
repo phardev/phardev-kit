@@ -108,6 +108,23 @@ test("socle core / proxy / eslint → 🔴", () => {
   assert.equal(levelForPath("packages/db/src/schema.ts"), "red");
 });
 
+test("kit repo: template/packages/db/** évalué comme packages/db/** → 🔴 + revue-ok", () => {
+  assert.equal(
+    levelForPath("template/packages/db/migrations/0009_org.sql"),
+    "red",
+  );
+  assert.equal(levelForPath("template/packages/db/src/schema.ts"), "red");
+  assert.equal(levelForPath("template/docs/ci/bootstrap.md"), "green");
+  const r = computeRisk({
+    files: [
+      { path: "template/packages/db/migrations/0009_org.sql", patch: "+ -- x\n" },
+    ],
+  });
+  assert.equal(r.level, "red");
+  assert.equal(r.requireRevueOk, true);
+  assert.equal(r.allowAutomerge, false);
+});
+
 test("core métier hors socle → 🟡", () => {
   assert.equal(levelForPath("packages/core/src/project/demo-ping.ts"), "yellow");
 });

@@ -4,7 +4,8 @@
     "tailwindcss"
   ],
   "ignoreUnresolved": [
-    "\\.next/types/"
+    "\\.next/types/",
+    "\\.next/dev/types/"
   ],
   "ignoreIssues": {
     "packages/auth/eslint.config.js": [
@@ -781,6 +782,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/db/src/tenant-context.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/db/src/tenant-table.ts": [
       "exports",
       "types",
@@ -1015,7 +1022,19 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/ui/scripts/assert-active-theme.mjs": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/ui/scripts/generate-tokens.mjs": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/ui/scripts/resolve-active-theme.mjs": [
       "exports",
       "types",
       "nsExports",

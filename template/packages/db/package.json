@@ -9,7 +9,9 @@
   "scripts": {
     "lint": "eslint . && node --experimental-strip-types ./scripts/lint-schema.mjs",
     "typecheck": "tsc --noEmit",
-    "lint:schema": "node --experimental-strip-types ./scripts/lint-schema.mjs"
+    "lint:schema": "node --experimental-strip-types ./scripts/lint-schema.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --experimental-strip-types ../../.kit/scripts/db-test/migrate.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

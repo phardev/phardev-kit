@@ -1,7 +1,17 @@
 import postgres from "postgres";
-import { z } from "zod";
 import { requireDatabaseUrl } from "./require-database-url.ts";
-import { getAppRoles, isAppRole } from "./roles.ts";
+import {
+  assertTenantContext,
+  assertTenantSession,
+  type TenantSessionFields,
+} from "./tenant-context.ts";
+
+export {
+  assertTenantContext,
+  assertTenantSession,
+  TenantContextError,
+  type TenantSessionFields,
+} from "./tenant-context.ts";
 
 /**
  * Connection options for RDS / local / CI.
@@ -20,35 +30,6 @@ export type TransactionSql = postgres.TransactionSql;
 
 const DEFAULT_MAX = 10;
 const DEFAULT_PREPARE = true;
-
-const orgIdSchema = z.uuid();
-
-export class TenantContextError extends Error {
-  readonly code = "TENANT_CONTEXT_INVALID";
-  constructor(message: string) {
-    super(message);
-    this.name = "TenantContextError";
-  }
-}
-
-/**
- * Validate tenant context before any database round-trip.
- * @throws {TenantContextError}
- */
-export function assertTenantContext(orgId: string, role: string): void {
-  const parsed = orgIdSchema.safeParse(orgId);
-  if (!parsed.success) {
-    throw new TenantContextError(
-      "withTenant: orgId must be a valid UUID (rejected before any database query)",
-    );
-  }
-  const roles = getAppRoles();
-  if (!isAppRole(role)) {
-    throw new TenantContextError(
-      `withTenant: role must be one of: ${roles.join(", ")} (rejected before any database query)`,
-    );
-  }
-}
 
 /**
  * Create a postgres.js client. Never log the connection string (may contain secrets).
@@ -71,9 +52,8 @@ export function createDb(
 export type WithTenantFn<T> = (tx: postgres.TransactionSql) => Promise<T>;
 
 /**
- * Open a transaction, bind tenant context with parameterized set_config
- * (never string-concat SET LOCAL — F-03), then run `fn`.
- * Validates orgId (UUID) and role (kit.config appRoles) before any query.
+ * System / worker path: bind `app.org_id` + `app.role` only.
+ * Never sets `app.user_id` (extra args are ignored).
  */
 export async function withTenant<T>(
   sql: Sql,
@@ -82,10 +62,28 @@ export async function withTenant<T>(
   fn: WithTenantFn<T>,
 ): Promise<T> {
   assertTenantContext(orgId, role);
-  // postgres.js types `begin` as UnwrapPromiseArray<T>; cast back to T.
   const result = await sql.begin(async (tx) => {
     await tx`select set_config('app.org_id', ${orgId}, true)`;
     await tx`select set_config('app.role', ${role}, true)`;
+    return fn(tx);
+  });
+  return result as T;
+}
+
+/**
+ * Session path: bind org / role / user from session fields only.
+ * Sole public API that sets `app.user_id` (F-02: string fields, no cast).
+ */
+export async function withTenantFromSession<T>(
+  sql: Sql,
+  session: TenantSessionFields,
+  fn: WithTenantFn<T>,
+): Promise<T> {
+  assertTenantSession(session);
+  const result = await sql.begin(async (tx) => {
+    await tx`select set_config('app.org_id', ${session.orgId}, true)`;
+    await tx`select set_config('app.role', ${session.role}, true)`;
+    await tx`select set_config('app.user_id', ${session.userId}, true)`;
     return fn(tx);
   });
   return result as T;

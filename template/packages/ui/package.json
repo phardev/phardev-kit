@@ -9,7 +9,7 @@
     "./styles.css": "./src/css/styles.css"
   },
   "scripts": {
-    "generate:tokens": "node ./scripts/generate-tokens.mjs",
+    "generate:tokens": "node --experimental-strip-types ./scripts/generate-tokens.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

@@ -72,11 +72,35 @@ runStep("tests (zones touchées)", () => {
       detail: "aucune zone de tests touchée",
     };
   }
-  for (const script of testScripts) {
-    const r = pnpm([script], { PHARDEV_TEST_CONCURRENCY: "2" });
-    if (!r.ok) return { ...r, detail: `${script} exit` };
+  // test:ui includes ui-lab browser/screens (next-dev) → disposable DB (KIT-0015).
+  const needsDb = testScripts.some((s) =>
+    [
+      "test:db",
+      "test:core",
+      "test:auth",
+      "test:web",
+      "test:api",
+      "test:worker",
+      "test:ui",
+    ].includes(s),
+  );
+  if (needsDb) {
+    const up = pnpm(["db:test:up"]);
+    if (!up.ok) return { ...up, detail: "db:test:up exit" };
   }
-  return { ok: true, detail: testScripts.join(", ") };
+  try {
+    for (const script of testScripts) {
+      const r = pnpm([script], {
+        PHARDEV_TEST_CONCURRENCY: "2",
+        // One up/down around the whole step — do not tear down between scripts.
+        ...(needsDb ? { PHARDEV_SKIP_DB_TEST_DOWN: "1" } : {}),
+      });
+      if (!r.ok) return { ...r, detail: `${script} exit` };
+    }
+    return { ok: true, detail: testScripts.join(", ") };
+  } finally {
+    if (needsDb) pnpm(["db:test:down"]);
+  }
 });
 
 const needsGenerate = kitNeedsGenerate(changedPaths);

@@ -13,14 +13,19 @@ ROOT="${1:-.}"
 REQS="${ROOT}/.kit/ci/semgrep-requirements.txt"
 RESULTS="${SEMGREP_RESULTS_FILE:-${RUNNER_TEMP:-/tmp}/semgrep-results.json}"
 CONFIG="${SEMGREP_CONFIG:-p/owasp-top-ten}"
+VENV="${SEMGREP_VENV:-${RUNNER_TEMP:-/tmp}/phardev-semgrep-venv}"
 
 if [[ ! -f "${REQS}" ]]; then
   echo "::error::semgrep requirements missing: ${REQS}"
   exit 1
 fi
 
-python3 -m pip install --upgrade pip
-python3 -m pip install --require-hashes -r "${REQS}"
+# Isolated venv — Homebrew / PEP 668 refuse pip system-wide (ci:local macOS).
+python3 -m venv "${VENV}"
+# shellcheck disable=SC1091
+source "${VENV}/bin/activate"
+python -m pip install --upgrade pip
+python -m pip install --require-hashes -r "${REQS}"
 
 rm -f "${RESULTS}"
 
