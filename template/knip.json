@@ -4,7 +4,8 @@
     "tailwindcss"
   ],
   "ignoreUnresolved": [
-    "\\.next/types/"
+    "\\.next/types/",
+    "\\.next/dev/types/"
   ],
   "ignoreIssues": {
     "packages/auth/eslint.config.js": [
