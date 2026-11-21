@@ -72,10 +72,17 @@ runStep("tests (zones touchées)", () => {
       detail: "aucune zone de tests touchée",
     };
   }
+  // test:ui includes ui-lab browser/screens (next-dev) → disposable DB (KIT-0015).
   const needsDb = testScripts.some((s) =>
-    ["test:db", "test:core", "test:auth", "test:web", "test:api", "test:worker"].includes(
-      s,
-    ),
+    [
+      "test:db",
+      "test:core",
+      "test:auth",
+      "test:web",
+      "test:api",
+      "test:worker",
+      "test:ui",
+    ].includes(s),
   );
   if (needsDb) {
     const up = pnpm(["db:test:up"]);
