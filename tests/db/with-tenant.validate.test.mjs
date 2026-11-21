@@ -3,7 +3,9 @@ import { after, before, test } from "node:test";
 import {
   TenantContextError,
   assertTenantContext,
+  assertTenantSession,
   withTenant,
+  withTenantFromSession,
 } from "../../template/packages/db/src/client.ts";
 import {
   AppRolesConfigError,
@@ -84,7 +86,7 @@ test("unknown role rejected before any database query", async () => {
   assert.equal(began, 0);
 });
 
-test("malformed userId rejected before any database query (no injection)", async () => {
+test("malformed session.userId rejected before any database query", async () => {
   let began = 0;
   const sql = {
     begin: async () => {
@@ -96,7 +98,12 @@ test("malformed userId rejected before any database query (no injection)", async
   const injection = "x'; drop table app.user_notes;--";
 
   await assert.rejects(
-    () => withTenant(sql, org, "member", async () => {}, injection),
+    () =>
+      withTenantFromSession(
+        sql,
+        { userId: injection, orgId: org, role: "member" },
+        async () => {},
+      ),
     (err) => {
       assert.ok(err instanceof TenantContextError);
       assert.match(err.message, /userId must be a valid UUID/i);
@@ -107,13 +114,18 @@ test("malformed userId rejected before any database query (no injection)", async
   assert.equal(began, 0);
 
   await assert.rejects(
-    () => withTenant(sql, org, "member", async () => {}, "not-a-uuid"),
+    () =>
+      withTenantFromSession(
+        sql,
+        { userId: "not-a-uuid", orgId: org, role: "member" },
+        async () => {},
+      ),
     TenantContextError,
   );
   assert.equal(began, 0);
 
   assert.throws(
-    () => assertTenantContext(org, "member", injection),
+    () => assertTenantSession({ userId: injection, orgId: org, role: "member" }),
     TenantContextError,
   );
 });

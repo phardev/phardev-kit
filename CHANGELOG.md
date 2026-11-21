@@ -11,7 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
-- **`app.user_id` via `withTenant`** (#77 / kit-proposal 011) : `set_config('app.user_id', …, true)` paramétré quand un `userId` UUID est fourni (actions avec session) ; omis pour worker / système ; helper `sessionUserSql` pour policies ; `runPrivateAction` passe `session.userId` ; F-02 intact (pas de cast `VerifiedSession`).
+- **`app.user_id` via `withTenantFromSession`** (#77 / kit-proposal 011) : seul chemin qui pose le GUC (champs session) ; `withTenant` (worker / système) ne le pose jamais ; `runPrivateAction` utilise `withTenantFromSession` ; helper `sessionUserSql` ; F-02 intact (pas de cast `VerifiedSession`, pas d’arg `userId` libre).
 
 ### Changed
 

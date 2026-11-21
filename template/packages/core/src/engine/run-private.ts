@@ -1,7 +1,7 @@
 import {
   createSensitiveCrypto,
   createSensitiveReadCollector,
-  withTenant,
+  withTenantFromSession,
   type AuditWriter,
   type KeyProvider,
   type Sql,
@@ -76,27 +76,21 @@ export async function runPrivateAction<
   });
 
   try {
-    const out = await withTenant(
-      deps.db,
-      session.orgId,
-      session.role,
-      async (tx) => {
-        const ctx: ActionContext<TRole> = {
-          actor: {
-            userId: session.userId,
-            orgId: session.orgId,
-            role: session.role,
-          },
-          tx,
-          sensitiveReads,
-          sensitive,
-          enqueueOutbound: (enqueueInput) =>
-            enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
-        };
-        return parseOutput(opts.output, await opts.handler(input, ctx));
-      },
-      session.userId,
-    );
+    const out = await withTenantFromSession(deps.db, session, async (tx) => {
+      const ctx: ActionContext<TRole> = {
+        actor: {
+          userId: session.userId,
+          orgId: session.orgId,
+          role: session.role,
+        },
+        tx,
+        sensitiveReads,
+        sensitive,
+        enqueueOutbound: (enqueueInput) =>
+          enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
+      };
+      return parseOutput(opts.output, await opts.handler(input, ctx));
+    });
     await writeActionAudit(
       deps.audit,
       auditEntry(base, "allowed", sensitiveMeta(sensitiveReads.drain())),

@@ -103,7 +103,7 @@ test("reused connection after withTenant: no context → zero rows, no error", a
   assert.equal(rows.length, 0);
 });
 
-test("without userId: app.user_id GUC is empty", async () => {
+test("withTenant (system path): app.user_id GUC stays empty", async () => {
   assert.ok(sql && withTenant);
 
   const rows = await withTenant(sql, ORG_A, "member", async (tx) => {
