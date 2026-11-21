@@ -110,3 +110,28 @@ test("project/themes/<id>.ts is second priority", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("declared activeTheme missing from all three paths → clear error (no silent default)", async () => {
+  const { assertActiveThemeResolves } = await import(
+    "../../template/packages/ui/scripts/assert-active-theme.mjs"
+  );
+  const dir = mkdtempSync(join(tmpdir(), "kit-theme-missing-"));
+  try {
+    mkdirSync(join(dir, "src/project"), { recursive: true });
+    mkdirSync(join(dir, "src/tokens/themes"), { recursive: true });
+    writeFileSync(
+      join(dir, "kit.config.ts"),
+      `export const kitConfig = { ui: { activeTheme: "ghost" } };\n`,
+    );
+    await assert.rejects(
+      () => assertActiveThemeResolves(dir, dir),
+      /Theme "ghost" not found/,
+    );
+    await assert.rejects(
+      () => resolveActiveTheme(dir, dir),
+      /Theme "ghost" not found/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

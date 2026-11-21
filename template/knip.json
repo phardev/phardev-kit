@@ -1022,6 +1022,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/ui/scripts/assert-active-theme.mjs": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/ui/scripts/generate-tokens.mjs": [
       "exports",
       "types",

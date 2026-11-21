@@ -19,5 +19,10 @@ Fichiers **hors** `kit.lock` (voir `docs/kit-lock-zones.md`).
 
 4. Régénérer : `pnpm --filter @repo/ui generate:tokens`
 
-Les thèmes kit (`src/tokens/themes/`) restent le repli. Les démos ui-lab
-(`exampleTheme` + `themeToTokenStyle`) sont indépendantes de `activeTheme`.
+Id déclaré mais fichier absent aux trois emplacements → **erreur** à
+`generate:tokens` et au démarrage web (`instrumentation`) — jamais de repli
+silencieux sur `default`.
+
+Les thèmes kit (`src/tokens/themes/`) sont le repli **uniquement** quand
+l’id pointe vers un fichier kit existant. Les démos ui-lab (`exampleTheme` +
+`themeToTokenStyle`) sont indépendantes de `activeTheme`.
