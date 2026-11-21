@@ -67,6 +67,18 @@ export const kitConfig = {
   },
 
   /**
+   * UI / design tokens (KIT-0020 / kit-proposal 010).
+   * activeTheme: id lu par `pnpm generate:tokens`.
+   * Résolution : packages/ui/src/project/<id>-theme.ts
+   *   → project/themes/<id>.ts → tokens/themes/<id>.ts (kit).
+   * Export attendu : `<id>Theme` (camelCase), sinon `theme` / `default`.
+   * ui-lab peut toujours importer exampleTheme en inline — hors activeTheme.
+   */
+  ui: {
+    activeTheme: "default",
+  },
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */

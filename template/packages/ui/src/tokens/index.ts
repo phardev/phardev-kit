@@ -11,5 +11,10 @@ export { exampleTheme } from "./themes/example.ts";
 import { defaultTheme } from "./themes/default.ts";
 import type { Theme } from "./types.ts";
 
-/** Active theme for CSS generation — change import to switch brand. */
+/**
+ * Runtime TS fallback (default kit theme).
+ * App-wide CSS comes from `pnpm generate:tokens`, which reads
+ * `kitConfig.ui.activeTheme` and resolves project/ then kit themes (#76).
+ * ui-lab demos keep using `exampleTheme` + `themeToTokenStyle` inline.
+ */
 export const activeTheme: Theme = defaultTheme;

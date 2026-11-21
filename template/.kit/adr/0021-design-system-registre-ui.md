@@ -30,6 +30,7 @@ Style « one-button » réutilisé, mais chaque client a sa charte. Audit : test
 
 ## Historique
 
+- **2026-11-21** — Thème actif projet via `kitConfig.ui.activeTheme` (#76 / kit-proposal 010) : CSS généré depuis un fichier sous `packages/ui/src/project/` (prioritaire) ou thème kit ; ui-lab conserve les démos multi-thèmes inline (`exampleTheme` + `themeToTokenStyle`).
 - **2026-11-19** — Projets : plus de job CI `visual` / `captures-diff`. Validation UI = Victor en local ; chemins `apps/*/app/**`, `apps/*/components/**`, `packages/ui/**` → `revue-ok` obligatoire (pas d'automerge). Captures / baselines inchangées dans le **repo kit** (`ui-lab`). (retour premier projet, kit-proposal 003)
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
 - **2026-11 (Lot 9 UI)** — direction visuelle v1 figée (`docs/design/direction-v1.md`) : thème défaut **Phardev oklch**, thème `example` = override `primary*` uniquement, typo **Geist**, EmptyState one-button, DatePicker v1.0, motion CSS uniquement.

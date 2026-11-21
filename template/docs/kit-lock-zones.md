@@ -38,7 +38,7 @@ Source : `template/.kit/scripts/kit-lock-coverage.mjs` (`KIT_COVERAGE_PREFIXES`)
 | `packages/db/src/schema/` | Tables / schéma métier du projet (`schema/index.ts` + modules ; branché dans `drizzle.config` + `lint:schema`) |
 | `packages/core/**` **hors** `src/engine/` | Actions et règles métier (`src/project/`, …) |
 | `packages/integrations/src/adapters/` | Adaptateurs propres au projet |
-| `packages/ui/src/project/` | Composants UI propres au projet |
+| `packages/ui/src/project/` | Composants UI + thèmes projet (`<id>-theme.ts` ou `themes/<id>.ts`, via `kitConfig.ui.activeTheme`) |
 
 `packages/core` hors `engine/` n’est **pas** un préfixe de couverture : les
 nouveaux fichiers y passent sans être dans le lock. Les trois autres zones
@@ -53,5 +53,7 @@ ci-dessus sont sous préfixe kit et figurent dans
 | Ajouter `packages/core/src/project/create-invoice.ts` | OK |
 | Ajouter `packages/integrations/src/adapters/stripe/client.ts` | OK |
 | Ajouter `packages/ui/src/project/InvoiceBadge.tsx` | OK |
+| Ajouter `packages/ui/src/project/apotrade-theme.ts` + `ui.activeTheme: "apotrade"` | OK (sans kit-proposal) |
+| Modifier `packages/ui/src/tokens/themes/default.ts` (lock) | Échec → kit-proposal |
 | Modifier un fichier listé dans `kit.lock` | Échec → kit-proposal |
 | Ajouter `packages/auth/src/orphan.ts` | Échec → kit-proposal |

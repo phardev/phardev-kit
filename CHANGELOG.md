@@ -11,6 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`kitConfig.ui.activeTheme` (#76 / kit-proposal 010)** : `pnpm generate:tokens` lit l’id et résout `packages/ui/src/project/<id>-theme.ts` → `project/themes/<id>.ts` → `tokens/themes/<id>.ts` ; branding jour 1 sans modifier les tokens kit.lock ; ui-lab multi-thème inchangé.
 - **`app.user_id` via `withTenantFromSession`** (#77 / kit-proposal 011) : seul chemin qui pose le GUC (champs session) ; `withTenant` (worker / système) ne le pose jamais ; `runPrivateAction` utilise `withTenantFromSession` ; helper `sessionUserSql` ; F-02 intact (pas de cast `VerifiedSession`, pas d’arg `userId` libre).
 - **Schéma projet auto branché (#79 / kit-proposal 007)** : `drizzle.config` charge `src/schema.ts` + `src/schema/index.ts` ; `lint:schema` via `listRegisteredTables()` (kit + projet) ; journal Drizzle `migrations/meta/_journal.json` (0000–0008) ; `pnpm db:migrate` + db-test appliquent **tous** les `*.sql` triés via le journal (hash, plus de liste figée). Dette lint kit `audit_log` actor_* en warn jusqu’à #008.
 

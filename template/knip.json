@@ -1027,6 +1027,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/ui/scripts/resolve-active-theme.mjs": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/ui/src/components/app-shell.tsx": [
       "exports",
       "types",
