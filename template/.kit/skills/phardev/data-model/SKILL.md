@@ -47,6 +47,11 @@ Documenter dans `docs/data-model.md` :
 
 Sans cette section remplie, ne pas découper d'issues données (`to-issues` s'arrête).
 
+## Implémentation Drizzle (projet)
+
+Tables métier → `packages/db/src/schema/` (exporter `index.ts`), **pas** dans `schema.ts` kit.
+`drizzle.config` + `lint:schema` + `db:migrate` / db-test les chargent automatiquement (kit-proposal 007).
+
 ## Conventions du linter (rappel)
 
 - `*_id` → vraie FK + `ON DELETE` explicite

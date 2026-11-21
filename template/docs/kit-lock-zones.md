@@ -35,7 +35,7 @@ Source : `template/.kit/scripts/kit-lock-coverage.mjs` (`KIT_COVERAGE_PREFIXES`)
 
 | Zone | Usage |
 |------|--------|
-| `packages/db/src/schema/` | Tables / schéma métier du projet |
+| `packages/db/src/schema/` | Tables / schéma métier du projet (`schema/index.ts` + modules ; branché dans `drizzle.config` + `lint:schema`) |
 | `packages/core/**` **hors** `src/engine/` | Actions et règles métier (`src/project/`, …) |
 | `packages/integrations/src/adapters/` | Adaptateurs propres au projet |
 | `packages/ui/src/project/` | Composants UI propres au projet |

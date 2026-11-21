@@ -1,14 +1,13 @@
 /**
- * Apply migrations + LOGIN roles on a target database (KIT-0015).
+ * Apply migrations + LOGIN roles on a target database (KIT-0015 / KIT-007).
  */
-import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import {
   DB_NAME,
   connectionUrl,
-  migrationSqlPaths,
   resolveTestPassword,
 } from "./env.mjs";
+import { applyJournalMigrations } from "./migrate.mjs";
 
 /** @param {string} value */
 function quoteLiteral(value) {
@@ -69,16 +68,14 @@ GRANT ${carrier} TO ${login};
 }
 
 /**
- * Apply kit migrations to `database` (trusted SQL from template).
+ * Apply kit + project migrations via journal (same as `pnpm db:migrate`).
  * @param {string} database
  */
 export async function applyMigrations(database) {
   await waitReady(database);
   const sql = postgres(connectionUrl("postgres", database), { max: 1 });
   try {
-    for (const path of migrationSqlPaths()) {
-      await sql.unsafe(readFileSync(path, "utf8"));
-    }
+    await applyJournalMigrations(sql);
     await ensureLoginRoles(sql);
   } finally {
     await sql.end({ timeout: 5 });
