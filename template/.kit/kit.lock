@@ -40,7 +40,7 @@
     ".kit/adr/0028-skills-externes.md": "dd341fe0987ced28865e90a1da43000efab4504c2982b241e5a18a79abe5dd44",
     ".kit/adr/0029-csp-style-src-attr.md": "7712d070c2e7cf61095b5df7aa1dddef8833842fc0b86e3fffc5e245427680ad",
     ".kit/adr/README.md": "05eebcb3b3276b1f7c93a1c21e3a6296411e7e48423b421507e3628a96fd50eb",
-    ".kit/ci/osv-scanner.toml": "173b00e19b72545810e5a04f2cfe288d06c071623ad59bcadace5fb3f8c07a87",
+    ".kit/ci/osv-scanner.toml": "e26de877826fcb19f745793b432067a18ba2223425638f2d114a5fb3e19bcce7",
     ".kit/ci/semgrep-requirements.txt": "8c0c90e9dfbc223213604b83e3c6f923d0fd0adaef76fc6ca15d24aa457bb6d6",
     ".kit/pre-audit/grille.yaml": "3636b0b72b270e1b505c4282aa75ca68cd572126417e2d6920c3fae9d48fb8a6",
     ".kit/rules/AGENTS-core.md": "6c14aeb5113267c90868b59f1f7306a2277fa599ea957b16830dc413505edeb5",
