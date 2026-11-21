@@ -11,12 +11,96 @@ import { syncJournalFromSqlFiles } from "./journal.mjs";
 
 export { resolveMigrationsDir };
 
+/** Kit bootstrap tags (0000–0008) — never re-apply on a DB that already has kit schema. */
+const KIT_TAG_RE = /^000[0-8]_/;
+
+export class MigrationBaselineError extends Error {
+  /** @param {string} message */
+  constructor(message) {
+    super(message);
+    this.name = "MigrationBaselineError";
+    this.code = "MIGRATION_BASELINE_REQUIRED";
+  }
+}
+
+/**
+ * @param {string} tag
+ */
+export function isKitMigrationTag(tag) {
+  return KIT_TAG_RE.test(tag);
+}
+
+/**
+ * @param {string} body
+ */
+export function hashMigrationBody(body) {
+  return createHash("sha256").update(body).digest("hex");
+}
+
+/**
+ * True when kit schema objects are already present (e.g. applied hors journal).
+ * @param {import("postgres").Sql} sql
+ */
+export async function kitSchemaPresent(sql) {
+  const rows = await sql`
+    SELECT to_regclass('auth.organization') IS NOT NULL AS present
+  `;
+  return Boolean(rows[0]?.present);
+}
+
+/**
+ * @param {import("postgres").Sql} sql
+ * @returns {Promise<Set<string>>}
+ */
+async function loadAppliedHashes(sql) {
+  const exists = await sql`
+    SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS ok
+  `;
+  if (!exists[0]?.ok) return new Set();
+  const rows = await sql`SELECT hash FROM drizzle.__drizzle_migrations`;
+  return new Set(rows.map((r) => String(r.hash)));
+}
+
+/**
+ * Refuse if kit SQL would re-run on a DB that already has kit tables but no hashes.
+ * @param {import("postgres").Sql} sql
+ * @param {{ entries: { tag: string }[] }} journal
+ * @param {string} migrationsDir
+ */
+export async function assertKitBaselineOrThrow(sql, journal, migrationsDir) {
+  const applied = await loadAppliedHashes(sql);
+  /** @type {string[]} */
+  const pendingKit = [];
+  for (const entry of journal.entries) {
+    if (!isKitMigrationTag(entry.tag)) continue;
+    const path = join(migrationsDir, `${entry.tag}.sql`);
+    const body = readFileSync(path, "utf8");
+    const hash = hashMigrationBody(body);
+    if (!applied.has(hash)) pendingKit.push(entry.tag);
+  }
+  if (pendingKit.length === 0) return;
+  if (!(await kitSchemaPresent(sql))) return;
+
+  throw new MigrationBaselineError(
+    [
+      "db:migrate — refus : le schéma kit est déjà présent, mais les migrations kit",
+      `(${pendingKit.join(", ")}) n'ont pas de hash dans drizzle.__drizzle_migrations.`,
+      "Aucune migration n'a été appliquée.",
+      "Mise à niveau : baseline les hash 0000–0008 (INSERT dans __drizzle_migrations sans rejouer)",
+      "ou recrée le disposable (db:test:down / up) — voir CHANGELOG [Unreleased]",
+      "§ Migration projets existants, point 2.",
+    ].join(" "),
+  );
+}
+
 /**
  * @param {import("postgres").Sql} sql
  * @param {string} [migrationsDir]
  */
 export async function applyJournalMigrations(sql, migrationsDir = resolveMigrationsDir()) {
   const journal = syncJournalFromSqlFiles(migrationsDir);
+  await assertKitBaselineOrThrow(sql, journal, migrationsDir);
+
   await sql.unsafe(`CREATE SCHEMA IF NOT EXISTS drizzle`);
   await sql.unsafe(`
 CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
@@ -27,7 +111,7 @@ CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
   for (const entry of journal.entries) {
     const path = join(migrationsDir, `${entry.tag}.sql`);
     const body = readFileSync(path, "utf8");
-    const hash = createHash("sha256").update(body).digest("hex");
+    const hash = hashMigrationBody(body);
     const rows = await sql`
       SELECT 1 AS ok FROM drizzle.__drizzle_migrations WHERE hash = ${hash} LIMIT 1
     `;

@@ -108,11 +108,21 @@ export function isCodeFileForContentPromote(path) {
 }
 
 /**
+ * Kit repo paths live under `template/` ; evaluate them like a generated project
+ * (`template/packages/db/**` ≡ `packages/db/**` → 🔴).
+ * @param {string} path
+ */
+export function normalizeRiskPath(path) {
+  const norm = path.replace(/\\/g, "/").replace(/^\.\//, "");
+  return norm.replace(/^template\//, "");
+}
+
+/**
  * @param {string} path
  * @param {string} pattern
  */
 export function matchGlob(path, pattern) {
-  const norm = path.replace(/\\/g, "/").replace(/^\.\//, "");
+  const norm = normalizeRiskPath(path);
   const escaped = pattern
     .replace(/[.+^${}()|[\]\\]/g, "\\$&")
     .replace(/\*\*/g, "\0")
@@ -144,7 +154,7 @@ export function maxLevel(a, b) {
  * @returns {RiskLevel}
  */
 export function levelForPath(path, patch = "") {
-  const norm = path.replace(/\\/g, "/");
+  const norm = normalizeRiskPath(path);
 
   if (matchesAny(norm, RED_GLOBS)) return "red";
 
@@ -220,7 +230,7 @@ function escapeReg(s) {
  * @param {string} path
  */
 export function pathRequiresVisualReview(path) {
-  return matchesAny(path.replace(/\\/g, "/"), VISUAL_REVIEW_GLOBS);
+  return matchesAny(normalizeRiskPath(path), VISUAL_REVIEW_GLOBS);
 }
 
 /**

@@ -19,7 +19,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 #### Migration projets existants (ex. apothical-trade-v2)
 
 1. **Journal** : ne pas écraser `packages/db/migrations/meta/_journal.json` au copier update s’il contient déjà `0009_+`. Après update, lancer une fois `pnpm db:migrate` (ou `db:test:up`) — `syncJournalFromSqlFiles` **ajoute** les tags kit `0000`–`0008` manquants sans supprimer les entrées projet.
-2. **DB déjà migrée à la main** : les hash déjà présents dans `drizzle.__drizzle_migrations` sont sautés ; si le kit a été appliqué hors journal, les SQL kit se ré-exécutent → sur une DB non vide, baseline les hash `0000`–`0008` (insert dans `__drizzle_migrations` sans rejouer) ou recrée le disposable (`db:test:down` / `up`).
+2. **DB déjà migrée à la main** : les hash déjà présents dans `drizzle.__drizzle_migrations` sont sautés. Si le schéma kit est déjà présent (`auth.organization`) mais sans hash kit → `db:migrate` **refuse** (aucune migration appliquée) et renvoie la procédure : baseline les hash `0000`–`0008` (INSERT sans rejouer) ou recrée le disposable (`db:test:down` / `up`).
 3. **Retirer les contournements** : `seed-ensure-migrations.mjs`, `lint-schema-project.mjs`, et le `drizzle.config` limité à `schema/index.ts` — revenir au template (dual schema + `lint:schema` kit).
 4. **Generate** : tant qu’il n’y a pas de snapshot baseline kit, `drizzle-kit generate` avec dual schema peut tenter de recréer le DDL kit — conserver un generate ciblé `schema/index.ts` si besoin, ou régénérer une baseline après alignement journal.
 
@@ -27,6 +27,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - **`pnpm ci:local` (kit)** : `db:test:up` / `down` autour des tests de zones qui touchent la base (plus d’`ECONNREFUSED` entre `test:core` et `test:db`).
 - **Semgrep local** : install dans un venv (`SEMGREP_VENV`) — compatible PEP 668 / Homebrew Python pour `ci:local`.
+- **Risque kit** : chemins `template/**` évalués comme dans un projet (`template/packages/db/**` → 🔴, `revue-ok`).
+- **`db:migrate`** : garde-fou baseline kit (schéma présent sans hash → refus explicite).
 
 ## [1.0.0-rc.6] — 2026-11-20
 
