@@ -275,6 +275,13 @@ for (const [combo, label] of [
     await page.keyboard.press("Enter");
     await palette.waitFor({ state: "hidden" });
     await page.getByTestId("ui-lab-screen-form").waitFor({ state: "visible" });
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.getAttribute("data-testid") ===
+        "ui-lab-state-ready",
+      null,
+      { timeout: 2000 },
+    );
     assert.equal(await activeTestId(page), "ui-lab-state-ready");
 
     // Arrow keys move the selection; Escape closes and returns focus.
@@ -291,6 +298,14 @@ for (const [combo, label] of [
     );
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
+    // Focus restore can lag one frame behind dialog unmount (Radix + React 19).
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.getAttribute("data-testid") ===
+        "ui-lab-state-ready",
+      null,
+      { timeout: 2000 },
+    );
     assert.equal(await activeTestId(page), "ui-lab-state-ready");
 
     // Same shortcut toggles it.

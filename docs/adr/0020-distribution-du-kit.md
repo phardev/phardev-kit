@@ -39,5 +39,6 @@ Session 1 — matrice de présence et contradictions. Harvest `docs/harvest/2026
 
 ## Historique
 
+- **2026-11-21** — Point d'extension `kitConfig.ui.activeTheme` (#76 / kit-proposal 010) : `generate:tokens` résout `packages/ui/src/project/<id>-theme.ts` → `project/themes/<id>.ts` → `tokens/themes/<id>.ts` ; branding jour 1 sans fork des tokens kit.lock.
 - **2026-11-20** — Couverture `kit.lock` dans les projets générés (`check-kit-lock`) : zones projet explicites documentées (`docs/kit-lock-zones.md`) ; seuls les fichiers du lock sont verrouillés, nouveaux fichiers en zone projet autorisés.
 - **2026-11-11** — harvest 2026-11 : défauts documentés des seuils `kit.config.ts` (100 / 30 / 15).

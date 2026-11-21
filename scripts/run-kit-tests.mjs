@@ -59,20 +59,24 @@ try {
   const dbish = fullSuite || unique.some((f) => needsDisposableDb(f));
   if (dbish) await syncLoginPasswords();
 
-  if (fullSuite) {
-    // Phase 1 — unit purs (pas de next-dev / DB).
-    const unitStatus = runTestPhase(
-      repoRoot,
-      unique.filter((f) => !needsDisposableDb(f)),
-      { isolation: "process", conc: concurrency(8) },
-    );
-    if (unitStatus !== 0) shutdown(unitStatus);
+  // Always phase next-dev (/ui-lab, tests/web) serially — shared Turbopack
+  // lock. Applies to full suite AND `pnpm test:ui` (ci:local zones).
+  const unitFiles = unique.filter((f) => !needsDisposableDb(f));
+  const uiWebFiles = unique.filter((f) => needsDisposableDb(f) && !isDbFile(f));
+  const dbFiles = unique.filter((f) => isDbFile(f));
+  const hasPhased = uiWebFiles.length > 0 || dbFiles.length > 0;
 
-    // Phase 2 — /ui-lab + tests/web (next-dev) : sérialisé, DB up.
-    // Évite OOM / mort du serveur partagé sous concurrence 8 (Lot 9 + Lot 7).
-    const uiWeb = unique.filter((f) => needsDisposableDb(f) && !isDbFile(f));
-    if (uiWeb.length > 0) {
-      const uiStatus = runTestPhase(repoRoot, uiWeb, {
+  if (fullSuite || hasPhased) {
+    if (unitFiles.length > 0) {
+      const unitStatus = runTestPhase(repoRoot, unitFiles, {
+        isolation: "process",
+        conc: concurrency(8),
+      });
+      if (unitStatus !== 0) shutdown(unitStatus);
+    }
+
+    if (uiWebFiles.length > 0) {
+      const uiStatus = runTestPhase(repoRoot, uiWebFiles, {
         isolation: "process",
         conc: 1,
         env: {
@@ -84,9 +88,8 @@ try {
       if (uiStatus !== 0) shutdown(uiStatus);
     }
 
-    // Phase 3 — fichiers DB.
     shutdown(
-      runTestPhase(repoRoot, unique.filter((f) => isDbFile(f)), {
+      runTestPhase(repoRoot, dbFiles, {
         isolation: "process",
         conc: concurrency(4),
         env: {
@@ -98,18 +101,12 @@ try {
     );
   }
 
-  const conc = concurrency(dbish ? 4 : 8);
+  const conc = concurrency(8);
   shutdown(
     runTestPhase(repoRoot, unique, {
-      isolation: dbish ? "process" : "none",
+      isolation: "none",
       conc,
-      env: dbish
-        ? {
-            PHARDEV_DB_TEST_PASSWORD: password,
-            PHARDEV_LOGINS_SYNCED: "1",
-            PHARDEV_TEST_CONCURRENCY: String(conc),
-          }
-        : {},
+      env: {},
     }),
   );
 } catch (err) {
