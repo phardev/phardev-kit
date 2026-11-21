@@ -1,10 +1,17 @@
 export {
   assertTenantContext,
+  assertTenantSession,
   createDb,
   TenantContextError,
   withTenant,
+  withTenantFromSession,
 } from "./client.ts";
-export type { CreateDbOptions, Sql, TransactionSql } from "./client.ts";
+export type {
+  CreateDbOptions,
+  Sql,
+  TenantSessionFields,
+  TransactionSql,
+} from "./client.ts";
 export { classify } from "./classification.ts";
 export {
   allowFloat,
@@ -53,6 +60,7 @@ export {
   forceRlsSql,
   ingestInsertPolicy,
   requireForceRls,
+  sessionUserSql,
   tenantIsolationPolicy,
   tenantOrgSql,
   workerAllTenantsPolicy,

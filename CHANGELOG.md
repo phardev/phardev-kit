@@ -11,9 +11,14 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`app.user_id` via `withTenantFromSession`** (#77 / kit-proposal 011) : seul chemin qui pose le GUC (champs session) ; `withTenant` (worker / système) ne le pose jamais ; `runPrivateAction` utilise `withTenantFromSession` ; helper `sessionUserSql` ; F-02 intact (pas de cast `VerifiedSession`, pas d’arg `userId` libre).
+
 ### Changed
 
 ### Fixed
+
+- **`pnpm ci:local` (kit)** : `db:test:up` / `down` autour des tests de zones qui touchent la base (plus d’`ECONNREFUSED` entre `test:core` et `test:db`).
+- **Semgrep local** : install dans un venv (`SEMGREP_VENV`) — compatible PEP 668 / Homebrew Python pour `ci:local`.
 
 ## [1.0.0-rc.6] — 2026-11-20
 

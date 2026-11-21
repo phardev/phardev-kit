@@ -3,7 +3,9 @@ import { after, before, test } from "node:test";
 import {
   TenantContextError,
   assertTenantContext,
+  assertTenantSession,
   withTenant,
+  withTenantFromSession,
 } from "../../template/packages/db/src/client.ts";
 import {
   AppRolesConfigError,
@@ -82,4 +84,48 @@ test("unknown role rejected before any database query", async () => {
     },
   );
   assert.equal(began, 0);
+});
+
+test("malformed session.userId rejected before any database query", async () => {
+  let began = 0;
+  const sql = {
+    begin: async () => {
+      began += 1;
+      throw new Error("begin must not run");
+    },
+  };
+  const org = "00000000-0000-7000-8000-0000000000a1";
+  const injection = "x'; drop table app.user_notes;--";
+
+  await assert.rejects(
+    () =>
+      withTenantFromSession(
+        sql,
+        { userId: injection, orgId: org, role: "member" },
+        async () => {},
+      ),
+    (err) => {
+      assert.ok(err instanceof TenantContextError);
+      assert.match(err.message, /userId must be a valid UUID/i);
+      assert.match(err.message, /before any database query/i);
+      return true;
+    },
+  );
+  assert.equal(began, 0);
+
+  await assert.rejects(
+    () =>
+      withTenantFromSession(
+        sql,
+        { userId: "not-a-uuid", orgId: org, role: "member" },
+        async () => {},
+      ),
+    TenantContextError,
+  );
+  assert.equal(began, 0);
+
+  assert.throws(
+    () => assertTenantSession({ userId: injection, orgId: org, role: "member" }),
+    TenantContextError,
+  );
 });

@@ -48,7 +48,7 @@ test("F-01: server action with session reaches core action", async () => {
     ...requiredCoreDeps(),
   });
   const session = createTestSession({
-    userId: "user-a",
+    userId: "00000000-0000-7000-8000-000000000001",
     orgId: ORG,
     role: "member",
   });

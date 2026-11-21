@@ -781,6 +781,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/db/src/tenant-context.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/db/src/tenant-table.ts": [
       "exports",
       "types",

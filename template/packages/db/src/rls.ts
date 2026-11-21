@@ -9,6 +9,12 @@ import { markForceRls } from "./meta.ts";
 export const tenantOrgSql = sql`org_id = nullif(current_setting('app.org_id', true), '')::uuid`;
 
 /**
+ * Session user GUC for policies that filter by actor (`user_id = …`).
+ * Empty / missing → NULL uuid → no row match, no error. (ADR-0007)
+ */
+export const sessionUserSql = sql`nullif(current_setting('app.user_id', true), '')::uuid`;
+
+/**
  * Isolation policy for tenant tables. Pair with ENABLE + FORCE RLS in SQL
  * (Drizzle has no forceRLS helper yet — see forceRlsSql / markForceRls).
  */

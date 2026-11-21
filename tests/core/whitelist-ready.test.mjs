@@ -32,7 +32,7 @@ test("first run() fails when whitelist is inconsistent (app never calls assertRe
     handler: async () => ({ ok: true }),
   });
   const session = createTestSession({
-    userId: "u1",
+    userId: "00000000-0000-7000-8000-000000000001",
     orgId: ORG_A,
     role: "member",
   });
@@ -70,7 +70,7 @@ test("first run() succeeds when whitelist matches registered public actions", as
     handler: async () => ({ ok: true }),
   });
   const session = createTestSession({
-    userId: "u1",
+    userId: "00000000-0000-7000-8000-000000000001",
     orgId: ORG_A,
     role: "member",
   });
