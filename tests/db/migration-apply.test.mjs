@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import postgres from "postgres";
+import { adminSql } from "../../template/.kit/scripts/db-test/admin.mjs";
 import {
   cloneFileDatabase,
   dropFileDatabase,
@@ -97,6 +98,33 @@ async function hashCount(sql) {
   return rows[0]?.n ?? 0;
 }
 
+/**
+ * Docker/trust GRANT — model may predate migrator grants on drizzle.
+ * Avoids TCP as postgres (password only set inside db:test:up child).
+ * @param {string} database
+ */
+async function grantMigratorDrizzle(database) {
+  await adminSql(
+    `
+GRANT USAGE ON SCHEMA drizzle TO migrator;
+GRANT SELECT, INSERT, DELETE ON TABLE drizzle.__drizzle_migrations TO migrator;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA drizzle TO migrator;
+`,
+    database,
+  );
+}
+
+/**
+ * Migrator LOGIN (password synced via syncLoginPasswords).
+ * @param {string} database
+ */
+async function migratorSql(database) {
+  await grantMigratorDrizzle(database);
+  const sql = postgres(fileDbUrl("migrator", database), { max: 1 });
+  await sql.unsafe("SET ROLE migrator");
+  return sql;
+}
+
 /** @type {string[]} */
 const dbsToDrop = [];
 /** @type {string | null} */
@@ -123,10 +151,13 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
   // Model clone = kit déjà appliqué (hash en base) — comme ApoTrade post-bootstrap.
   const handle = await cloneFileDatabase("kit_mig");
   dbsToDrop.push(handle.name);
-  const sql = postgres(fileDbUrl("postgres", handle.name), { max: 1 });
+  const sql = await migratorSql(handle.name);
   try {
     const kitHashesBefore = await hashCount(sql);
-    assert.ok(kitHashesBefore >= 9, `model should have kit hashes, got ${kitHashesBefore}`);
+    assert.ok(
+      kitHashesBefore >= 9,
+      `model should have kit hashes, got ${kitHashesBefore}`,
+    );
 
     // Première passe officielle : applique 0009 projet, saute le kit par hash.
     await applyJournalMigrations(sql, migrationsDir);
@@ -174,7 +205,7 @@ test("schéma kit présent sans hash → refus, aucune migration appliquée", as
   assert.ok(migrationsDir);
   const handle = await cloneFileDatabase("kit_base");
   dbsToDrop.push(handle.name);
-  const sql = postgres(fileDbUrl("postgres", handle.name), { max: 1 });
+  const sql = await migratorSql(handle.name);
   try {
     assert.equal(
       (await sql`SELECT to_regclass('auth.organization') IS NOT NULL AS ok`)[0]

@@ -95,19 +95,45 @@ export async function assertKitBaselineOrThrow(sql, journal, migrationsDir) {
 
 /**
  * @param {import("postgres").Sql} sql
- * @param {string} [migrationsDir]
  */
-export async function applyJournalMigrations(sql, migrationsDir = resolveMigrationsDir()) {
-  const journal = syncJournalFromSqlFiles(migrationsDir);
-  await assertKitBaselineOrThrow(sql, journal, migrationsDir);
-
-  await sql.unsafe(`CREATE SCHEMA IF NOT EXISTS drizzle`);
-  await sql.unsafe(`
+async function ensureDrizzleMigrationsTable(sql) {
+  const exists = await sql`
+    SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS ok
+  `;
+  if (!exists[0]?.ok) {
+    await sql.unsafe(`CREATE SCHEMA IF NOT EXISTS drizzle`);
+    await sql.unsafe(`
 CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
   id SERIAL PRIMARY KEY,
   hash text NOT NULL,
   created_at bigint
 )`);
+  }
+  // Superuser bootstrap: grant migrator so LOGIN kit_migrator can apply later.
+  await sql.unsafe(`
+DO $g$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND rolsuper)
+     AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'migrator')
+     AND to_regclass('drizzle.__drizzle_migrations') IS NOT NULL THEN
+    EXECUTE 'GRANT USAGE ON SCHEMA drizzle TO migrator';
+    EXECUTE 'GRANT SELECT, INSERT, DELETE ON TABLE drizzle.__drizzle_migrations TO migrator';
+    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA drizzle TO migrator';
+  END IF;
+END
+$g$;
+`);
+}
+
+/**
+ * @param {import("postgres").Sql} sql
+ * @param {string} [migrationsDir]
+ */
+export async function applyJournalMigrations(sql, migrationsDir = resolveMigrationsDir()) {
+  const journal = syncJournalFromSqlFiles(migrationsDir);
+  await ensureDrizzleMigrationsTable(sql);
+  await assertKitBaselineOrThrow(sql, journal, migrationsDir);
+
   for (const entry of journal.entries) {
     const path = join(migrationsDir, `${entry.tag}.sql`);
     const body = readFileSync(path, "utf8");

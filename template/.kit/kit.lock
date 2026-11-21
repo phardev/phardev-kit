@@ -74,7 +74,7 @@
     ".kit/scripts/db-test/down.mjs": "6b3bd90fef6a0f17fc873c28ae939e0f965089116963cc026cf8a09a71da892c",
     ".kit/scripts/db-test/env.mjs": "717ecbdbeca02e3b9946a4d940c4a04877fe51521e587685400e518a123b8a70",
     ".kit/scripts/db-test/journal.mjs": "70097539f393ae39ae743659e268ef711060d6ada221625510a48069f5f1f17a",
-    ".kit/scripts/db-test/migrate.mjs": "72a35b6770f85947dffb18804830a63e190ae9a6c6116c41b9b3b5c0c020c5c5",
+    ".kit/scripts/db-test/migrate.mjs": "65fd6cf109005670bda240698c1ca8ad50df42b08f91a205cdaae3c1a8dd50d5",
     ".kit/scripts/db-test/model.mjs": "003205db9942a1d02383c9202906e31890d71057789fcd360f80f81eb9e758c7",
     ".kit/scripts/db-test/postgres-image.mjs": "69de00b935e19f68ef8f0e0a5b5ff95e1cf856c7d14360fb473466b65063e30e",
     ".kit/scripts/db-test/seed-model.mjs": "450fd19e301679486682a313af640a96b06935135ea6193e4a702bcc71360905",
