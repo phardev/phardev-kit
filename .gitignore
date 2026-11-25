@@ -6,6 +6,7 @@ node_modules/
 # Dogfood install for template/ workspace (Copier source remains *.jinja)
 template/package.json
 template/pnpm-lock.yaml
+template/kit.config.ts
 template/apps/web/.next/
 template/apps/web/.phardev-web-dev.lock
 # Visual baselines (tests/ui-visual/__screenshots__) are committed; run output is not.

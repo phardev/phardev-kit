@@ -113,6 +113,25 @@ function ensureTemplatePackageJson() {
   );
 }
 
+/**
+ * Dogfood kit.config.ts (jinja is Copier source of truth).
+ * Required so apps/web instrumentation can boot appRoles (#98).
+ * gitignored — see .gitignore.
+ */
+function ensureTemplateKitConfig() {
+  const configPath = join(templateRoot, "kit.config.ts");
+  if (existsSync(configPath)) return;
+  writeFileSync(
+    configPath,
+    `/** Dogfood only — Copier renders kit.config.ts.jinja in real projects. */
+export const kitConfig = {
+  appRoles: ["member", "admin"] as readonly string[],
+  ui: { activeTheme: "default" },
+};
+`,
+  );
+}
+
 /** Resolve `pnpm` even when spawnSync PATH lacks the action-setup shim. */
 function pnpmBin() {
   const home = process.env.PNPM_HOME;
@@ -123,6 +142,7 @@ function pnpmBin() {
 /** pnpm install in template workspace so Turbopack finds a real next package. */
 export function ensureWebDeps() {
   ensureTemplatePackageJson();
+  ensureTemplateKitConfig();
   const nextLink = join(templateRoot, "node_modules/next");
   // Reject kit-root symlinks — Turbopack root is template/ (hermetic).
   if (existsSync(nextLink)) {

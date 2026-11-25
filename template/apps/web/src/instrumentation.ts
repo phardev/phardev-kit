@@ -13,6 +13,8 @@ export async function register(): Promise<void> {
   const { bootWebAppRoles } = await import("./boot-app-roles.ts");
   bootWebAppRoles(kitConfig.appRoles);
   const { assertActiveThemeResolves } = await import(
+    // Kit ships this .mjs without ambient types.
+    // @ts-expect-error — no declaration for packages/ui/scripts/*.mjs
     "../../../packages/ui/scripts/assert-active-theme.mjs"
   );
   await assertActiveThemeResolves();
