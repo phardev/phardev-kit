@@ -26,3 +26,9 @@ export async function loadVerifiedSession() {
   const { headers } = await import("next/headers");
   return getAuth().getVerifiedSession(await headers());
 }
+
+/** Soft-auth 2FA screen? (#90) — call from login / loaders, never proxy (F-01). */
+export async function loadNeedsTwoFactorScreen() {
+  const { headers } = await import("next/headers");
+  return getAuth().needsTwoFactorScreen(await headers());
+}

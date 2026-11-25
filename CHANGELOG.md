@@ -11,14 +11,14 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
-- **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps).
+- **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` (helper partagé) ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps). **Call site template** : `apps/web` `/login` (serveur) redirige vers `/login/two-factor` — **pas** le proxy (F-01).
 - **`auth.totpIssuer`** (#89 / kit-proposal 015) : configurable via `kit.config` / `AuthKitConfig` (défaut `"phardev"`) ; branché sur `twoFactor({ issuer })` ; validé non-vide au boot.
 - **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel via `register()` sans `configureAppRoles` / `bootWebAppRoles` dans le test. Contrat documenté dans AGENTS-core. Un second appel (local + kit) n’élève pas : écrasement idempotent.
 - **`ci:local` apps unit** (#95 / kit-proposal 021) : en plus des `packages/<name>/`, Vitest unit reçoit les `apps/<name>/src` touchés (`*.unit.test.ts`, workers ≤ 2).
 
 ### Changed
 
-- **`login_lockout` fingerprint + purge + incrément atomique** (#97 / kit-proposal 023) : migration forward-only `0010_kit_login_lockout_fingerprint` (clé HMAC `subject_fingerprint`, plus d’e-mail en clair) ; UPSERT SQL atomique ; `purgeStaleLoginLockouts` exporté (rétention = `lockoutDurationSeconds`) ; tags kit `NNNN_kit_*` reconnus par `db:migrate`.
+- **`login_lockout` fingerprint + purge + incrément atomique** (#97 / kit-proposal 023) : migration forward-only `0010_kit_login_lockout_fingerprint` (clé HMAC `subject_fingerprint`, plus d’e-mail en clair) ; UPSERT SQL atomique ; `purgeStaleLoginLockouts` exporté (TTL / rétention = `lockoutDurationSeconds`, documenté ADR-0006) ; tags kit `NNNN_kit_*` reconnus par `db:migrate`.
 - **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici ; Copier `_skip_if_exists` pour `tokens.css` et `generated-tokens.css` (pas d’écrasement à l’update).
 - **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : nouvelle migration forward-only `0009_kit_roles_idempotent` (`DO $$ … IF NOT EXISTS`) — **sans** modifier `0000` / `0001` / `0007` déjà livrés (ADR-0005).
 - **`apps/web/next-env.d.ts`** : gitignoré (artefact Next réécrit au démarrage) — retiré du suivi template.
@@ -37,8 +37,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 1. **`db:migrate`** applique **`0010_kit_login_lockout_fingerprint`** (recréée `auth.login_lockout` sans e-mail — lignes éphemères perdues, OK). Les migrations projet restantes doivent commencer **après** `0010` (ex. `0011_…`).
 2. **`kit.config` auth** : ajouter `totpIssuer: "<nom produit>"` sous `auth` ; brancher `createAppAuth({ kit: kitConfig.auth })` si ce n’est pas déjà le cas (web + api).
-3. **Soft-auth 2FA** : remplacer les heuristiques locales par `getAuth().needsTwoFactorScreen(headers)`.
-4. **Purge** (optionnel) : planifier `purgeStaleLoginLockouts` (worker / cron) — rétention = `lockoutDurationSeconds`.
+3. **Soft-auth 2FA** : le template branche déjà `/login` → `/login/two-factor` via `getAuth().needsTwoFactorScreen(headers)` ; remplacer toute heuristique locale restante par la façade (jamais dans le proxy).
+4. **Purge** (optionnel) : planifier `purgeStaleLoginLockouts` (worker / cron) — TTL / rétention = `lockoutDurationSeconds` (ADR-0006).
 
 #### Migration projets existants (lot B — CI / tokens / bootstrap)
 

@@ -82,6 +82,11 @@ test("needsTwoFactorScreen is not a public package export", async () => {
   assert.equal("needsTwoFactorScreen" in authPkg, false);
 });
 
+test("pas de session / headers vides → needsTwoFactorScreen false", async () => {
+  assert.ok(facade);
+  assert.equal(await facade.needsTwoFactorScreen(new Headers()), false);
+});
+
 test("gated role + 2FA not enabled → needsTwoFactorScreen true (enrollment)", async () => {
   assert.ok(facade);
   // BA pending-verify uses two_factor cookie (no session) — helper covers

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { hashPassword } from "better-auth/crypto";
+import postgres from "postgres";
 import {
   purgeStaleLoginLockouts,
   subjectFingerprint,
@@ -18,6 +19,22 @@ import {
 } from "../helpers/db-test.mjs";
 
 import { useFileDatabase } from "../helpers/file-db.mjs";
+
+/** Async barrier — all N callers resume together. */
+function createBarrier(n) {
+  let count = 0;
+  /** @type {(() => void)[]} */
+  const waiting = [];
+  return function arrive() {
+    return new Promise((resolve) => {
+      count += 1;
+      waiting.push(resolve);
+      if (count === n) {
+        for (const resume of waiting.splice(0)) resume();
+      }
+    });
+  };
+}
 
 useFileDatabase();
 
@@ -124,24 +141,43 @@ test("login_lockout stores fingerprint only — no plaintext email column/value"
   assert.match(leak, /^0\b/);
 });
 
-test("concurrent failures reach threshold without undercount", async () => {
+test("two connections + barrier: concurrent UPSERT → failure_count === 2", async () => {
   assert.ok(facade && env);
   await psqlAs("auth", "DELETE FROM auth.login_lockout");
-  const deps = {
-    authDb: facade.authDb,
-    kit: { ...facade.kit, maxLoginFailures: MAX },
-    subjectHmacKey: env.BETTER_AUTH_SECRET,
-  };
-  await Promise.all(
-    Array.from({ length: MAX }, () => recordLoginFailure(deps, EMAIL)),
-  );
+  const c1 = postgres(env.AUTH_DATABASE_URL, { max: 1 });
+  const c2 = postgres(env.AUTH_DATABASE_URL, { max: 1 });
+  const arrive = createBarrier(2);
+  const kit = { ...facade.kit, maxLoginFailures: 10 };
+  const key = env.BETTER_AUTH_SECRET;
+  try {
+    await Promise.all([
+      (async () => {
+        await arrive();
+        await recordLoginFailure(
+          { authDb: { client: c1 }, kit, subjectHmacKey: key },
+          EMAIL,
+        );
+      })(),
+      (async () => {
+        await arrive();
+        await recordLoginFailure(
+          { authDb: { client: c2 }, kit, subjectHmacKey: key },
+          EMAIL,
+        );
+      })(),
+    ]);
+  } finally {
+    await Promise.all([
+      c1.end({ timeout: 5 }),
+      c2.end({ timeout: 5 }),
+    ]);
+  }
   const fp = subjectFingerprint(env.BETTER_AUTH_SECRET, EMAIL);
   const row = await psqlAs(
     "auth",
-    `SELECT failure_count::text, (locked_until IS NOT NULL)::text FROM auth.login_lockout WHERE subject_fingerprint = '${fp}'`,
+    `SELECT failure_count::text FROM auth.login_lockout WHERE subject_fingerprint = '${fp}'`,
   );
-  assert.match(row, new RegExp(`${MAX}`));
-  assert.match(row, /t|true/i);
+  assert.equal(row.trim(), "2");
 });
 
 test("purgeStaleLoginLockouts removes expired unlocked rows", async () => {

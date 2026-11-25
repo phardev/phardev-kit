@@ -86,6 +86,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/load-auth-session-context.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/load-member.ts": [
       "exports",
       "types",
