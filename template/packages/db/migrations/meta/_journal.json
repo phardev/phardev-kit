@@ -64,6 +64,13 @@
       "when": 1700000000008,
       "tag": "0008_worker_audit_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1700000000009,
+      "tag": "0009_kit_roles_idempotent",
+      "breakpoints": true
     }
   ]
 }

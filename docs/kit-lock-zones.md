@@ -38,7 +38,7 @@ Source : `template/.kit/scripts/kit-lock-coverage.mjs` (`KIT_COVERAGE_PREFIXES`)
 | `packages/db/src/schema/` | Tables / schéma métier du projet |
 | `packages/core/**` **hors** `src/engine/` | Actions et règles métier (`src/project/`, …) |
 | `packages/integrations/src/adapters/` | Adaptateurs propres au projet |
-| `packages/ui/src/project/` | Composants UI propres au projet |
+| `packages/ui/src/project/` | Composants UI + thèmes + `generated-tokens.css` (#88) |
 
 `packages/core` hors `engine/` n’est **pas** un préfixe de couverture : les
 nouveaux fichiers y passent sans être dans le lock. Les trois autres zones

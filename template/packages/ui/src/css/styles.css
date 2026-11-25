@@ -1,4 +1,5 @@
-@import "./tokens.css";
+/* Tokens générés en zone projet (#88) — `pnpm generate:tokens` */
+@import "../project/generated-tokens.css";
 @import "./motion.css";
 
 /*

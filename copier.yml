@@ -13,6 +13,11 @@ _exclude:
   - "{% if 'worker' not in apps %}apps/worker{% else %}!never-exclude-worker!{% endif %}"
   - "{% if 'mobile' not in apps %}apps/mobile{% else %}!never-exclude-mobile!{% endif %}"
 
+# Artefacts thème / CSS générés — ne jamais écraser un projet existant (#88).
+_skip_if_exists:
+  - packages/ui/src/css/tokens.css
+  - packages/ui/src/project/generated-tokens.css
+
 project_name:
   type: str
   help: Nom du projet (slug kebab-case)

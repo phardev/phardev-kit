@@ -143,6 +143,22 @@ export function packagesFromPaths(paths) {
 }
 
 /**
+ * Apps monorepo touchées (`apps/<name>/…`) — web / api / worker (#95).
+ * @param {string[]} paths
+ * @returns {string[]}
+ */
+export function appsFromPaths(paths) {
+  /** @type {Set<string>} */
+  const set = new Set();
+  for (const p of paths) {
+    const norm = p.replace(/\\/g, "/");
+    const m = norm.match(/^apps\/([^/]+)\//);
+    if (m) set.add(m[1]);
+  }
+  return [...set].toSorted();
+}
+
+/**
  * Le kit doit-il régénérer un projet ? (template / copier / scripts)
  * @param {string[]} paths
  */

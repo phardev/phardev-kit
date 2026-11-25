@@ -12,15 +12,31 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 ### Added
 
 - **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel via `register()` sans `configureAppRoles` / `bootWebAppRoles` dans le test. Contrat documenté dans AGENTS-core. Un second appel (local + kit) n’élève pas : écrasement idempotent.
+- **`ci:local` apps unit** (#95 / kit-proposal 021) : en plus des `packages/<name>/`, Vitest unit reçoit les `apps/<name>/src` touchés (`*.unit.test.ts`, workers ≤ 2).
 
 ### Changed
+
+- **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici ; Copier `_skip_if_exists` pour `tokens.css` et `generated-tokens.css` (pas d’écrasement à l’update).
+- **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : nouvelle migration forward-only `0009_kit_roles_idempotent` (`DO $$ … IF NOT EXISTS`) — **sans** modifier `0000` / `0001` / `0007` déjà livrés (ADR-0005).
+- **`apps/web/next-env.d.ts`** : gitignoré (artefact Next réécrit au démarrage) — retiré du suivi template.
+
+### Fixed
+
+- **`check-reference`** (#93 / kit-proposal 019) : ignore `.next`, `.next-web`, `dist`, `.turbo`, `node_modules`, `.git` (plus de faux positif Turbopack après build local).
 
 #### Migration projets existants (boot appRoles / #98)
 
 1. **Si votre projet a déjà ajouté `configureAppRoles` / un helper équivalent au boot web** : retirez cet appel local après la mise à jour pour éviter un double appel. Le template le fait désormais dans `instrumentation`. Un double appel ne plante pas (écrasement), mais un seul chemin de boot reste plus clair.
 2. **Rendu Copier / `copier update` sur un `instrumentation.ts` déjà patché** : vérifié lors de la mise à jour réelle du projet sur rc.8 (pas dans `ci:local` kit avec generate sauté).
 
-### Fixed
+#### Migration projets existants (lot B — CI / tokens / bootstrap)
+
+1. **`next-env.d.ts`** : ajouter `apps/web/next-env.d.ts` au `.gitignore` projet, puis :
+   `git rm --cached apps/web/next-env.d.ts`
+   Next le régénère au prochain `next dev` / `build`.
+2. **Tokens (#88)** : après update, lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; Copier ne réécrase pas `tokens.css` / `generated-tokens.css` (`_skip_if_exists`). Retirer les contournements `*-vars.css` qui dupliquaient le thème.
+3. **Bootstrap (#86)** : à la mise à jour, `db:migrate` applique **`0009_kit_roles_idempotent`** (hash nouveau). Les rôles déjà présents → no-op. Les fichiers `0000` / `0001` / `0007` **ne changent pas** (pas de re-baseline de leurs hash). Journal : `syncJournalFromSqlFiles` ajoute le tag `0009_kit_roles_idempotent` sans toucher aux `0009_+` / `0010_+` projet.
+4. **`distDir` custom** (contournement 019) : une fois sur rc.8, revenir au `distDir` Next par défaut si le projet l’avait déplacé hors `apps/`.
 
 ## [1.0.0-rc.7] — 2026-11-21
 

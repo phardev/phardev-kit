@@ -5,11 +5,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  appsFromPaths,
   assertGitWorktreeClean,
   ciLocalHasFailure,
   formatCiLocalReport,
   formatStepStatus,
+  packagesFromPaths,
 } from "../../template/.kit/scripts/ci/ci-local-report.mjs";
+
+test("packagesFromPaths / appsFromPaths détectent les cibles monorepo", () => {
+  assert.deepEqual(
+    packagesFromPaths([
+      "packages/auth/src/a.ts",
+      "packages/db/src/b.ts",
+      "apps/web/src/c.ts",
+    ]),
+    ["auth", "db"],
+  );
+  assert.deepEqual(
+    appsFromPaths([
+      "apps/web/src/c.ts",
+      "apps/api/src/d.ts",
+      "packages/auth/src/a.ts",
+      "apps/web/package.json",
+    ]),
+    ["api", "web"],
+  );
+  assert.deepEqual(appsFromPaths(["README.md"]), []);
+});
 
 test("assertGitWorktreeClean refuse un tree dirty (SHA ≠ fichiers)", () => {
   const dir = mkdtempSync(join(tmpdir(), "ci-local-dirty-"));

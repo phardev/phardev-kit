@@ -11,8 +11,11 @@ import { syncJournalFromSqlFiles } from "./journal.mjs";
 
 export { resolveMigrationsDir };
 
-/** Kit bootstrap tags (0000–0008) — never re-apply on a DB that already has kit schema. */
-const KIT_TAG_RE = /^000[0-8]_/;
+/**
+ * Kit bootstrap tags (0000–0008 + 0009_kit_*) — never re-apply on a DB that
+ * already has kit schema. Project tags like `0009_org_profiles` stay outside.
+ */
+const KIT_TAG_RE = /^000[0-8]_|^(0009_kit_)/;
 
 export class MigrationBaselineError extends Error {
   /** @param {string} message */
@@ -86,7 +89,7 @@ export async function assertKitBaselineOrThrow(sql, journal, migrationsDir) {
       "db:migrate — refus : le schéma kit est déjà présent, mais les migrations kit",
       `(${pendingKit.join(", ")}) n'ont pas de hash dans drizzle.__drizzle_migrations.`,
       "Aucune migration n'a été appliquée.",
-      "Mise à niveau : baseline les hash 0000–0008 (INSERT dans __drizzle_migrations sans rejouer)",
+      "Mise à niveau : baseline les hash kit 0000–0008 + 0009_kit_* (INSERT dans __drizzle_migrations sans rejouer)",
       "ou recrée le disposable (db:test:down / up) — voir CHANGELOG [Unreleased]",
       "§ Migration projets existants, point 2.",
     ].join(" "),
