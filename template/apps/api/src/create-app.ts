@@ -2,6 +2,7 @@ import { createAppAuth } from "@repo/auth";
 import { createProjectCore } from "@repo/core/project";
 import { createIngest, type IngestFacade } from "@repo/integrations";
 import { Hono } from "hono";
+import { kitConfig } from "../../../kit.config.ts";
 import type { ApiEnv } from "./env.ts";
 import { createBodyLimitMiddleware } from "./middleware/body-limit.ts";
 import { createCorsMiddleware } from "./middleware/cors.ts";
@@ -28,7 +29,7 @@ export function createApiApp(
 ): ApiApp {
   // Auth/core expect ProcessEnv (string values); ApiEnv has coerced numbers.
   const processEnv = process.env;
-  const auth = createAppAuth({ env: processEnv });
+  const auth = createAppAuth({ env: processEnv, kit: kitConfig.auth });
   const core = createProjectCore({ env: processEnv });
   const ownsIngest = options.ingest === undefined && !!env.INGEST_DATABASE_URL;
   const ingest =

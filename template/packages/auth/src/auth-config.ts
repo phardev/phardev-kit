@@ -25,6 +25,11 @@ export type AuthKitConfig = {
   invitationExpiresSeconds: number;
   twoFactorMaxFailedAttempts: number;
   /**
+   * TOTP issuer label shown in authenticator apps (#89 / kit-proposal 015).
+   * Product name — not a secret. Default "phardev".
+   */
+  totpIssuer: string;
+  /**
    * Optional: schema.table.column (key = org_id) for session role from DB.
    * Grants SELECT(org_id, column) to auth_svc — see sessionRoleSourceGrantSql.
    */
@@ -54,4 +59,5 @@ export const defaultAuthKitConfig: AuthKitConfig = {
   verificationExpiresSeconds: DEFAULT_VERIFICATION_EXPIRES_SECONDS,
   invitationExpiresSeconds: DEFAULT_INVITATION_EXPIRES_SECONDS,
   twoFactorMaxFailedAttempts: DEFAULT_TWO_FACTOR_MAX_FAILED,
+  totpIssuer: "phardev",
 };

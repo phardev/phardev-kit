@@ -2,6 +2,7 @@ import {
   createAppAuth,
   type AppAuthFacade,
 } from "@repo/auth";
+import { kitConfig } from "../../../../kit.config.ts";
 import { loadWebEnv } from "../env.ts";
 
 let facade: AppAuthFacade | null = null;
@@ -15,6 +16,7 @@ export function getAuth(): AppAuthFacade {
         ...process.env,
         BETTER_AUTH_URL: web.WEB_APP_URL,
       },
+      kit: kitConfig.auth,
     });
   }
   return facade;

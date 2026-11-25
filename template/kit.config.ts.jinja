@@ -47,6 +47,8 @@ export const kitConfig = {
     verificationExpiresSeconds: 60 * 30,
     invitationExpiresSeconds: 60 * 60 * 48,
     twoFactorMaxFailedAttempts: 10,
+    /** Label TOTP dans les apps d’auth (#89) — nom produit, pas un secret. */
+    totpIssuer: "phardev",
     /**
      * Optional: colonne rôle lue par auth_svc (AUTH_DATABASE_URL).
      * Identifiants SQL valides uniquement ([A-Za-z_][A-Za-z0-9_]*).

@@ -16,6 +16,7 @@ type PluginDeps = {
   keyProvider: KeyProvider;
   email?: EmailSender | undefined;
   events: AuthEventSink;
+  subjectHmacKey: string;
   leaked?: LeakedPasswordChecker | undefined;
 };
 
@@ -24,7 +25,8 @@ type PluginDeps = {
  * TOTP: BA secret (écart). Backup codes: KeyProvider envelope.
  */
 export function authPlugins(deps: PluginDeps) {
-  const { kit, authDb, keyProvider, email, events, leaked } = deps;
+  const { kit, authDb, keyProvider, email, events, leaked, subjectHmacKey } =
+    deps;
   return [
     organization({
       teams: { enabled: false },
@@ -39,7 +41,7 @@ export function authPlugins(deps: PluginDeps) {
       },
     }),
     twoFactor({
-      issuer: "phardev",
+      issuer: kit.totpIssuer,
       backupCodeOptions: {
         storeBackupCodes: backupCodeStore(keyProvider),
       },
@@ -49,6 +51,6 @@ export function authPlugins(deps: PluginDeps) {
         durationSeconds: kit.lockoutDurationSeconds,
       },
     }),
-    securityPlugin({ authDb, kit, events, leaked }),
+    securityPlugin({ authDb, kit, events, leaked, subjectHmacKey }),
   ];
 }

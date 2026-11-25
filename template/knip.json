@@ -110,6 +110,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/needs-two-factor-screen.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/plugins.ts": [
       "exports",
       "types",

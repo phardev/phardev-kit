@@ -17,6 +17,7 @@ export type SecurityDeps = {
   authDb: AuthDb;
   kit: AuthKitConfig;
   events: AuthEventSink;
+  subjectHmacKey: string;
   leaked?: LeakedPasswordChecker | undefined;
 };
 
@@ -34,6 +35,11 @@ function bodyPassword(ctx: { body?: unknown }): string | undefined {
 
 /** Kit lockout + leaked-password gate + AuthEventSink (no admin plugin). */
 export function securityPlugin(deps: SecurityDeps) {
+  const lockout = {
+    authDb: deps.authDb,
+    kit: deps.kit,
+    subjectHmacKey: deps.subjectHmacKey,
+  };
   return {
     id: "phardev-security",
     hooks: {
@@ -42,7 +48,7 @@ export function securityPlugin(deps: SecurityDeps) {
           matcher: (ctx: { path?: string }) => ctx.path === SIGN_IN,
           handler: createAuthMiddleware(async (ctx) => {
             const email = bodyEmail(ctx);
-            if (email && (await isLoginLocked(deps.authDb, email))) {
+            if (email && (await isLoginLocked(lockout, email))) {
               await deps.events.emit({ type: "login_lockout", email });
               throw APIError.fromStatus("UNAUTHORIZED", INVALID_LOGIN);
             }
@@ -82,7 +88,7 @@ export function securityPlugin(deps: SecurityDeps) {
         {
           matcher: (ctx: { path?: string }) => ctx.path === SIGN_IN,
           handler: createAuthMiddleware(async (ctx) => {
-            await onSignInAfter(deps, ctx);
+            await onSignInAfter({ ...lockout, events: deps.events }, ctx);
           }),
         },
         {
