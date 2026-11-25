@@ -16,3 +16,6 @@ blob-report/
 
 # Rapport pnpm ci:local (collé dans la PR, pas versionné)
 ci-local-report.md
+
+# Next réécrit ce fichier au démarrage / build — ne pas versionner
+apps/web/next-env.d.ts

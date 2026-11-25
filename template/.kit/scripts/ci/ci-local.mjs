@@ -4,7 +4,8 @@
  *
  * Enchaîne : lint, lint:schema, typecheck, knip, budgets, guardrails,
  * pagination, kit-guards, security (gitleaks+osv+semgrep+shell), tests
- * unit/intégration des packages touchés (≤2 workers, db up/down), risque.
+ * unit/intégration des packages **et apps** touchés (≤2 workers, db up/down),
+ * risque. Apps : globs `apps/<name>/src` pour `*.unit.test.ts` (#95).
  *
  * Exclut : suite complète monorepo, build Next, e2e.
  *
@@ -30,6 +31,7 @@ import {
   assertGitWorktreeClean,
   ciLocalHasFailure,
   formatCiLocalReport,
+  appsFromPaths,
   packagesFromPaths,
 } from "./ci-local-report.mjs";
 import { computeRisk } from "./risk.mjs";
@@ -128,17 +130,21 @@ await runStep("kit-guards", () => {
 await runStep("security", () => runSecurity());
 
 const pkgs = packagesFromPaths(changedPaths);
+const apps = appsFromPaths(changedPaths);
 const workers = Math.min(2, Number(process.env.PHARDEV_TEST_CONCURRENCY) || 2);
+const unitTargets = [
+  ...pkgs.map((p) => `packages/${p}/src`),
+  ...apps.map((a) => `apps/${a}/src`),
+];
 
-await runStep("test:unit (packages touchés)", () => {
-  if (pkgs.length === 0) {
+await runStep("test:unit (packages/apps touchés)", () => {
+  if (unitTargets.length === 0) {
     return {
       ok: true,
       skipped: true,
-      detail: "aucun package touché",
+      detail: "aucun package ni app touché",
     };
   }
-  const targets = pkgs.map((p) => `packages/${p}/src`);
   return runCmd(
     "pnpm",
     [
@@ -148,7 +154,7 @@ await runStep("test:unit (packages touchés)", () => {
       "--config",
       "vitest.unit.config.ts",
       `--maxWorkers=${workers}`,
-      ...targets,
+      ...unitTargets,
     ],
     { PHARDEV_TEST_CONCURRENCY: String(workers) },
   );

@@ -92,6 +92,21 @@ function listBaseReferenceFiles(baseRef) {
 }
 
 /**
+ * Build / cache dirs — never scan for `docs/reference` (KIT-0024 / #93).
+ * Turbopack chunks under `.next` can embed that string after a local build.
+ */
+const IGNORE_DIR_NAMES = new Set([
+  ".next",
+  ".next-web",
+  "dist",
+  ".turbo",
+  "node_modules",
+  ".git",
+  "coverage",
+  ".vercel",
+]);
+
+/**
  * @param {string} dir
  * @param {string} base
  * @returns {string[]}
@@ -106,6 +121,7 @@ function listWorktreeFiles(dir, base = projectRoot) {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const abs = join(current, entry.name);
       if (entry.isDirectory()) {
+        if (IGNORE_DIR_NAMES.has(entry.name)) continue;
         walk(abs);
         continue;
       }

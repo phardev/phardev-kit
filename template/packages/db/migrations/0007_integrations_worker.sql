@@ -1,8 +1,17 @@
 -- Lot 6 — integration engine roles + tables (ADR-0005 / ADR-0022 / ADR-0007).
 -- Privilege-carriers only: NOLOGIN, no BYPASSRLS (KIT-0012).
+-- Roles are cluster-wide: CREATE must be idempotent (#86).
 
-CREATE ROLE worker NOLOGIN NOBYPASSRLS;
-CREATE ROLE ingest NOLOGIN NOBYPASSRLS;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'worker') THEN
+    CREATE ROLE worker NOLOGIN NOBYPASSRLS;
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ingest') THEN
+    CREATE ROLE ingest NOLOGIN NOBYPASSRLS;
+  END IF;
+END $$;
 
 GRANT USAGE ON SCHEMA app TO worker;
 GRANT USAGE ON SCHEMA app TO ingest;

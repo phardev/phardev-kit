@@ -19,6 +19,9 @@ Fichiers **hors** `kit.lock` (voir `docs/kit-lock-zones.md`).
 
 4. Régénérer : `pnpm --filter @repo/ui generate:tokens`
 
+   Cela écrit `packages/ui/src/project/generated-tokens.css` (zone projet,
+   hors `kit.lock` — #88). `styles.css` / `@repo/ui/tokens.css` pointent ici.
+
 Id déclaré mais fichier absent aux trois emplacements → **erreur** à
 `generate:tokens` et au démarrage web (`instrumentation`) — jamais de repli
 silencieux sur `default`.
