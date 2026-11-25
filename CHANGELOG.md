@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel sans `configureAppRoles` dans le test. Contrat documenté dans AGENTS-core.
+
 ### Changed
 
 ### Fixed

@@ -18,7 +18,8 @@ export const kitConfig = {
   /**
    * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
    * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
-   * Au démarrage : configureAppRoles(kitConfig.appRoles).
+   * Au démarrage Node : web → instrumentation → bootWebAppRoles(appRoles) ;
+   * API / worker → createCore (configureAppRoles). Pas d'import @repo/db depuis apps/*.
    *
    * Exemple commenté d'une matrice plus riche :
    * // appRoles: ["member", "admin", "auditor", "groupement"],

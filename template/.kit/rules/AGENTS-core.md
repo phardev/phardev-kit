@@ -60,6 +60,7 @@ Cursor peut proposer un skill Pocock malgré `disable-model-invocation`. Pour ce
 11. **Architecture et sécurité**
     - Toute logique métier dans `packages/core`, via `defineAction` avec permission obligatoire.
     - Jamais d'import de `packages/db` depuis `apps/*`.
+    - Tout process Node qui touche `getVerifiedSession` / `withTenant` / `isAppRole` doit bootstraper les rôles au démarrage : web → `instrumentation` → `bootWebAppRoles(kitConfig.appRoles)` ; API / worker → `createCore` / `createProjectCore`. Jamais `configureAppRoles` depuis `apps/*` (passer par `@repo/core` `bootAppRoles`).
     - Toute nouvelle colonne a une classe de donnée.
     - Jamais de donnée personnelle, sensible ou de secret dans les logs.
     - Jamais d'état d'auth, de 2FA, de rôle ou de tenant accepté depuis le client : toujours relu côté serveur.
