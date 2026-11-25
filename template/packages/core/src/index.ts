@@ -2,6 +2,7 @@
  * packages/core — métier et autorisation pures (ADR-0003, ADR-0007).
  * Public API only — test-session is not exported (import lint + package exports).
  */
+export { bootAppRoles } from "./engine/boot-app-roles.ts";
 export type { CoreApi, CreateCoreOptions } from "./engine/core-api.ts";
 export { createCore } from "./engine/create-core.ts";
 export {

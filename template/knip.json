@@ -212,6 +212,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/core/src/engine/boot-app-roles.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/core/src/engine/core-api.ts": [
       "exports",
       "types",
