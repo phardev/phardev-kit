@@ -1,44 +1,53 @@
 /**
- * Real web-boot path: must not call configureAppRoles in the test.
- * instrumentation → bootWebAppRoles → bootAppRoles → getAppRoles usable.
+ * Real web-boot path: call instrumentation.register() only.
+ * Must not call configureAppRoles or bootWebAppRoles in the test.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { afterEach, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
+import { afterEach, before, test } from "node:test";
 import {
   AppRolesConfigError,
   getAppRoles,
+  isAppRole,
   resetAppRolesForTests,
 } from "../../template/packages/db/src/roles.ts";
-import { bootWebAppRoles } from "../../template/apps/web/src/boot-app-roles.ts";
+import { ensureTemplateKitConfig } from "../helpers/web-server.mjs";
 
-const templateRoot = join(
-  fileURLToPath(new URL("../..", import.meta.url)),
-  "template",
-);
+function applyMinimalWebEnv() {
+  delete process.env.NEXT_RUNTIME;
+  Object.assign(process.env, {
+    BETTER_AUTH_SECRET: randomBytes(32).toString("base64url"),
+    BETTER_AUTH_URL: "https://auth.test.local",
+    BETTER_AUTH_TRUSTED_ORIGINS: "https://app.test.local",
+    AUTH_DATABASE_URL: "postgres://auth@127.0.0.1:54329/db",
+    AUTH_FIELD_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
+    DATABASE_URL: "postgres://app@127.0.0.1:54329/db",
+    WEB_APP_URL: "https://app.test.local",
+  });
+}
+
+before(() => {
+  ensureTemplateKitConfig();
+});
 
 afterEach(() => {
   resetAppRolesForTests();
 });
 
-test("getAppRoles fails before web boot (no configureAppRoles in test)", () => {
+test("getAppRoles fails before register (no configureAppRoles in test)", () => {
   assert.throws(() => getAppRoles(), AppRolesConfigError);
-  assert.throws(() => getAppRoles(), /appRoles not configured/);
 });
 
-test("bootWebAppRoles makes getAppRoles usable without configureAppRoles in test", () => {
-  bootWebAppRoles(["member", "admin"]);
-  assert.deepEqual([...getAppRoles()], ["member", "admin"]);
-});
+test("register() boots kitConfig.appRoles without configureAppRoles or bootWebAppRoles in test", async () => {
+  applyMinimalWebEnv();
+  assert.throws(() => getAppRoles(), AppRolesConfigError);
 
-test("instrumentation register path calls bootWebAppRoles with kitConfig.appRoles", () => {
-  const src = readFileSync(
-    join(templateRoot, "apps/web/src/instrumentation.ts"),
-    "utf8",
+  const { register } = await import(
+    "../../template/apps/web/src/instrumentation.ts"
   );
-  assert.match(src, /bootWebAppRoles/);
-  assert.match(src, /kitConfig\.appRoles/);
-  assert.match(src, /NEXT_RUNTIME === "edge"/);
+  await register();
+
+  assert.ok(isAppRole("member"));
+  assert.ok(isAppRole("admin"));
+  assert.deepEqual([...getAppRoles()], ["member", "admin"]);
 });

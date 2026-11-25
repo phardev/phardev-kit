@@ -20,3 +20,11 @@ test("bootAppRoles configures roles for getAppRoles", () => {
 test("bootAppRoles rejects empty list", () => {
   assert.throws(() => bootAppRoles([]), AppRolesConfigError);
 });
+
+test("double bootAppRoles does not throw (idempotent overwrite)", () => {
+  bootAppRoles(["member", "admin"]);
+  bootAppRoles(["member", "admin"]);
+  assert.deepEqual([...getAppRoles()], ["member", "admin"]);
+  bootAppRoles(["member", "admin", "auditor"]);
+  assert.deepEqual([...getAppRoles()], ["member", "admin", "auditor"]);
+});

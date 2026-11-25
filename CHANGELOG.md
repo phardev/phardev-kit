@@ -11,9 +11,14 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
-- **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel sans `configureAppRoles` dans le test. Contrat documenté dans AGENTS-core.
+- **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel via `register()` sans `configureAppRoles` / `bootWebAppRoles` dans le test. Contrat documenté dans AGENTS-core. Un second appel (local + kit) n’élève pas : écrasement idempotent.
 
 ### Changed
+
+#### Migration projets existants (boot appRoles / #98)
+
+1. **Si votre projet a déjà ajouté `configureAppRoles` / un helper équivalent au boot web** : retirez cet appel local après la mise à jour pour éviter un double appel. Le template le fait désormais dans `instrumentation`. Un double appel ne plante pas (écrasement), mais un seul chemin de boot reste plus clair.
+2. **Rendu Copier / `copier update` sur un `instrumentation.ts` déjà patché** : vérifié lors de la mise à jour réelle du projet sur rc.8 (pas dans `ci:local` kit avec generate sauté).
 
 ### Fixed
 

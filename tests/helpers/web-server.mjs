@@ -118,7 +118,7 @@ function ensureTemplatePackageJson() {
  * Required so apps/web instrumentation can boot appRoles (#98).
  * gitignored — see .gitignore.
  */
-function ensureTemplateKitConfig() {
+export function ensureTemplateKitConfig() {
   const configPath = join(templateRoot, "kit.config.ts");
   if (existsSync(configPath)) return;
   writeFileSync(
