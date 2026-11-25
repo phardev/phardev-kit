@@ -1,23 +1,10 @@
 -- Bootstrap phardev-kit (ADR-0004, ADR-0005, ADR-0007, ADR-0008)
 -- Privilege-carrier roles only: NOLOGIN, no passwords (KIT-0012).
 -- Login users are created by disposable-test scripts or by infra (Lot 8).
--- Roles are cluster-wide: CREATE must be idempotent (#86 / kit-proposal 012).
 
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'migrator') THEN
-    CREATE ROLE migrator NOLOGIN;
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app') THEN
-    CREATE ROLE app NOLOGIN NOBYPASSRLS;
-  END IF;
-END $$;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lecture') THEN
-    CREATE ROLE lecture NOLOGIN;
-  END IF;
-END $$;
+CREATE ROLE migrator NOLOGIN;
+CREATE ROLE app NOLOGIN NOBYPASSRLS;
+CREATE ROLE lecture NOLOGIN;
 
 CREATE SCHEMA app AUTHORIZATION migrator;
 CREATE SCHEMA ref AUTHORIZATION migrator;

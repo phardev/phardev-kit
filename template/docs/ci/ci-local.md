@@ -8,7 +8,7 @@ Victor ne paie pas GitHub Actions : la preuve de merge est un rapport **`pnpm ci
 pnpm ci:local
 ```
 
-Enchaîne (séquentiel) : lint → lint:schema → typecheck → knip → budgets → guardrails → pagination → kit-guards → security (gitleaks + osv + semgrep + shell-eval) → tests unit/intégration des **packages touchés** (≤ 2 workers, `db:test:up` / `down`) → risque.
+Enchaîne (séquentiel) : lint → lint:schema → typecheck → knip → budgets → guardrails → pagination → kit-guards → security (gitleaks + osv + semgrep + shell-eval) → tests unit des **packages et apps touchés** + intégration des **packages touchés** (≤ 2 workers, `db:test:up` / `down`) → risque. Apps : globs `apps/<name>/src/**/*.unit.test.ts` (#95).
 
 **Exclu :** suite complète, build Next, e2e.
 

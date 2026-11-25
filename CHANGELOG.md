@@ -16,8 +16,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
-- **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici. Branding thème projet sans casser `check-kit-lock`.
-- **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : `CREATE ROLE` dans `0000` / `0001` / `0007` via `DO $$ … IF NOT EXISTS (pg_roles)`.
+- **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici ; Copier `_skip_if_exists` pour `tokens.css` et `generated-tokens.css` (pas d’écrasement à l’update).
+- **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : nouvelle migration forward-only `0009_kit_roles_idempotent` (`DO $$ … IF NOT EXISTS`) — **sans** modifier `0000` / `0001` / `0007` déjà livrés (ADR-0005).
 - **`apps/web/next-env.d.ts`** : gitignoré (artefact Next réécrit au démarrage) — retiré du suivi template.
 
 ### Fixed
@@ -31,9 +31,11 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 #### Migration projets existants (lot B — CI / tokens / bootstrap)
 
-1. **`next-env.d.ts`** : ajouter `apps/web/next-env.d.ts` au `.gitignore` projet et `git rm --cached` si encore suivi ; Next le régénère au prochain `next dev` / `build`.
-2. **Tokens (#88)** : après update, lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; supprimer l’ancien `packages/ui/src/css/tokens.css` s’il restait versionné ; retirer tout contournement `*-vars.css` qui dupliquait le thème.
-3. **Bootstrap (#86)** : le corps SQL de `0000` / `0001` / `0007` change (nouveaux hash). Si `db:migrate` refuse (schéma kit présent, hash manquant) : baseliner les **nouveaux** hash dans `drizzle.__drizzle_migrations` **sans rejouer** le SQL, ou recreer le disposable (`db:test:down` / `up`). Voir aussi la procédure baseline rc.7.
+1. **`next-env.d.ts`** : ajouter `apps/web/next-env.d.ts` au `.gitignore` projet, puis :
+   `git rm --cached apps/web/next-env.d.ts`
+   Next le régénère au prochain `next dev` / `build`.
+2. **Tokens (#88)** : après update, lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; Copier ne réécrase pas `tokens.css` / `generated-tokens.css` (`_skip_if_exists`). Retirer les contournements `*-vars.css` qui dupliquaient le thème.
+3. **Bootstrap (#86)** : à la mise à jour, `db:migrate` applique **`0009_kit_roles_idempotent`** (hash nouveau). Les rôles déjà présents → no-op. Les fichiers `0000` / `0001` / `0007` **ne changent pas** (pas de re-baseline de leurs hash). Journal : `syncJournalFromSqlFiles` ajoute le tag `0009_kit_roles_idempotent` sans toucher aux `0009_+` / `0010_+` projet.
 4. **`distDir` custom** (contournement 019) : une fois sur rc.8, revenir au `distDir` Next par défaut si le projet l’avait déplacé hors `apps/`.
 
 ## [1.0.0-rc.7] — 2026-11-21

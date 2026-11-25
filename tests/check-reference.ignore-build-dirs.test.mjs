@@ -1,5 +1,5 @@
 /**
- * #93 — chunks under .next must not trip check-reference.
+ * #93 — build dirs ignored; real source offenders still fail.
  */
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ import {
   runKitScript,
 } from "./helpers/kit-lock-fixture.mjs";
 
-test("docs/reference dans apps/web/.next/ → ignoré (OK)", () => {
+test("check-reference: ignore .next, but flag docs/reference in sources", () => {
   const dir = createProjectFixture();
   try {
     writeFileSync(
@@ -29,9 +29,35 @@ test("docs/reference dans apps/web/.next/ → ignoré (OK)", () => {
       "utf8",
     );
 
-    const check = runKitScript(dir, "check-reference.mjs", [`--base=${base}`]);
-    assert.equal(check.status, 0, `${check.stdout}${check.stderr}`);
-    assert.match(check.stdout, /check-reference OK/);
+    const okBuildOnly = runKitScript(dir, "check-reference.mjs", [
+      `--base=${base}`,
+    ]);
+    assert.equal(
+      okBuildOnly.status,
+      0,
+      `build dir alone must pass: ${okBuildOnly.stdout}${okBuildOnly.stderr}`,
+    );
+    assert.match(okBuildOnly.stdout, /check-reference OK/);
+
+    mkdirSync(join(dir, "apps", "web", "src"), { recursive: true });
+    writeFileSync(
+      join(dir, "apps", "web", "src", "bad.ts"),
+      'import x from "../../docs/reference/proto-2026-01-01/ui";\n',
+      "utf8",
+    );
+
+    const failSource = runKitScript(dir, "check-reference.mjs", [
+      `--base=${base}`,
+    ]);
+    assert.notEqual(failSource.status, 0);
+    assert.match(
+      `${failSource.stdout}${failSource.stderr}`,
+      /apps\/web\/src\/bad\.ts/,
+    );
+    assert.match(
+      `${failSource.stdout}${failSource.stderr}`,
+      /docs\/reference/,
+    );
   } finally {
     destroyProjectFixture(dir);
   }

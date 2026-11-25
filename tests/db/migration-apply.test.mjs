@@ -42,10 +42,11 @@ const KIT_TAGS = [
   "0006_audit_log",
   "0007_integrations_worker",
   "0008_worker_audit_insert",
+  "0009_kit_roles_idempotent",
 ];
 
 /**
- * ApoTrade-shaped migrations dir: kit 0000–0008 + project 0009.
+ * ApoTrade-shaped migrations dir: kit 0000–0009_kit_* + project 0010.
  * @returns {string}
  */
 function stageApoTradeMigrations() {
@@ -55,7 +56,7 @@ function stageApoTradeMigrations() {
     cpSync(join(kitDir, `${tag}.sql`), join(dir, `${tag}.sql`));
   }
   writeFileSync(
-    join(dir, "0009_org_profiles.sql"),
+    join(dir, "0010_org_profiles.sql"),
     [
       "-- projet ApoTrade simulé",
       "CREATE TABLE app.org_profiles (",
@@ -78,7 +79,7 @@ function stageApoTradeMigrations() {
             idx: 0,
             version: "7",
             when: 1795163148727,
-            tag: "0009_org_profiles",
+            tag: "0010_org_profiles",
             breakpoints: true,
           },
         ],
@@ -155,8 +156,8 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
   try {
     const kitHashesBefore = await hashCount(sql);
     assert.ok(
-      kitHashesBefore >= 9,
-      `model should have kit hashes, got ${kitHashesBefore}`,
+      kitHashesBefore >= 10,
+      `model should have kit hashes (0000–0009_kit), got ${kitHashesBefore}`,
     );
 
     // Première passe officielle : applique 0009 projet, saute le kit par hash.
@@ -167,6 +168,7 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
       (await sql`SELECT to_regclass('app.org_profiles') IS NOT NULL AS ok`)[0]
         ?.ok,
       true,
+      "0010_org_profiles should create app.org_profiles",
     );
 
     // Base = kit + 0009 déjà appliqués → commande officielle ne rejoue rien.
