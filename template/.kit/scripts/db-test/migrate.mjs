@@ -12,10 +12,11 @@ import { syncJournalFromSqlFiles } from "./journal.mjs";
 export { resolveMigrationsDir };
 
 /**
- * Kit bootstrap tags (0000–0008 + 0009_kit_*) — never re-apply on a DB that
- * already has kit schema. Project tags like `0009_org_profiles` stay outside.
+ * Kit bootstrap tags (0000–0008 + NNNN_kit_*) — never re-apply on a DB that
+ * already has kit schema without hashes. Project tags like `0009_org_profiles`
+ * / `0011_org_profiles` stay outside (no `_kit_` infix).
  */
-const KIT_TAG_RE = /^000[0-8]_|^(0009_kit_)/;
+const KIT_TAG_RE = /^(?:000[0-8]_|\d{4}_kit_)/;
 
 export class MigrationBaselineError extends Error {
   /** @param {string} message */
@@ -74,24 +75,32 @@ export async function assertKitBaselineOrThrow(sql, journal, migrationsDir) {
   const applied = await loadAppliedHashes(sql);
   /** @type {string[]} */
   const pendingKit = [];
+  let appliedKitCount = 0;
   for (const entry of journal.entries) {
     if (!isKitMigrationTag(entry.tag)) continue;
     const path = join(migrationsDir, `${entry.tag}.sql`);
     const body = readFileSync(path, "utf8");
     const hash = hashMigrationBody(body);
-    if (!applied.has(hash)) pendingKit.push(entry.tag);
+    if (applied.has(hash)) {
+      appliedKitCount += 1;
+      continue;
+    }
+    pendingKit.push(entry.tag);
   }
   if (pendingKit.length === 0) return;
   if (!(await kitSchemaPresent(sql))) return;
+  // Forward kit migrations (e.g. 0010_kit_*) apply when some kit hashes exist.
+  // Refuse only when schema is present but zero kit hashes were recorded.
+  if (appliedKitCount > 0) return;
 
   throw new MigrationBaselineError(
     [
       "db:migrate — refus : le schéma kit est déjà présent, mais les migrations kit",
       `(${pendingKit.join(", ")}) n'ont pas de hash dans drizzle.__drizzle_migrations.`,
       "Aucune migration n'a été appliquée.",
-      "Mise à niveau : baseline les hash kit 0000–0008 + 0009_kit_* (INSERT dans __drizzle_migrations sans rejouer)",
+      "Mise à niveau : baseline les hash kit 0000–0008 + NNNN_kit_* (INSERT dans __drizzle_migrations sans rejouer)",
       "ou recrée le disposable (db:test:down / up) — voir CHANGELOG [Unreleased]",
-      "§ Migration projets existants, point 2.",
+      "§ Migration projets existants.",
     ].join(" "),
   );
 }

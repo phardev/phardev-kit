@@ -10,6 +10,7 @@ import { coreAuthOptions } from "./better-auth-options.ts";
 import { createAuthDb, type AuthDb } from "./create-auth-db.ts";
 import { keyProviderFromAuthEnv, loadAuthEnv, type AuthEnv } from "./env.ts";
 import { getVerifiedSession } from "./get-verified-session.ts";
+import { needsTwoFactorScreen } from "./needs-two-factor-screen.ts";
 import { authPlugins } from "./plugins.ts";
 import type {
   AuthEventSink,
@@ -40,6 +41,10 @@ export type AuthFacade = {
   /** TOTP at-rest key is BA secret (écart); backups use KeyProvider. */
   totpUsesBetterAuthSecret: true;
   getVerifiedSession: (headers: Headers) => ReturnType<typeof getVerifiedSession>;
+  /** Soft-auth: role gated for 2FA and session not yet complete (#90). */
+  needsTwoFactorScreen: (
+    headers: Headers,
+  ) => ReturnType<typeof needsTwoFactorScreen>;
   close: () => Promise<void>;
 };
 
@@ -66,6 +71,7 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
       email,
       events: opts.events,
       leaked: opts.leakedPasswords,
+      subjectHmacKey: env.BETTER_AUTH_SECRET,
     }),
   });
   return {
@@ -83,6 +89,13 @@ export function createAuth(opts: CreateAuthOptions): AuthFacade {
         headers,
         kit,
         opts.events,
+      ),
+    needsTwoFactorScreen: (headers) =>
+      needsTwoFactorScreen(
+        auth as Parameters<typeof needsTwoFactorScreen>[0],
+        authDb,
+        headers,
+        kit,
       ),
     close: async () => {
       await authDb.client.end({ timeout: 5 });

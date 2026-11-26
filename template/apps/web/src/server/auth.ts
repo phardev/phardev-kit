@@ -2,6 +2,7 @@ import {
   createAppAuth,
   type AppAuthFacade,
 } from "@repo/auth";
+import { kitConfig } from "../../../../kit.config.ts";
 import { loadWebEnv } from "../env.ts";
 
 let facade: AppAuthFacade | null = null;
@@ -15,6 +16,7 @@ export function getAuth(): AppAuthFacade {
         ...process.env,
         BETTER_AUTH_URL: web.WEB_APP_URL,
       },
+      kit: kitConfig.auth,
     });
   }
   return facade;
@@ -23,4 +25,10 @@ export function getAuth(): AppAuthFacade {
 export async function loadVerifiedSession() {
   const { headers } = await import("next/headers");
   return getAuth().getVerifiedSession(await headers());
+}
+
+/** Soft-auth 2FA screen? (#90) — call from login / loaders, never proxy (F-01). */
+export async function loadNeedsTwoFactorScreen() {
+  const { headers } = await import("next/headers");
+  return getAuth().needsTwoFactorScreen(await headers());
 }

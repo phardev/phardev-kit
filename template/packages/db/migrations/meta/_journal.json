@@ -71,6 +71,13 @@
       "when": 1700000000009,
       "tag": "0009_kit_roles_idempotent",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1700000000010,
+      "tag": "0010_kit_login_lockout_fingerprint",
+      "breakpoints": true
     }
   ]
 }

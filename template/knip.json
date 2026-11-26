@@ -86,6 +86,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/load-auth-session-context.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/load-member.ts": [
       "exports",
       "types",
@@ -105,6 +111,12 @@
       "nsTypes"
     ],
     "packages/auth/src/mint-session.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/auth/src/needs-two-factor-screen.ts": [
       "exports",
       "types",
       "nsExports",

@@ -8,5 +8,11 @@ test("getVerifiedSession is not a public package export", () => {
     false,
     "use createAuth().getVerifiedSession only",
   );
+  assert.equal(
+    "needsTwoFactorScreen" in authPkg,
+    false,
+    "use createAuth().needsTwoFactorScreen only",
+  );
   assert.equal(typeof authPkg.createAuth, "function");
+  assert.equal(typeof authPkg.purgeStaleLoginLockouts, "function");
 });

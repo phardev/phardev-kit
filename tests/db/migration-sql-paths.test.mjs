@@ -11,11 +11,12 @@ import { migrationSqlPaths } from "../../template/.kit/scripts/db-test/env.mjs";
 
 test("migrationSqlPaths lists all kit SQL sorted (no fixed list)", () => {
   const paths = migrationSqlPaths();
-  assert.ok(paths.length >= 10);
+  assert.ok(paths.length >= 11);
   const names = paths.map((p) => p.split(/[/\\]/).pop());
   assert.equal(names[0], "0000_bootstrap.sql");
   assert.equal(names[8], "0008_worker_audit_insert.sql");
   assert.equal(names[9], "0009_kit_roles_idempotent.sql");
+  assert.equal(names[10], "0010_kit_login_lockout_fingerprint.sql");
   assert.deepEqual(names, [...names].toSorted());
 });
 

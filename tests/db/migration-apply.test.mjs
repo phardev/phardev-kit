@@ -43,10 +43,11 @@ const KIT_TAGS = [
   "0007_integrations_worker",
   "0008_worker_audit_insert",
   "0009_kit_roles_idempotent",
+  "0010_kit_login_lockout_fingerprint",
 ];
 
 /**
- * ApoTrade-shaped migrations dir: kit 0000–0009_kit_* + project 0010.
+ * ApoTrade-shaped migrations dir: kit 0000–0010_kit_* + project 0011.
  * @returns {string}
  */
 function stageApoTradeMigrations() {
@@ -56,7 +57,7 @@ function stageApoTradeMigrations() {
     cpSync(join(kitDir, `${tag}.sql`), join(dir, `${tag}.sql`));
   }
   writeFileSync(
-    join(dir, "0010_org_profiles.sql"),
+    join(dir, "0011_org_profiles.sql"),
     [
       "-- projet ApoTrade simulé",
       "CREATE TABLE app.org_profiles (",
@@ -79,7 +80,7 @@ function stageApoTradeMigrations() {
             idx: 0,
             version: "7",
             when: 1795163148727,
-            tag: "0010_org_profiles",
+            tag: "0011_org_profiles",
             breakpoints: true,
           },
         ],
@@ -156,11 +157,11 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
   try {
     const kitHashesBefore = await hashCount(sql);
     assert.ok(
-      kitHashesBefore >= 10,
-      `model should have kit hashes (0000–0009_kit), got ${kitHashesBefore}`,
+      kitHashesBefore >= 11,
+      `model should have kit hashes (0000–0010_kit), got ${kitHashesBefore}`,
     );
 
-    // Première passe officielle : applique 0009 projet, saute le kit par hash.
+    // Première passe officielle : applique 0011 projet, saute le kit par hash.
     await applyJournalMigrations(sql, migrationsDir);
     const afterApo = await hashCount(sql);
     assert.equal(afterApo, kitHashesBefore + 1);
@@ -168,16 +169,16 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
       (await sql`SELECT to_regclass('app.org_profiles') IS NOT NULL AS ok`)[0]
         ?.ok,
       true,
-      "0010_org_profiles should create app.org_profiles",
+      "0011_org_profiles should create app.org_profiles",
     );
 
-    // Base = kit + 0009 déjà appliqués → commande officielle ne rejoue rien.
+    // Base = kit + 0011 déjà appliqués → commande officielle ne rejoue rien.
     await applyJournalMigrations(sql, migrationsDir);
     assert.equal(await hashCount(sql), afterApo);
 
     // Nouvelle migration projet → appliquée une fois ; 2e run no-op.
     writeFileSync(
-      join(migrationsDir, "0010_project_flag.sql"),
+      join(migrationsDir, "0012_project_flag.sql"),
       [
         "CREATE TABLE app.project_flag (",
         "  id uuid PRIMARY KEY,",
