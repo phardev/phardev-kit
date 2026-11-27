@@ -14,10 +14,10 @@ export const session = defineSchemaTable(authSchema, "session", {
   token: classify.sensible(text("token").notNull().unique()),
   ...timestamps(),
   ipAddress: nullable("client IP when known")(
-    classify.interne(text("ip_address")),
+    classify.personnel(text("ip_address")),
   ),
   userAgent: nullable("client UA when known")(
-    classify.interne(text("user_agent")),
+    classify.personnel(text("user_agent")),
   ),
   userId: classify.interne(
     uuid("user_id")

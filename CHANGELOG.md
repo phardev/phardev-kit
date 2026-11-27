@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
+- **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut `true` ; `false` → scripts `test:e2e*` et job CI `e2e-smoke` sortent explicitement 0 sans Playwright (check requis toujours présent).
 - **Timeout natif `defineAction`** (#94 / kit-proposal 020) : `limits.actionTimeoutMs` (défaut 30s) + `TimeoutError` (504) sur `defineAction` / `definePublicAction` ; `kitConfig.timeouts` ; middleware Hono `createRequestTimeoutMiddleware` ; formulaire login navigateur (`AbortSignal.timeout` + catch/finally, message « Service momentanément indisponible ») ; **n’annule pas le SQL** — filet = GUCs Postgres.
 - **`transaction_timeout` PG17+** (#96 / kit-proposal 022) : migration forward-only `0011_kit_transaction_timeout` (`app`/`auth_svc` 28s, `worker` 298s) + miroir sur login disposable `kit_*` au bootstrap ; préflight `server_version_num` avec message kit explicite si &lt; 17 ; **Postgres 17+ obligatoire** — ADR-0004.
 - **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` (helper partagé) ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps). **Call site template** : `/login` et `/login/two-factor` décident côté serveur (form / 2FA / `/demo`) — le proxy **ne** redirige **plus** ces pages sur cookie seul (F-01).
@@ -20,6 +22,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
+- **`auth.session.ip_address` / `user_agent` → `personnel`** (#84 / kit-proposal 006) : reclassification template (redaction logs + export RGPD) — plus `interne`.
 - **`login_lockout` fingerprint + purge + incrément atomique** (#97 / kit-proposal 023) : migration forward-only `0010_kit_login_lockout_fingerprint` (clé HMAC `subject_fingerprint`, plus d’e-mail en clair) ; UPSERT SQL atomique ; `purgeStaleLoginLockouts` exporté (TTL / rétention = `lockoutDurationSeconds`, documenté ADR-0006) ; tags kit `NNNN_kit_*` reconnus par `db:migrate`.
 - **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici ; Copier `_skip_if_exists` pour `tokens.css` et `generated-tokens.css` (pas d’écrasement à l’update).
 - **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : nouvelle migration forward-only `0009_kit_roles_idempotent` (`DO $$ … IF NOT EXISTS`) — **sans** modifier `0000` / `0001` / `0007` déjà livrés (ADR-0005).
@@ -29,6 +32,12 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - **`db:migrate` forward kit** : le garde-fou baseline ne bloque plus les nouvelles migrations `NNNN_kit_*` lorsque des hash kit sont déjà présents (refus seulement si schéma kit sans aucun hash).
 - **`check-reference`** (#93 / kit-proposal 019) : ignore `.next`, `.next-web`, `dist`, `.turbo`, `node_modules`, `.git` (plus de faux positif Turbopack après build local).
+
+#### Migration projets existants (lot E — audit meta / IP personnel / e2e)
+
+1. **`targetOrgIds`** : brancher les lectures admin cross-org via `createAuditWriter` / `parseAuditMeta({ targetOrgIds })` — retirer les `INSERT` directs hors allowlist.
+2. **IP / UA** : aucune migration SQL ; après update, les chemins `ip_address` / `user_agent` entrent dans la redaction pino. Si le projet avait forcé `personnel` localement, retirer le doublon.
+3. **`kit.config`** : ajouter `e2e: { enabled: true }` (ou `false` si zéro Playwright). Le job `e2e-smoke` reste dans la CI (check requis).
 
 #### Migration projets existants (boot appRoles / #98)
 

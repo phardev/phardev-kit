@@ -98,6 +98,14 @@ export const kitConfig = {
   },
 
   /**
+   * Playwright e2e (ADR-0015 / #83). Défaut true — job CI `e2e-smoke` toujours
+   * présent (check requis). false → sortie explicite 0 sans lancer Playwright.
+   */
+  e2e: {
+    enabled: true,
+  },
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */

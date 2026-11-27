@@ -32,6 +32,7 @@ BDD-31, BDD-34, BDD-35, BDD-36, F-21, F-35, A09-2021, rétention RDS 1 jour (§6
 
 ## Historique
 
+- **2026-11-27** — Lot E : `auth.session.ip_address` / `user_agent` reclassés `personnel` (redaction pino + export RGPD) ; `audit.audit_log` meta allowlist + clé optionnelle bornée `targetOrgIds: uuid[]` (lectures admin cross-org, ids internes seulement). (#84 / 006, #92 / 018)
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
 - **2026-11-12** — Lot 4d (KIT-0008, partiel) :
   - **Fait** : `KeyProvider` + `LocalKeyProvider` / `AwsKmsKeyProvider` (faux client) ; chiffrement par enveloppe des colonnes `sensible` (`createSensitiveCrypto`, AAD `schema.table.colonne:rowId`, cache DEK borné, rotation via `keyId`) ; `audit.audit_log` ajout seul (meta liste fermée) ; écritures auto `defineAction` (denied/error hors tx métier) + lectures sensibles agrégées + `AuthEventSink` réel ; logger pino avec redaction générée depuis la classification ; linter tenant par FK vers `auth.organization` (#24).

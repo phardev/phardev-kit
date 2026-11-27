@@ -4,10 +4,12 @@ import { test } from "node:test";
 import pino from "pino";
 import {
   createLogger,
+  getClassification,
   listRegisteredTables,
   redactionPathsFromTables,
   resetRegisteredTablesForTests,
 } from "../../template/packages/db/src/index.ts";
+import { session } from "../../template/packages/db/src/schemas/auth-session.ts";
 
 test("createLogger refuses empty classification registry", () => {
   resetRegisteredTablesForTests();
@@ -16,6 +18,11 @@ test("createLogger refuses empty classification registry", () => {
     () => createLogger({ skipEnsureRegistry: true }),
     /classification registry is empty/,
   );
+});
+
+test("session ip_address and user_agent are personnel (#84 / 006)", () => {
+  assert.equal(getClassification(session.ipAddress), "personnel");
+  assert.equal(getClassification(session.userAgent), "personnel");
 });
 
 test("createLogger loads classification registry automatically", async () => {
@@ -28,6 +35,14 @@ test("createLogger loads classification registry automatically", async () => {
 
   const paths = redactionPathsFromTables(listRegisteredTables());
   assert.ok(paths.includes("email") || paths.includes("*.email"));
+  assert.ok(
+    paths.includes("ip_address") || paths.includes("*.ip_address"),
+    "ip_address must be redacted (personnel)",
+  );
+  assert.ok(
+    paths.includes("user_agent") || paths.includes("*.user_agent"),
+    "user_agent must be redacted (personnel)",
+  );
 
   /** @type {string[]} */
   const chunks = [];
@@ -44,6 +59,8 @@ test("createLogger loads classification registry automatically", async () => {
   streamed.info({
     email: "alice@example.com",
     nir: "2550812345678",
+    ip_address: "203.0.113.10",
+    user_agent: "Mozilla/5.0 SecretUA",
     ok: true,
   });
   await new Promise((r) => setImmediate(r));
@@ -51,4 +68,6 @@ test("createLogger loads classification registry automatically", async () => {
   assert.match(out, /\[Redacted\]/);
   assert.doesNotMatch(out, /alice@example\.com/);
   assert.doesNotMatch(out, /2550812345678/);
+  assert.doesNotMatch(out, /203\.0\.113\.10/);
+  assert.doesNotMatch(out, /SecretUA/);
 });
