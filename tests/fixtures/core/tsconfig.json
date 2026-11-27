@@ -9,5 +9,8 @@
       "@repo/core": ["../../../template/packages/core/src/index.ts"]
     }
   },
-  "files": ["./unbranded-session-reject.ts"]
+  "files": [
+    "./unbranded-session-reject.ts",
+    "./unbranded-admin-role-reject.ts"
+  ]
 }

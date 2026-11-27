@@ -10,4 +10,8 @@ export {
   type AuditMetaKey,
   type AuditResult,
 } from "./meta.ts";
-export { createAuditWriter, type AuditWriter } from "./write-audit.ts";
+export {
+  createAuditWriter,
+  insertAuditLog,
+  type AuditWriter,
+} from "./write-audit.ts";

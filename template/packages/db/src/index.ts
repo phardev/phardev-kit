@@ -1,8 +1,11 @@
 export {
+  ADMIN_APP_ROLE,
+  assertAdminRoleSession,
   assertTenantContext,
   assertTenantSession,
   createDb,
   TenantContextError,
+  withAdminRole,
   withTenant,
   withTenantFromSession,
 } from "./client.ts";
@@ -11,6 +14,7 @@ export type {
   Sql,
   TenantSessionFields,
   TransactionSql,
+  VerifiedSession,
 } from "./client.ts";
 export { classify } from "./classification.ts";
 export {
@@ -150,6 +154,7 @@ export {
   AUDIT_RESOURCE_PATTERN,
   auditResourceSchema,
   createAuditWriter,
+  insertAuditLog,
   parseAuditMeta,
   parseAuditResource,
   type AuditEntry,

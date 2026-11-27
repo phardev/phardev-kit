@@ -830,6 +830,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/db/src/verified-session.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/integrations/_template/client.ts": [
       "exports",
       "types",
