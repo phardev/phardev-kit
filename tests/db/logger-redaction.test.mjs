@@ -8,6 +8,7 @@ import {
   listRegisteredTables,
   redactionPathsFromTables,
   resetRegisteredTablesForTests,
+  rgpdPersonalColumnsFromTables,
 } from "../../template/packages/db/src/index.ts";
 import { session } from "../../template/packages/db/src/schemas/auth-session.ts";
 
@@ -23,6 +24,15 @@ test("createLogger refuses empty classification registry", () => {
 test("session ip_address and user_agent are personnel (#84 / 006)", () => {
   assert.equal(getClassification(session.ipAddress), "personnel");
   assert.equal(getClassification(session.userAgent), "personnel");
+});
+
+test("session ip_address and user_agent are in RGPD export and erasure set (#84)", () => {
+  const cols = rgpdPersonalColumnsFromTables([session]);
+  const keys = new Set(
+    cols.map((c) => `${c.schema}.${c.table}.${c.column}:${c.dataClass}`),
+  );
+  assert.ok(keys.has("auth.session.ip_address:personnel"));
+  assert.ok(keys.has("auth.session.user_agent:personnel"));
 });
 
 test("createLogger loads classification registry automatically", async () => {

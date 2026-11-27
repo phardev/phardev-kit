@@ -11,8 +11,9 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
-- **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
-- **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut `true` ; `false` → scripts `test:e2e*` et job CI `e2e-smoke` sortent explicitement 0 sans Playwright (check requis toujours présent).
+- **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64, **sans doublons**) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
+- **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut `true` ; `false` → scripts `test:e2e*` et job CI `e2e-smoke` sortent explicitement 0 sans Playwright (check requis toujours présent). Kit `ci:local` : `test:ui` (unit, sans navigateur) vs `test:ui:browser` (Playwright) — ce dernier seulement si `e2e.enabled`.
+- **`rgpdPersonalColumnsFromTables`** (#84) : liste `personnel` + `sensible` pour export RGPD et suppression de compte (ADR-0008) — `auth.session.ip_address` / `user_agent` inclus.
 - **Timeout natif `defineAction`** (#94 / kit-proposal 020) : `limits.actionTimeoutMs` (défaut 30s) + `TimeoutError` (504) sur `defineAction` / `definePublicAction` ; `kitConfig.timeouts` ; middleware Hono `createRequestTimeoutMiddleware` ; formulaire login navigateur (`AbortSignal.timeout` + catch/finally, message « Service momentanément indisponible ») ; **n’annule pas le SQL** — filet = GUCs Postgres.
 - **`transaction_timeout` PG17+** (#96 / kit-proposal 022) : migration forward-only `0011_kit_transaction_timeout` (`app`/`auth_svc` 28s, `worker` 298s) + miroir sur login disposable `kit_*` au bootstrap ; préflight `server_version_num` avec message kit explicite si &lt; 17 ; **Postgres 17+ obligatoire** — ADR-0004.
 - **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` (helper partagé) ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps). **Call site template** : `/login` et `/login/two-factor` décident côté serveur (form / 2FA / `/demo`) — le proxy **ne** redirige **plus** ces pages sur cookie seul (F-01).
@@ -35,9 +36,9 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 #### Migration projets existants (lot E — audit meta / IP personnel / e2e)
 
-1. **`targetOrgIds`** : brancher les lectures admin cross-org via `createAuditWriter` / `parseAuditMeta({ targetOrgIds })` — retirer les `INSERT` directs hors allowlist.
-2. **IP / UA** : aucune migration SQL ; après update, les chemins `ip_address` / `user_agent` entrent dans la redaction pino. Si le projet avait forcé `personnel` localement, retirer le doublon.
-3. **`kit.config`** : ajouter `e2e: { enabled: true }` (ou `false` si zéro Playwright). Le job `e2e-smoke` reste dans la CI (check requis).
+1. **`targetOrgIds`** : brancher les lectures admin cross-org via `createAuditWriter` / `parseAuditMeta({ targetOrgIds })` — retirer les `INSERT` directs hors allowlist. Les doublons d’UUID sont **refusés**.
+2. **IP / UA** : aucune migration SQL ; après update, `ip_address` / `user_agent` sont `personnel` → **redaction pino** et **inclusion export RGPD + suppression de compte** (`rgpdPersonalColumnsFromTables`). Si le projet avait forcé `personnel` localement, retirer le doublon.
+3. **`kit.config`** : ajouter `e2e: { enabled: true }` (ou `false` si zéro Playwright). Le job `e2e-smoke` reste dans la CI (check requis). Avec `false`, `ci:local` kit lance encore les tests UI unitaires (sans navigateur) si `packages/ui` est touché, mais **pas** Playwright (`test:ui:browser`).
 
 #### Migration projets existants (boot appRoles / #98)
 

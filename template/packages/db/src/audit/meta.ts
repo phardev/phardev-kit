@@ -41,8 +41,14 @@ export const auditMetaSchema = z
     sensitiveColumns: z.array(z.string().min(1).max(128)).max(64).optional(),
     sensitiveRowCount: z.number().int().min(0).max(1_000_000).optional(),
     errorCode: z.string().min(1).max(64).optional(),
-    /** Target organization UUIDs for cross-org admin reads (bounded). */
-    targetOrgIds: z.array(z.string().uuid()).max(64).optional(),
+    /** Target organization UUIDs for cross-org admin reads (bounded, unique). */
+    targetOrgIds: z
+      .array(z.string().uuid())
+      .max(64)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "targetOrgIds must not contain duplicates",
+      })
+      .optional(),
   })
   .strict();
 

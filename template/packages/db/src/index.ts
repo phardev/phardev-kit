@@ -87,6 +87,11 @@ export { ensureClassificationRegistry } from "./ensure-classification-registry.t
 export { createLogger } from "./logger/create-logger.ts";
 export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
+  rgpdPersonalColumnsFromTables,
+  type RgpdPersonalColumn,
+  type RgpdPersonalDataClass,
+} from "./rgpd/personal-columns.ts";
+export {
   analyticsSchema,
   analyticsWorkerRun,
   appSchema,

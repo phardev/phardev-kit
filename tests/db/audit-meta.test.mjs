@@ -38,3 +38,11 @@ test("audit meta accepts bounded targetOrgIds uuid list (#92 / 018)", () => {
     /too big|array|max|invalid/i,
   );
 });
+
+test("audit meta rejects duplicate targetOrgIds (#92)", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  assert.throws(
+    () => parseAuditMeta({ targetOrgIds: [id, id] }),
+    /duplicate|unique|invalid/i,
+  );
+});
