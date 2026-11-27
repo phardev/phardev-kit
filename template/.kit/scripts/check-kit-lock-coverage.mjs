@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Échoue si un fichier sous un chemin kit n'est pas dans kit.lock
- * (sauf KIT_COVERAGE_PROJECT_ALLOWLIST). Empêche la régression ApoTrade :
+ * (sauf KIT_COVERAGE_PROJECT_ALLOWLIST). Empêche la régression projet :
  * auth / crypto / ui / integrations oubliés du lock → budgets-size sur du socle.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";

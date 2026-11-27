@@ -2,6 +2,7 @@ import {
   createProjectCore,
   type ProjectCoreFacade,
 } from "@repo/core/project";
+import { kitConfig } from "../../../../kit.config.ts";
 import { loadWebEnv } from "../env.ts";
 
 let project: ProjectCoreFacade | null = null;
@@ -10,7 +11,9 @@ let project: ProjectCoreFacade | null = null;
 export function getProjectCore(): ProjectCoreFacade {
   if (!project) {
     loadWebEnv();
-    project = createProjectCore();
+    project = createProjectCore({
+      limits: { actionTimeoutMs: kitConfig.timeouts.actionMs },
+    });
   }
   return project;
 }

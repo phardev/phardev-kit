@@ -44,22 +44,23 @@ const KIT_TAGS = [
   "0008_worker_audit_insert",
   "0009_kit_roles_idempotent",
   "0010_kit_login_lockout_fingerprint",
+  "0011_kit_transaction_timeout",
 ];
 
 /**
- * ApoTrade-shaped migrations dir: kit 0000–0010_kit_* + project 0011.
+ * Simulated project migrations dir: kit 0000–0011_kit_* + project 0012.
  * @returns {string}
  */
-function stageApoTradeMigrations() {
+function stageSimulatedProjectMigrations() {
   const dir = mkdtempSync(join(tmpdir(), "kit-007-apply-"));
   const kitDir = resolveMigrationsDir();
   for (const tag of KIT_TAGS) {
     cpSync(join(kitDir, `${tag}.sql`), join(dir, `${tag}.sql`));
   }
   writeFileSync(
-    join(dir, "0011_org_profiles.sql"),
+    join(dir, "0012_org_profiles.sql"),
     [
-      "-- projet ApoTrade simulé",
+      "-- simulated project migration",
       "CREATE TABLE app.org_profiles (",
       "  org_id uuid PRIMARY KEY,",
       "  display_name text NOT NULL",
@@ -80,7 +81,7 @@ function stageApoTradeMigrations() {
             idx: 0,
             version: "7",
             when: 1795163148727,
-            tag: "0011_org_profiles",
+            tag: "0012_org_profiles",
             breakpoints: true,
           },
         ],
@@ -134,7 +135,7 @@ let migrationsDir = null;
 
 before(async () => {
   await syncLoginPasswords();
-  migrationsDir = stageApoTradeMigrations();
+  migrationsDir = stageSimulatedProjectMigrations();
 });
 
 after(async () => {
@@ -148,37 +149,37 @@ after(async () => {
   await closeDbHelpers();
 });
 
-test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appliquée ; 2e run no-op", async () => {
+test("simulated project: hash skip; new project migration applied; 2nd run no-op", async () => {
   assert.ok(migrationsDir);
-  // Model clone = kit déjà appliqué (hash en base) — comme ApoTrade post-bootstrap.
+  // Model clone = kit déjà appliqué (hash en base) — post-bootstrap.
   const handle = await cloneFileDatabase("kit_mig");
   dbsToDrop.push(handle.name);
   const sql = await migratorSql(handle.name);
   try {
     const kitHashesBefore = await hashCount(sql);
     assert.ok(
-      kitHashesBefore >= 11,
-      `model should have kit hashes (0000–0010_kit), got ${kitHashesBefore}`,
+      kitHashesBefore >= 12,
+      `model should have kit hashes (0000–0011_kit), got ${kitHashesBefore}`,
     );
 
-    // Première passe officielle : applique 0011 projet, saute le kit par hash.
+    // Première passe officielle : applique 0012 projet, saute le kit par hash.
     await applyJournalMigrations(sql, migrationsDir);
-    const afterApo = await hashCount(sql);
-    assert.equal(afterApo, kitHashesBefore + 1);
+    const afterProject = await hashCount(sql);
+    assert.equal(afterProject, kitHashesBefore + 1);
     assert.equal(
       (await sql`SELECT to_regclass('app.org_profiles') IS NOT NULL AS ok`)[0]
         ?.ok,
       true,
-      "0011_org_profiles should create app.org_profiles",
+      "0012_org_profiles should create app.org_profiles",
     );
 
-    // Base = kit + 0011 déjà appliqués → commande officielle ne rejoue rien.
+    // Base = kit + 0012 déjà appliqués → commande officielle ne rejoue rien.
     await applyJournalMigrations(sql, migrationsDir);
-    assert.equal(await hashCount(sql), afterApo);
+    assert.equal(await hashCount(sql), afterProject);
 
     // Nouvelle migration projet → appliquée une fois ; 2e run no-op.
     writeFileSync(
-      join(migrationsDir, "0012_project_flag.sql"),
+      join(migrationsDir, "0013_project_flag.sql"),
       [
         "CREATE TABLE app.project_flag (",
         "  id uuid PRIMARY KEY,",
@@ -190,7 +191,7 @@ test("ApoTrade simulé : rien rejoué par hash ; nouvelle migration projet appli
     );
     await applyJournalMigrations(sql, migrationsDir);
     const afterNew = await hashCount(sql);
-    assert.equal(afterNew, afterApo + 1);
+    assert.equal(afterNew, afterProject + 1);
     assert.equal(
       (await sql`SELECT to_regclass('app.project_flag') IS NOT NULL AS ok`)[0]
         ?.ok,

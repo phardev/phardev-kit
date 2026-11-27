@@ -11,6 +11,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **Timeout natif `defineAction`** (#94 / kit-proposal 020) : `limits.actionTimeoutMs` (défaut 30s) + `TimeoutError` (504) sur `defineAction` / `definePublicAction` ; `kitConfig.timeouts` ; middleware Hono `createRequestTimeoutMiddleware` ; formulaire login navigateur (`AbortSignal.timeout` + catch/finally, message « Service momentanément indisponible ») ; **n’annule pas le SQL** — filet = GUCs Postgres.
+- **`transaction_timeout` PG17+** (#96 / kit-proposal 022) : migration forward-only `0011_kit_transaction_timeout` (`app`/`auth_svc` 28s, `worker` 298s) + miroir sur login disposable `kit_*` au bootstrap ; préflight `server_version_num` avec message kit explicite si &lt; 17 ; **Postgres 17+ obligatoire** — ADR-0004.
 - **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` (helper partagé) ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps). **Call site template** : `/login` et `/login/two-factor` décident côté serveur (form / 2FA / `/demo`) — le proxy **ne** redirige **plus** ces pages sur cookie seul (F-01).
 - **`auth.totpIssuer`** (#89 / kit-proposal 015) : configurable via `kit.config` / `AuthKitConfig` (défaut `"phardev"`) ; branché sur `twoFactor({ issuer })` ; validé non-vide au boot.
 - **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel via `register()` sans `configureAppRoles` / `bootWebAppRoles` dans le test. Contrat documenté dans AGENTS-core. Un second appel (local + kit) n’élève pas : écrasement idempotent.
@@ -33,9 +35,17 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 1. **Si votre projet a déjà ajouté `configureAppRoles` / un helper équivalent au boot web** : retirez cet appel local après la mise à jour pour éviter un double appel. Le template le fait désormais dans `instrumentation`. Un double appel ne plante pas (écrasement), mais un seul chemin de boot reste plus clair.
 2. **Rendu Copier / `copier update` sur un `instrumentation.ts` déjà patché** : vérifié lors de la mise à jour réelle du projet sur rc.8 (pas dans `ci:local` kit avec generate sauté).
 
+#### Migration projets existants (lot D — timeouts / PG17)
+
+1. **Postgres 17+** requis (image disposable déjà `17.7`). Préflight `server_version_num` : message kit « PostgreSQL 17 ou plus est requis (version détectée : X) » ; un cluster &lt; 17 échoue aussi sur `ALTER ROLE … transaction_timeout`.
+2. **`db:migrate`** applique **`0011_kit_transaction_timeout`**. Les migrations projet suivantes commencent **après** `0011` (ex. `0012_…`). Si le projet a déjà posé des `transaction_timeout` locaux, aligner ou retirer le doublon.
+3. **`kit.config`** : ajouter le bloc `timeouts` (`actionMs` / `apiRouteMs` / `transaction`) — baisser un seuil = affaiblir un garde-fou.
+4. **Enveloppes projet** `wrapActionTimeout` / `TimeoutError` locales : retirer après update — le moteur kit couvre `.run`.
+5. **Login roles infra** (`kit_*` hors disposable) : `ALTER ROLE … SET transaction_timeout` comme le bootstrap db-test (carriers seuls ne suffisent pas à la connexion).
+
 #### Migration projets existants (lot C — lockout / totpIssuer / needsTwoFactorScreen)
 
-1. **`db:migrate`** applique **`0010_kit_login_lockout_fingerprint`** (recréée `auth.login_lockout` sans e-mail — lignes éphemères perdues, OK). Les migrations projet restantes doivent commencer **après** `0010` (ex. `0011_…`).
+1. **`db:migrate`** applique **`0010_kit_login_lockout_fingerprint`** (recréée `auth.login_lockout` sans e-mail — lignes éphemères perdues, OK). Les migrations projet restantes doivent commencer **après** `0010` (ex. `0011_…`) — puis `0011_kit_transaction_timeout` (lot D) pousse le plancher à `0012_…`.
 2. **`kit.config` auth** : ajouter `totpIssuer: "<nom produit>"` sous `auth` ; brancher `createAppAuth({ kit: kitConfig.auth })` si ce n’est pas déjà le cas (web + api).
 3. **Soft-auth 2FA** : `/login` et `/login/two-factor` routent via `needsTwoFactorScreen` + `getVerifiedSession` (serveur). Retirer tout bounce proxy « cookie → /demo » sur ces pages.
 4. **Purge** (optionnel) : planifier `purgeStaleLoginLockouts` (worker / cron) — TTL / rétention = `lockoutDurationSeconds` (ADR-0006).

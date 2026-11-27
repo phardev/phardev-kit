@@ -8,8 +8,14 @@ import { join } from "node:path";
 import postgres from "postgres";
 import { resolveMigrationsDir } from "./env.mjs";
 import { syncJournalFromSqlFiles } from "./journal.mjs";
+import { assertPostgres17OrThrow } from "./postgres-version.mjs";
 
 export { resolveMigrationsDir };
+export {
+  assertPostgres17OrThrow,
+  formatPostgresVersionRequiredMessage,
+  PostgresVersionError,
+} from "./postgres-version.mjs";
 
 /**
  * Kit bootstrap tags (0000–0008 + NNNN_kit_*) — never re-apply on a DB that
@@ -142,6 +148,7 @@ $g$;
  * @param {string} [migrationsDir]
  */
 export async function applyJournalMigrations(sql, migrationsDir = resolveMigrationsDir()) {
+  await assertPostgres17OrThrow(sql);
   const journal = syncJournalFromSqlFiles(migrationsDir);
   await ensureDrizzleMigrationsTable(sql);
   await assertKitBaselineOrThrow(sql, journal, migrationsDir);

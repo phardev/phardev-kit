@@ -126,6 +126,18 @@ export function ensureTemplateKitConfig() {
     `/** Dogfood only — Copier renders kit.config.ts.jinja in real projects. */
 export const kitConfig = {
   appRoles: ["member", "admin"] as readonly string[],
+  auth: {
+    totpIssuer: "phardev",
+  },
+  timeouts: {
+    actionMs: 30_000,
+    apiRouteMs: 30_000,
+    transaction: {
+      app: "28s",
+      auth_svc: "28s",
+      worker: "298s",
+    },
+  },
   ui: { activeTheme: "default" },
 };
 `,

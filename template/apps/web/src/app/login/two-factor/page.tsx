@@ -1,6 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAuth } from "../../../server/auth.ts";
+import {
+  loadNeedsTwoFactorScreen,
+  loadVerifiedSession,
+} from "../../../server/auth.ts";
 import { resolveTwoFactorDestination } from "../../../server/login-soft-auth.ts";
 
 /**
@@ -9,11 +12,10 @@ import { resolveTwoFactorDestination } from "../../../server/login-soft-auth.ts"
  */
 export default async function TwoFactorPage() {
   const h = await headers();
-  const auth = getAuth();
   const dest = await resolveTwoFactorDestination(
     {
-      needsTwoFactorScreen: (hdrs) => auth.needsTwoFactorScreen(hdrs),
-      getVerifiedSession: (hdrs) => auth.getVerifiedSession(hdrs),
+      needsTwoFactorScreen: () => loadNeedsTwoFactorScreen(),
+      getVerifiedSession: () => loadVerifiedSession(),
     },
     h,
   );

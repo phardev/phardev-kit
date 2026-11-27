@@ -8,6 +8,7 @@ import { createBodyLimitMiddleware } from "./middleware/body-limit.ts";
 import { createCorsMiddleware } from "./middleware/cors.ts";
 import { neutralErrorHandler } from "./middleware/errors.ts";
 import { createRateLimitMiddleware } from "./middleware/rate-limit.ts";
+import { createRequestTimeoutMiddleware } from "./middleware/request-timeout.ts";
 import { securityHeaders } from "./middleware/security-headers.ts";
 import { mountWebhookRoute } from "./routes/webhooks.ts";
 
@@ -30,7 +31,10 @@ export function createApiApp(
   // Auth/core expect ProcessEnv (string values); ApiEnv has coerced numbers.
   const processEnv = process.env;
   const auth = createAppAuth({ env: processEnv, kit: kitConfig.auth });
-  const core = createProjectCore({ env: processEnv });
+  const core = createProjectCore({
+    env: processEnv,
+    limits: { actionTimeoutMs: kitConfig.timeouts.actionMs },
+  });
   const ownsIngest = options.ingest === undefined && !!env.INGEST_DATABASE_URL;
   const ingest =
     options.ingest ??
@@ -51,6 +55,7 @@ export function createApiApp(
       windowMs: env.API_RATE_LIMIT_WINDOW_MS,
     }),
   );
+  app.use("*", createRequestTimeoutMiddleware(kitConfig.timeouts.apiRouteMs));
   app.onError(neutralErrorHandler);
 
   app.get("/health", async (c) => {

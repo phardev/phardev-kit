@@ -5,12 +5,16 @@
 export { bootAppRoles } from "./engine/boot-app-roles.ts";
 export type { CoreApi, CreateCoreOptions } from "./engine/core-api.ts";
 export { createCore } from "./engine/create-core.ts";
+export { DEFAULT_ACTION_TIMEOUT_MS } from "./engine/action-timeout.ts";
 export {
   ForbiddenError,
+  isTimeoutError,
   NotFoundError,
+  TimeoutError,
   ValidationError,
 } from "./engine/errors.ts";
 export { DEFAULT_MAX_INPUT_BYTES } from "./engine/input-size.ts";
+export { raceWithTimeout } from "./engine/race-with-timeout.ts";
 export type {
   MatrixExpectation,
   MatrixVerdict,

@@ -82,6 +82,22 @@ export const kitConfig = {
   },
 
   /**
+   * Timeouts (N-03 / #94 / #96). Baisser un seuil = affaiblir un garde-fou.
+   * actionMs / apiRouteMs : enveloppe JS (TimeoutError) — n’annule pas le SQL.
+   * transaction.* : ALTER ROLE transaction_timeout (PG17+ obligatoire) — abort réel.
+   * Marge typique : transaction = actionMs − 2s (ex. 28s sous 30s).
+   */
+  timeouts: {
+    actionMs: 30_000,
+    apiRouteMs: 30_000,
+    transaction: {
+      app: "28s",
+      auth_svc: "28s",
+      worker: "298s",
+    },
+  },
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */

@@ -40,3 +40,4 @@ F-01, A01-2021-01 (audit externe B).
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-26** — `limits.actionTimeoutMs` + `TimeoutError` natifs sur `defineAction` / `definePublicAction` (#94 / kit-proposal 020) ; filet SQL = `transaction_timeout` PG17+ (#96), pas le `Promise.race` (demande explicite de Victor).

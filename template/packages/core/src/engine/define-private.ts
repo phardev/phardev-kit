@@ -1,5 +1,6 @@
 import type { AuditWriter, KeyProvider, Sql } from "@repo/db";
 import type { z } from "zod";
+import { raceWithTimeout } from "./race-with-timeout.ts";
 import type { ReadyGate } from "./ready-gate.ts";
 import type { ActionRegistry } from "./registry.ts";
 import { runPrivateAction } from "./run-private.ts";
@@ -28,7 +29,7 @@ type PrivateDeps = {
   db: Sql;
   permissions: Record<string, readonly string[]>;
   publicActionNames: readonly string[];
-  limits: Required<Pick<CoreLimits, "maxInputBytes">>;
+  limits: Required<Pick<CoreLimits, "maxInputBytes" | "actionTimeoutMs">>;
   registry: ActionRegistry;
   ready: ReadyGate;
   audit: AuditWriter;
@@ -57,7 +58,10 @@ export function registerPrivateAction<
     permission: opts.permission,
     kind: "private",
     run: (rawInput, session) =>
-      runPrivateAction(deps, opts, rawInput, session),
+      raceWithTimeout(
+        runPrivateAction(deps, opts, rawInput, session),
+        deps.limits.actionTimeoutMs,
+      ),
   };
 
   deps.registry.privateActions.set(opts.name, action);

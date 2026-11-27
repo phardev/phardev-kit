@@ -1,6 +1,6 @@
 /**
  * Drizzle journal helpers — additive sync from migrations/*.sql (KIT-007).
- * Never drops existing entries (ApoTrade 0009+ safe on copier update).
+ * Never drops existing entries (project 0009+ safe on copier update).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
