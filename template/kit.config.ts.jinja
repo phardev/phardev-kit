@@ -98,11 +98,13 @@ export const kitConfig = {
   },
 
   /**
-   * Playwright e2e (ADR-0015 / #83). Défaut true — job CI `e2e-smoke` toujours
-   * présent (check requis). false → sortie explicite 0 sans lancer Playwright.
+   * Playwright e2e (ADR-0015 / #83). Défaut false — pas de navigateur en local.
+   * true → smoke CI / `test:e2e*` ; job `e2e-smoke` toujours présent (check requis)
+   * avec sortie explicite 0 si false. Le `ci:local` kit ne lance jamais
+   * `test:ui:browser` (Playwright), même si enabled=true.
    */
   e2e: {
-    enabled: true,
+    enabled: false,
   },
 
   /**

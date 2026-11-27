@@ -8,8 +8,8 @@ import {
   parseE2eEnabledFromSource,
 } from "../../template/.kit/scripts/e2e/resolve-enabled.mjs";
 
-test("parseE2eEnabledFromSource defaults true when e2e block absent", () => {
-  assert.equal(parseE2eEnabledFromSource("export const kitConfig = {};"), true);
+test("parseE2eEnabledFromSource defaults false when e2e block absent", () => {
+  assert.equal(parseE2eEnabledFromSource("export const kitConfig = {};"), false);
 });
 
 test("parseE2eEnabledFromSource reads enabled true/false", () => {

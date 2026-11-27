@@ -1,5 +1,5 @@
 /**
- * Lit `kitConfig.e2e.enabled` (défaut true). CLI : écrit `enabled=true|false`
+ * Lit `kitConfig.e2e.enabled` (défaut false). CLI : écrit `enabled=true|false`
  * pour `$GITHUB_OUTPUT` (job e2e-smoke — check requis, jamais skip silencieux).
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -14,9 +14,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  */
 export function parseE2eEnabledFromSource(src) {
   const block = src.match(/e2e\s*:\s*\{([\s\S]*?)\}/);
-  if (!block) return true;
+  if (!block) return false;
   const m = block[1].match(/\benabled\s*:\s*(true|false)\b/);
-  if (!m) return true;
+  if (!m) return false;
   return m[1] === "true";
 }
 
@@ -37,10 +37,9 @@ export async function isE2eEnabled(projectRoot) {
     }
     const mod = await import(pathToFileURL(path).href);
     const cfg = mod.kitConfig ?? mod.default;
-    if (cfg?.e2e?.enabled === false) return false;
-    return true;
+    return cfg?.e2e?.enabled === true;
   }
-  return true;
+  return false;
 }
 
 const isMain =

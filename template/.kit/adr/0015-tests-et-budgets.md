@@ -54,7 +54,7 @@ BE-19, BE-21 (0 % de tests, CI sans tests).
 
 ## Historique
 
-- **2026-11-27** — Lot E : `kitConfig.e2e.enabled` (défaut `true`) ; scripts `test:e2e*` via `run-if-enabled.mjs` ; job CI `e2e-smoke` toujours présent (check requis) avec sortie explicite 0 si `false` — jamais de skip silencieux du job. Kit `ci:local` : tests UI unitaires (`test:ui`) toujours ; Playwright UI (`test:ui:browser`) seulement si `e2e.enabled`. (#83 / 005)
+- **2026-11-27** — Lot E : `kitConfig.e2e.enabled` (défaut **`false`**) ; scripts `test:e2e*` via `run-if-enabled.mjs` ; job CI `e2e-smoke` toujours présent (check requis) avec sortie explicite 0 si `false`. Kit `ci:local` : tests UI unitaires (`test:ui`) si UI touchée ; **jamais** Playwright (`test:ui:browser`) sur la machine kit. (#83 / 005)
 - **2026-11-20** — Gate PR locale `pnpm ci:local` (template + kit) : miroir des contrôles ci.yml utiles, rapport Markdown collé dans la PR ; Victor ne merge que si vert sur le dernier commit ; un agent à la fois. Remplace le pré-push « lint+typecheck+tests touchés » comme preuve de merge sans GitHub Actions payant. (demande Victor)
 - **2026-11-18** — Récolte kit : local = lint + typecheck + tests packages touchés (≤ 2 workers) ; suite complète / generate / Next / e2e = CI seulement ; pas deux agents en parallèle sur les tests ; `generate-local` local seulement pour debug CI template. (demande Victor)
 - **2026-11-16** — Clarification : isolation par clone TEMPLATE par fichier (pas de transaction annulée — audit 4d hors txn) ; seed `dbTest.modelSeed` ; Playwright port 3100 / `reuseExistingServer: false`.

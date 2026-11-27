@@ -1,5 +1,5 @@
 /**
- * #83 — e2e.enabled=false → touching UI must not schedule Playwright in ci:local.
+ * #83 — kit ci:local never runs Playwright; selection plan still lists browser when enabled.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   KIT_TEST_SCRIPTS_NEEDING_DB,
+  kitCiLocalTestScriptsForPaths,
   kitTestScriptsForPaths,
 } from "../../scripts/ci-local-zones.mjs";
 import { resolveTestPatterns } from "../../scripts/kit-test-files.mjs";
@@ -15,27 +16,29 @@ import { resolveTestPatterns } from "../../scripts/kit-test-files.mjs";
 const repoRoot = join(fileURLToPath(new URL("../..", import.meta.url)));
 const uiUnitDir = join(repoRoot, "tests/ui");
 const uiBrowserDir = join(repoRoot, "tests/ui/browser");
+const uiPaths = ["template/packages/ui/src/button.tsx"];
 
-test("e2e.enabled=false + template/packages/ui → test:ui only (no Playwright)", () => {
-  const scripts = kitTestScriptsForPaths(
-    ["template/packages/ui/src/button.tsx"],
-    { e2eEnabled: false },
-  );
-  assert.deepEqual(scripts, ["test:ui"]);
-  assert.equal(scripts.includes("test:ui:browser"), false);
-  assert.equal(
-    KIT_TEST_SCRIPTS_NEEDING_DB.includes("test:ui"),
-    false,
-    "unit UI must not pull disposable DB / browser stack",
+test("e2e.enabled=false + UI → plan and ci:local = test:ui only", () => {
+  const plan = kitTestScriptsForPaths(uiPaths, { e2eEnabled: false });
+  const run = kitCiLocalTestScriptsForPaths(uiPaths, { e2eEnabled: false });
+  assert.deepEqual(plan, ["test:ui"]);
+  assert.deepEqual(run, ["test:ui"]);
+  assert.equal(KIT_TEST_SCRIPTS_NEEDING_DB.includes("test:ui"), false);
+});
+
+test("e2e.enabled=true + UI → plan lists test:ui:browser (selection only, no launch)", () => {
+  const plan = kitTestScriptsForPaths(uiPaths, { e2eEnabled: true });
+  assert.deepEqual(plan, ["test:ui", "test:ui:browser"]);
+  assert.ok(
+    plan.includes("test:ui:browser"),
+    "true mode must still schedule browser in the plan",
   );
 });
 
-test("e2e.enabled=true + template/packages/ui → unit + browser (rc.7)", () => {
-  const scripts = kitTestScriptsForPaths(
-    ["template/packages/ui/src/button.tsx"],
-    { e2eEnabled: true },
-  );
-  assert.deepEqual(scripts, ["test:ui", "test:ui:browser"]);
+test("kit ci:local never executes test:ui:browser even when e2e.enabled=true", () => {
+  const run = kitCiLocalTestScriptsForPaths(uiPaths, { e2eEnabled: true });
+  assert.deepEqual(run, ["test:ui"]);
+  assert.equal(run.includes("test:ui:browser"), false);
 });
 
 test("tests/ui unit files do not import playwright; browser/ does", () => {

@@ -26,7 +26,7 @@ import { computeRisk } from "../template/.kit/scripts/ci/risk.mjs";
 import { parseE2eEnabledFromSource } from "../template/.kit/scripts/e2e/resolve-enabled.mjs";
 import {
   KIT_TEST_SCRIPTS_NEEDING_DB,
-  kitTestScriptsForPaths,
+  kitCiLocalTestScriptsForPaths,
 } from "./ci-local-zones.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,7 +69,8 @@ runStep("typecheck", () => pnpm(["typecheck"]));
 runStep("check:kit-lock", () => pnpm(["check:kit-lock"]));
 
 const e2eEnabled = resolveKitRepoE2eEnabled();
-const testScripts = kitTestScriptsForPaths(changedPaths, { e2eEnabled });
+// Never run Playwright on the kit machine — strip test:ui:browser even if plan lists it.
+const testScripts = kitCiLocalTestScriptsForPaths(changedPaths, { e2eEnabled });
 runStep("tests (zones touchées)", () => {
   if (testScripts.length === 0) {
     return {
@@ -78,7 +79,6 @@ runStep("tests (zones touchées)", () => {
       detail: "aucune zone de tests touchée",
     };
   }
-  // test:ui:browser (Playwright) needs disposable DB; unit test:ui does not (#83).
   const needsDb = testScripts.some((s) =>
     KIT_TEST_SCRIPTS_NEEDING_DB.includes(s),
   );
@@ -252,7 +252,7 @@ function pnpm(args, env = {}) {
 /** kitConfig.e2e.enabled from template jinja (kit repo has no rendered kit.config). */
 function resolveKitRepoE2eEnabled() {
   const jinja = join(repoRoot, "template/kit.config.ts.jinja");
-  if (!existsSync(jinja)) return true;
+  if (!existsSync(jinja)) return false;
   return parseE2eEnabledFromSource(readFileSync(jinja, "utf8"));
 }
 
