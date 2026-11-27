@@ -11,7 +11,7 @@
  * Env : CI_LOCAL_BASE, CI_LOCAL_REPORT, CI_LOCAL_SKIP_GENERATE=1
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,11 @@ import {
   kitNeedsGenerate,
 } from "../template/.kit/scripts/ci/ci-local-report.mjs";
 import { computeRisk } from "../template/.kit/scripts/ci/risk.mjs";
+import { parseE2eEnabledFromSource } from "../template/.kit/scripts/e2e/resolve-enabled.mjs";
+import {
+  KIT_TEST_SCRIPTS_NEEDING_DB,
+  kitCiLocalTestScriptsForPaths,
+} from "./ci-local-zones.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(repoRoot);
@@ -63,7 +68,9 @@ runStep("lint", () => pnpm(["lint"]));
 runStep("typecheck", () => pnpm(["typecheck"]));
 runStep("check:kit-lock", () => pnpm(["check:kit-lock"]));
 
-const testScripts = kitTestScriptsForPaths(changedPaths);
+const e2eEnabled = resolveKitRepoE2eEnabled();
+// Never run Playwright on the kit machine — strip test:ui:browser even if plan lists it.
+const testScripts = kitCiLocalTestScriptsForPaths(changedPaths, { e2eEnabled });
 runStep("tests (zones touchées)", () => {
   if (testScripts.length === 0) {
     return {
@@ -72,17 +79,8 @@ runStep("tests (zones touchées)", () => {
       detail: "aucune zone de tests touchée",
     };
   }
-  // test:ui includes ui-lab browser/screens (next-dev) → disposable DB (KIT-0015).
   const needsDb = testScripts.some((s) =>
-    [
-      "test:db",
-      "test:core",
-      "test:auth",
-      "test:web",
-      "test:api",
-      "test:worker",
-      "test:ui",
-    ].includes(s),
+    KIT_TEST_SCRIPTS_NEEDING_DB.includes(s),
   );
   if (needsDb) {
     const up = pnpm(["db:test:up"]);
@@ -251,62 +249,11 @@ function pnpm(args, env = {}) {
   };
 }
 
-/**
- * Map changed paths → pnpm test:* scripts (zones kit).
- * @param {string[]} paths
- * @returns {string[]}
- */
-function kitTestScriptsForPaths(paths) {
-  /** @type {Set<string>} */
-  const scripts = new Set();
-  for (const p of paths) {
-    const n = p.replace(/\\/g, "/");
-    if (
-      n.startsWith("tests/db/") ||
-      n.startsWith("template/packages/db/") ||
-      n.includes("/crypto/")
-    ) {
-      scripts.add("test:db");
-    }
-    if (n.startsWith("tests/auth/") || n.startsWith("template/packages/auth/")) {
-      scripts.add("test:auth");
-    }
-    if (
-      n.startsWith("tests/core/") ||
-      n.startsWith("template/packages/core/")
-    ) {
-      scripts.add("test:core");
-    }
-    if (
-      n.startsWith("tests/api/") ||
-      n.startsWith("template/apps/api/")
-    ) {
-      scripts.add("test:api");
-    }
-    if (
-      n.startsWith("tests/web/") ||
-      n.startsWith("template/apps/web/")
-    ) {
-      scripts.add("test:web");
-    }
-    if (
-      n.startsWith("tests/worker/") ||
-      n.startsWith("template/apps/worker/")
-    ) {
-      scripts.add("test:worker");
-    }
-    if (n.startsWith("tests/ui/") || n.startsWith("template/packages/ui/")) {
-      scripts.add("test:ui");
-    }
-    if (
-      n.startsWith("tests/ci/") ||
-      n.startsWith("template/.kit/scripts/ci/") ||
-      n.startsWith("scripts/ci-local")
-    ) {
-      scripts.add("test:ci");
-    }
-  }
-  return [...scripts].toSorted();
+/** kitConfig.e2e.enabled from template jinja (kit repo has no rendered kit.config). */
+function resolveKitRepoE2eEnabled() {
+  const jinja = join(repoRoot, "template/kit.config.ts.jinja");
+  if (!existsSync(jinja)) return false;
+  return parseE2eEnabledFromSource(readFileSync(jinja, "utf8"));
 }
 
 /** Une combinaison : web+api+worker / hosting=phardev — puis ci:local projet. */

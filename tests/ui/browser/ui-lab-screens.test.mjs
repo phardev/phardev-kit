@@ -13,8 +13,8 @@ import {
   closeDbHelpers,
   resolveTestPassword,
   syncLoginPasswords,
-} from "../helpers/db-test.mjs";
-import { startWebDevServer } from "../helpers/web-server.mjs";
+} from "../../helpers/db-test.mjs";
+import { startWebDevServer } from "../../helpers/web-server.mjs";
 
 resolveTestPassword();
 

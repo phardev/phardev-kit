@@ -98,6 +98,16 @@ export const kitConfig = {
   },
 
   /**
+   * Playwright e2e (ADR-0015 / #83). Défaut false — pas de navigateur en local.
+   * true → smoke CI / `test:e2e*` ; job `e2e-smoke` toujours présent (check requis)
+   * avec sortie explicite 0 si false. Le `ci:local` kit ne lance jamais
+   * `test:ui:browser` (Playwright), même si enabled=true.
+   */
+  e2e: {
+    enabled: false,
+  },
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */

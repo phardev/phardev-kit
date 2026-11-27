@@ -638,6 +638,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/db/src/rgpd/personal-columns.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/db/src/rls.ts": [
       "exports",
       "types",
