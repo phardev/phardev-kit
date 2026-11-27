@@ -53,7 +53,7 @@ ci-dessus sont sous préfixe kit et figurent dans
 | Ajouter `packages/core/src/project/create-invoice.ts` | OK |
 | Ajouter `packages/integrations/src/adapters/stripe/client.ts` | OK |
 | Ajouter `packages/ui/src/project/InvoiceBadge.tsx` | OK |
-| Ajouter `packages/ui/src/project/apotrade-theme.ts` + `ui.activeTheme: "apotrade"` | OK (sans kit-proposal) |
+| Ajouter `packages/ui/src/project/projet-pilote-theme.ts` + `ui.activeTheme: "projet-pilote"` | OK (sans kit-proposal) |
 | Modifier `packages/ui/src/tokens/themes/default.ts` (lock) | Échec → kit-proposal |
 | Modifier un fichier listé dans `kit.lock` | Échec → kit-proposal |
 | Ajouter `packages/auth/src/orphan.ts` | Échec → kit-proposal |

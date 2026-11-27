@@ -1,12 +1,16 @@
 export {
+  ADMIN_APP_ROLE,
+  assertAdminRoleSession,
   assertTenantContext,
   assertTenantSession,
   createDb,
   TenantContextError,
+  withAdminRole,
   withTenant,
   withTenantFromSession,
 } from "./client.ts";
 export type {
+  AdminRoleSessionFields,
   CreateDbOptions,
   Sql,
   TenantSessionFields,

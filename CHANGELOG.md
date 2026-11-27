@@ -11,6 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`withAdminRole`** (#91 / kit-proposal 017) : seul chemin kit qui pose `app.role=admin` (+ `app.org_id` / `app.user_id` depuis les champs session). `withTenant` / `withTenantFromSession` **refusent** `role === "admin"` avant toute requête. `runPrivateAction` route les sessions `admin` via `withAdminRole`.
 - **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64, **sans doublons**) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
 - **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut **`false`** (pas de navigateur en local) ; `true` → scripts `test:e2e*` / smoke CI. Job `e2e-smoke` toujours présent (check requis, exit 0 explicite si false). Kit `ci:local` : lance `test:ui` (unit) si UI touchée ; **ne lance jamais** `test:ui:browser` (Playwright), même si `enabled=true`.
 - **`rgpdPersonalColumnsFromTables`** (#84) : liste `personnel` + `sensible` pour export RGPD et suppression de compte (ADR-0008) — `auth.session.ip_address` / `user_agent` inclus.
@@ -33,6 +34,19 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - **`db:migrate` forward kit** : le garde-fou baseline ne bloque plus les nouvelles migrations `NNNN_kit_*` lorsque des hash kit sont déjà présents (refus seulement si schéma kit sans aucun hash).
 - **`check-reference`** (#93 / kit-proposal 019) : ignore `.next`, `.next-web`, `dist`, `.turbo`, `node_modules`, `.git` (plus de faux positif Turbopack après build local).
+
+#### Migration projets existants (017 — withAdminRole / refus admin)
+
+Le schéma du **projet pilote** (`withAdminRead` → `withTenant(..., "admin")` puis `set_config('app.user_id')` / `app.admin_read`) **casse** si l’on refuse `admin` dans `withTenant` sans helper de remplacement. Après update kit :
+
+1. **Fichier** `packages/core/src/project/with-admin-read.ts` : remplacer  
+   `withTenant(sql, session.orgId, "admin", async (tx) => { … })`  
+   par  
+   `withAdminRole(sql, { orgId: session.orgId, userId: session.userId }, async (tx) => { … })`  
+   (import `withAdminRole` depuis `@repo/db`).
+2. **Dans le même callback** : retirer le `set_config('app.user_id', …)` redondant (`withAdminRole` le pose déjà). Garder `app.admin_read` / `app.admin_read_resources` + `audit_log` dans la même tx.
+3. **Garde CI projet** (`admin-read-guard-scan.ts`) : retirer `withTenant(..., "admin")` de l’allowlist utile ; **ajouter** le fichier kit qui implémente `withAdminRole` (ex. `packages/db/src/client.ts`) à `ALLOWED_TS` pour que le scan `set_config('app.role','admin')` ne échoue pas.
+4. **Actions `defineAction` admin** : aucun changement projet si vous utilisez le `runPrivateAction` kit — il appelle déjà `withAdminRole` quand `session.role === "admin"` (ex. journal d’audit via `ctx.tx`).
 
 #### Migration projets existants (lot E — audit meta / IP personnel / e2e)
 
@@ -79,7 +93,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
-#### Migration projets existants (ex. apothical-trade-v2)
+#### Migration projets existants (ex. projet pilote)
 
 1. **Journal** : ne pas écraser `packages/db/migrations/meta/_journal.json` au copier update s’il contient déjà `0009_+`. Après update, lancer une fois `pnpm db:migrate` (ou `db:test:up`) — `syncJournalFromSqlFiles` **ajoute** les tags kit `0000`–`0008` manquants sans supprimer les entrées projet.
 2. **DB déjà migrée à la main** : les hash déjà présents dans `drizzle.__drizzle_migrations` sont sautés. Si le schéma kit est déjà présent (`auth.organization`) mais sans hash kit → `db:migrate` **refuse** (aucune migration appliquée) et renvoie la procédure : baseline les hash `0000`–`0008` (INSERT sans rejouer) ou recrée le disposable (`db:test:down` / `up`).

@@ -1,10 +1,13 @@
 import {
+  ADMIN_APP_ROLE,
   createSensitiveCrypto,
   createSensitiveReadCollector,
+  withAdminRole,
   withTenantFromSession,
   type AuditWriter,
   type KeyProvider,
   type Sql,
+  type TransactionSql,
 } from "@repo/db";
 import type { z } from "zod";
 import {
@@ -76,7 +79,7 @@ export async function runPrivateAction<
   });
 
   try {
-    const out = await withTenantFromSession(deps.db, session, async (tx) => {
+    const runInTenant = async (tx: TransactionSql) => {
       const ctx: ActionContext<TRole> = {
         actor: {
           userId: session.userId,
@@ -90,7 +93,16 @@ export async function runPrivateAction<
           enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
       };
       return parseOutput(opts.output, await opts.handler(input, ctx));
-    });
+    };
+    // Reserved role: only withAdminRole may bind app.role=admin (#91 / 017).
+    const out =
+      session.role === ADMIN_APP_ROLE
+        ? await withAdminRole(
+            deps.db,
+            { orgId: session.orgId, userId: session.userId },
+            runInTenant,
+          )
+        : await withTenantFromSession(deps.db, session, runInTenant);
     await writeActionAudit(
       deps.audit,
       auditEntry(base, "allowed", sensitiveMeta(sensitiveReads.drain())),
