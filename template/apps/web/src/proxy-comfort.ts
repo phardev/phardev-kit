@@ -1,7 +1,11 @@
 import { hasSessionCookie } from "@repo/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import { comfortRedirectsEnabled } from "./env.ts";
-import { shouldComfortRedirectProtectedToLogin } from "./proxy-comfort-policy.ts";
+import {
+  isSoftAuthLoginPath,
+  shouldComfortRedirectLoginToDemo,
+  shouldComfortRedirectProtectedToLogin,
+} from "./proxy-comfort-policy.ts";
 
 /** Absolute URL from WEB_APP_URL (Better Auth base) when set. */
 function absolutePath(path: string, request: NextRequest): URL {
@@ -24,6 +28,17 @@ export function comfortRedirect(
 
   const path = request.nextUrl.pathname;
   const hasCookie = hasSessionCookie(request);
+
+  // Soft-auth login paths: policy is permanently off (always false).
+  if (isSoftAuthLoginPath(path)) {
+    if (shouldComfortRedirectLoginToDemo(path, hasCookie)) {
+      const demo = absolutePath("/demo", request);
+      const redirect = NextResponse.redirect(demo);
+      redirect.headers.set("Content-Security-Policy", csp);
+      return redirect;
+    }
+    return null;
+  }
 
   if (shouldComfortRedirectProtectedToLogin(path, hasCookie)) {
     const login = absolutePath("/login", request);

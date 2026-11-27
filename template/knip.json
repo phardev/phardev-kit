@@ -224,6 +224,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/core/src/engine/action-timeout.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/core/src/engine/boot-app-roles.ts": [
       "exports",
       "types",
@@ -303,6 +309,12 @@
       "nsTypes"
     ],
     "packages/core/src/engine/permissions.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/race-with-timeout.ts": [
       "exports",
       "types",
       "nsExports",

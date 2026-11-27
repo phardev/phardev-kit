@@ -6,6 +6,7 @@ import {
   type Sql,
 } from "@repo/db";
 import { createCore } from "../engine/create-core.ts";
+import type { CoreLimits } from "../engine/types.ts";
 import { defineDemoPing, type DemoPingAction } from "./demo-ping.ts";
 import { defineHealth, type HealthAction } from "./health.ts";
 import { keyProviderFromProjectEnv, loadProjectEnv } from "./env.ts";
@@ -20,6 +21,8 @@ export type CreateProjectCoreOptions = {
   db?: Sql;
   audit?: AuditWriter;
   keyProvider?: KeyProvider;
+  /** Override createCore limits (ex. kitConfig.timeouts.actionMs). */
+  limits?: CoreLimits;
 };
 
 export type ProjectCoreFacade = {
@@ -49,6 +52,7 @@ export function createProjectCore(
     publicActions: PROJECT_PUBLIC_ACTIONS,
     audit,
     keyProvider,
+    ...(opts.limits ? { limits: opts.limits } : {}),
   });
 
   return {

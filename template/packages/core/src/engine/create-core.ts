@@ -1,4 +1,5 @@
 import { configureAppRoles } from "@repo/db";
+import { DEFAULT_ACTION_TIMEOUT_MS } from "./action-timeout.ts";
 import type { CoreApi, CreateCoreOptions } from "./core-api.ts";
 import { registerPrivateAction } from "./define-private.ts";
 import { registerPublicAction } from "./define-public.ts";
@@ -31,11 +32,13 @@ export function createCore<
   configureAppRoles(opts.roles);
   const registry = createRegistry();
   const maxInputBytes = opts.limits?.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
+  const actionTimeoutMs =
+    opts.limits?.actionTimeoutMs ?? DEFAULT_ACTION_TIMEOUT_MS;
   const defaultPageSize = opts.limits?.defaultPageSize ?? DEFAULT_PAGE_SIZE;
   const maxPageSize = opts.limits?.maxPageSize ?? MAX_PAGE_SIZE;
   const publicNames = opts.publicActions as readonly string[];
   const permTable = opts.permissions as Record<string, readonly string[]>;
-  const limits = { maxInputBytes };
+  const limits = { maxInputBytes, actionTimeoutMs };
   const ready = createReadyGate(() =>
     assertReady({ registry, publicActionNames: publicNames }),
   );

@@ -1,7 +1,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAuth } from "../../server/auth.ts";
+import {
+  loadNeedsTwoFactorScreen,
+  loadVerifiedSession,
+} from "../../server/auth.ts";
 import { resolveLoginDestination } from "../../server/login-soft-auth.ts";
+import { LoginForm } from "./login-form.tsx";
 
 /**
  * Public login — soft-auth routing via façade (#90).
@@ -10,11 +14,10 @@ import { resolveLoginDestination } from "../../server/login-soft-auth.ts";
  */
 export default async function LoginPage() {
   const h = await headers();
-  const auth = getAuth();
   const dest = await resolveLoginDestination(
     {
-      needsTwoFactorScreen: (hdrs) => auth.needsTwoFactorScreen(hdrs),
-      getVerifiedSession: (hdrs) => auth.getVerifiedSession(hdrs),
+      needsTwoFactorScreen: () => loadNeedsTwoFactorScreen(),
+      getVerifiedSession: () => loadVerifiedSession(),
     },
     h,
   );
@@ -25,6 +28,7 @@ export default async function LoginPage() {
     <main>
       <h1>Connexion</h1>
       <p>Page publique — Better Auth est monté sur /api/auth/*.</p>
+      <LoginForm />
     </main>
   );
 }

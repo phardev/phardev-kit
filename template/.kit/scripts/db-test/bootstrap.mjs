@@ -65,6 +65,13 @@ $do$;
 GRANT ${carrier} TO ${login};
 `);
   }
+  // Mirror carrier transaction_timeout onto kit_* login roles (#96 / N-03).
+  // Carriers are SET ROLE targets; login GUCs apply at connect.
+  await sql.unsafe(`
+ALTER ROLE kit_app SET transaction_timeout = '28s';
+ALTER ROLE kit_auth SET transaction_timeout = '28s';
+ALTER ROLE kit_worker SET transaction_timeout = '298s';
+`);
 }
 
 /**
