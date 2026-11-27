@@ -37,57 +37,16 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - **`db:migrate` forward kit** : le garde-fou baseline ne bloque plus les nouvelles migrations `NNNN_kit_*` lorsque des hash kit sont déjà présents (refus seulement si schéma kit sans aucun hash).
 - **`check-reference`** (#93 / kit-proposal 019) : ignore `.next`, `.next-web`, `dist`, `.turbo`, `node_modules`, `.git` (plus de faux positif Turbopack après build local).
 
-### Migration projets existants
+### Mise à jour depuis rc.7
 
-Ordre SQL kit : **`0009_kit_roles_idempotent`** → **`0010_kit_login_lockout_fingerprint`** → **`0011_kit_transaction_timeout`**. Les migrations projet suivantes démarrent **après `0011`** (ex. `0012_…`).
-
-#### 1. Lot B — CI / tokens / bootstrap (#86 / #88 / #93 / #95)
-
-1. **`next-env.d.ts`** : ajouter `apps/web/next-env.d.ts` au `.gitignore` projet, puis :
-   `git rm --cached apps/web/next-env.d.ts`
-   Next le régénère au prochain `next dev` / `build`.
-2. **Tokens (#88)** : après update, lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; Copier ne réécrase pas `tokens.css` / `generated-tokens.css` (`_skip_if_exists`). Retirer les contournements `*-vars.css` qui dupliquaient le thème.
-3. **Bootstrap (#86)** : `db:migrate` applique **`0009_kit_roles_idempotent`** (hash nouveau). Les rôles déjà présents → no-op. Les fichiers `0000` / `0001` / `0007` **ne changent pas**. Journal : `syncJournalFromSqlFiles` ajoute le tag sans toucher aux `0009_+` / `0010_+` projet.
-4. **`distDir` custom** (contournement 019) : revenir au `distDir` Next par défaut si le projet l’avait déplacé hors `apps/`.
-
-#### 2. Lot C — lockout / totpIssuer / needsTwoFactorScreen (#89 / #90 / #97)
-
-1. **`db:migrate`** applique **`0010_kit_login_lockout_fingerprint`** (recréée `auth.login_lockout` sans e-mail — lignes éphemères perdues, OK).
-2. **`kit.config` auth** : ajouter `totpIssuer: "<nom produit>"` sous `auth` ; brancher `createAppAuth({ kit: kitConfig.auth })` si ce n’est pas déjà le cas (web + api).
-3. **Soft-auth 2FA** : `/login` et `/login/two-factor` routent via `needsTwoFactorScreen` + `getVerifiedSession` (serveur). Retirer tout bounce proxy « cookie → /demo » sur ces pages.
-4. **Purge** (optionnel) : planifier `purgeStaleLoginLockouts` (worker / cron) — TTL / rétention = `lockoutDurationSeconds` (ADR-0006).
-
-#### 3. Lot D — timeouts / PG17 (#94 / #96)
-
-1. **Postgres 17+** requis (image disposable déjà `17.7`). Préflight `server_version_num` : message kit « PostgreSQL 17 ou plus est requis (version détectée : X) » ; un cluster &lt; 17 échoue aussi sur `ALTER ROLE … transaction_timeout`.
-2. **`db:migrate`** applique **`0011_kit_transaction_timeout`**. Si le projet a déjà posé des `transaction_timeout` locaux, aligner ou retirer le doublon.
-3. **`kit.config`** : ajouter le bloc `timeouts` (`actionMs` / `apiRouteMs` / `transaction`) — baisser un seuil = affaiblir un garde-fou.
-4. **Enveloppes projet** `wrapActionTimeout` / `TimeoutError` locales : retirer après update — le moteur kit couvre `.run`.
-5. **Login roles infra** (`kit_*` hors disposable) : `ALTER ROLE … SET transaction_timeout` comme le bootstrap db-test (carriers seuls ne suffisent pas à la connexion).
-
-#### 4. Boot appRoles (#98)
-
-1. **Si le projet a déjà ajouté `configureAppRoles` / un helper équivalent au boot web** : retirer cet appel local après update (un seul chemin de boot). Un double appel ne plante pas (écrasement), mais reste moins clair.
-2. **Copier / `copier update` sur un `instrumentation.ts` déjà patché** : vérifier le rendu réel sur le projet (pas seulement `ci:local` kit avec generate sauté).
-
-#### 5. Lot E — audit meta / IP personnel / e2e (#83 / #84 / #92)
-
-1. **`targetOrgIds`** : brancher les lectures admin cross-org via `createAuditWriter` / `parseAuditMeta({ targetOrgIds })` — retirer les `INSERT` directs hors allowlist. Les doublons d’UUID sont **refusés**.
-2. **IP / UA** : aucune migration SQL ; après update, `ip_address` / `user_agent` sont `personnel` → **redaction pino** et **inclusion export RGPD + suppression de compte** (`rgpdPersonalColumnsFromTables`). Si le projet avait forcé `personnel` localement, retirer le doublon.
-3. **`kit.config`** : ajouter `e2e: { enabled: false }` (défaut kit) ; passer à `true` seulement si vous voulez Playwright en CI / `test:e2e*`. Le job `e2e-smoke` reste (check requis). Le `ci:local` **kit** ne lance jamais de navigateur (`test:ui:browser` exclu).
-
-#### 6. withAdminRole / refus admin (#91 / 017)
-
-Le schéma du **projet pilote** (`withAdminRead` → `withTenant(..., "admin")` puis `set_config('app.user_id')` / `app.admin_read`) **casse** si l’on refuse `admin` dans `withTenant` sans helper de remplacement. Après update kit :
-
-1. **Fichier** `packages/core/src/project/with-admin-read.ts` : remplacer  
-   `withTenant(sql, session.orgId, "admin", async (tx) => { … })`  
-   par  
-   `withAdminRole(sql, session, async (tx) => { … })`  
-   où `session` est la **`VerifiedSession`** déjà vérifiée (import `withAdminRole` depuis `@repo/db`). **Ne pas** passer `{ orgId, userId }` en clair — le helper exige la session brandée et vérifie `role === "admin"`.
-2. **Dans le même callback** : retirer le `set_config('app.user_id', …)` redondant (`withAdminRole` le pose déjà depuis la session). Garder `app.admin_read` / `app.admin_read_resources` + `audit_log` dans la même tx.
-3. **Garde CI projet** (`admin-read-guard-scan.ts`) : retirer `withTenant(..., "admin")` de l’allowlist utile ; **ajouter** le fichier kit qui implémente `withAdminRole` (ex. `packages/db/src/client.ts`) à `ALLOWED_TS` pour que le scan `set_config('app.role','admin')` ne échoue pas.
-4. **Actions `defineAction` admin** : aucun changement projet si vous utilisez le `runPrivateAction` kit — il appelle déjà `withAdminRole(session)` et pose l’audit allowed dans le même `begin` que l’action.
+1. **`git rm --cached apps/web/next-env.d.ts`** — ajouter `apps/web/next-env.d.ts` au `.gitignore` projet, puis retirer du suivi ; Next le régénère au prochain `next dev` / `build`.
+2. **Retrait de l’appel local `configureAppRoles`** — le template boote via `instrumentation` / `bootWebAppRoles` ; un double appel ne plante pas (écrasement), mais un seul chemin reste plus clair. Vérifier le rendu Copier sur un `instrumentation.ts` déjà patché.
+3. **Retour au `distDir` par défaut** — si le projet avait déplacé le `distDir` Next hors `apps/` (contournement 019), le ramener au défaut.
+4. **`tokens.css`** — lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; Copier ne réécrase pas `tokens.css` / `generated-tokens.css` (`_skip_if_exists`). Retirer les contournements `*-vars.css` qui dupliquaient le thème.
+5. **`e2e.enabled=false` par défaut** — ajouter `e2e: { enabled: false }` dans `kit.config` ; passer à `true` seulement si Playwright est voulu en CI / `test:e2e*`. Le `ci:local` kit ne lance jamais de navigateur.
+6. **PG17 requis** — vérifier la version Postgres **avant** les migrations (`server_version_num` ≥ 17). Message kit explicite si &lt; 17 ; un cluster trop vieux échoue aussi sur `ALTER ROLE … transaction_timeout`.
+7. **Migrations `0009` à `0011`** — `db:migrate` applique **`0009_kit_roles_idempotent`** → **`0010_kit_login_lockout_fingerprint`** → **`0011_kit_transaction_timeout`**. Les migrations projet suivantes démarrent **après `0011`** (ex. `0012_…`). Les `0000` / `0001` / `0007` ne changent pas. Aligner ou retirer les `transaction_timeout` / lockout locaux en doublon ; poser `timeouts` et `totpIssuer` dans `kit.config` ; retirer les enveloppes `wrapActionTimeout` / `TimeoutError` locales.
+8. **Lectures admin via `withAdminRole` avec une session vérifiée** — remplacer `withTenant(sql, session.orgId, "admin", …)` par `withAdminRole(sql, session, …)` (`VerifiedSession` brandée, pas d’ids en clair). Retirer le `set_config('app.user_id')` redondant ; garder `app.admin_read` / audit dans la même tx. Mettre à jour la garde CI (`ALLOWED_TS` → `withAdminRole`). Les `defineAction` admin kit posent déjà l’audit allowed dans le même `begin`.
 
 ## [1.0.0-rc.7] — 2026-11-21
 
