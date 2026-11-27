@@ -1,10 +1,14 @@
 import {
+  ADMIN_APP_ROLE,
   createSensitiveCrypto,
   createSensitiveReadCollector,
+  insertAuditLog,
+  withAdminRole,
   withTenantFromSession,
   type AuditWriter,
   type KeyProvider,
   type Sql,
+  type TransactionSql,
 } from "@repo/db";
 import type { z } from "zod";
 import {
@@ -75,22 +79,37 @@ export async function runPrivateAction<
     reads: sensitiveReads,
   });
 
-  try {
-    const out = await withTenantFromSession(deps.db, session, async (tx) => {
-      const ctx: ActionContext<TRole> = {
-        actor: {
-          userId: session.userId,
-          orgId: session.orgId,
-          role: session.role,
-        },
+  const runHandler = async (tx: TransactionSql) => {
+    const ctx: ActionContext<TRole> = {
+      actor: {
+        userId: session.userId,
+        orgId: session.orgId,
+        role: session.role,
+      },
+      tx,
+      sensitiveReads,
+      sensitive,
+      enqueueOutbound: (enqueueInput) =>
+        enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
+    };
+    return parseOutput(opts.output, await opts.handler(input, ctx));
+  };
+
+  // Admin: allowed audit inside the same begin as the action (#91 / 017).
+  // Action fail → audit rolled back; audit fail → action rolled back.
+  if (session.role === ADMIN_APP_ROLE) {
+    return withAdminRole(deps.db, session, async (tx) => {
+      const out = await runHandler(tx);
+      await insertAuditLog(
         tx,
-        sensitiveReads,
-        sensitive,
-        enqueueOutbound: (enqueueInput) =>
-          enqueueOutbound(tx, sensitive, session.orgId, enqueueInput),
-      };
-      return parseOutput(opts.output, await opts.handler(input, ctx));
+        auditEntry(base, "allowed", sensitiveMeta(sensitiveReads.drain())),
+      );
+      return out;
     });
+  }
+
+  try {
+    const out = await withTenantFromSession(deps.db, session, runHandler);
     await writeActionAudit(
       deps.audit,
       auditEntry(base, "allowed", sensitiveMeta(sensitiveReads.drain())),

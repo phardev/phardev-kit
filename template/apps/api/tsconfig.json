@@ -2,8 +2,7 @@
   "extends": "@repo/config/tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "../../kit.config.ts"]
 }

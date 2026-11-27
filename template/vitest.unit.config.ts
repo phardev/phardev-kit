@@ -7,11 +7,12 @@ export default defineConfig({
     include: [
       "packages/*/src/**/*.test.ts",
       "packages/*/src/**/*.unit.test.ts",
+      // Apps: unit only when ci:local passes apps/<name>/src (#95)
+      "apps/*/src/**/*.unit.test.ts",
     ],
     exclude: [
       "**/*.integration.test.ts",
       "**/node_modules/**",
-      "apps/web/**",
     ],
     environment: "node",
     pool: "forks",

@@ -10,13 +10,13 @@ import AxeBuilder from "@axe-core/playwright";
 import {
   defaultTheme,
   exampleTheme,
-} from "../../template/packages/ui/src/tokens/index.ts";
+} from "../../../template/packages/ui/src/tokens/index.ts";
 import {
   closeDbHelpers,
   resolveTestPassword,
   syncLoginPasswords,
-} from "../helpers/db-test.mjs";
-import { startWebDevServer } from "../helpers/web-server.mjs";
+} from "../../helpers/db-test.mjs";
+import { startWebDevServer } from "../../helpers/web-server.mjs";
 
 resolveTestPassword();
 

@@ -4,10 +4,12 @@ import { nullable, pkUuidV7 } from "../columns.ts";
 import { defineSchemaTable } from "../define-table.ts";
 import { authSchema } from "./auth.ts";
 
-/** Kit login lockout — counter + window (no Better Auth admin plugin). */
+/** Kit login lockout — HMAC fingerprint key (no plaintext email — #97). */
 export const loginLockout = defineSchemaTable(authSchema, "login_lockout", {
   id: pkUuidV7(),
-  email: classify.personnel(text("email").notNull().unique()),
+  subjectFingerprint: classify.interne(
+    text("subject_fingerprint").notNull().unique(),
+  ),
   failureCount: classify.interne(
     integer("failure_count").notNull().default(0),
   ),

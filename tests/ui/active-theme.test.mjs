@@ -20,7 +20,7 @@ const uiRoot = join(
 test("themeExportName camelCases hyphenated ids", () => {
   assert.equal(themeExportName("default"), "defaultTheme");
   assert.equal(themeExportName("example"), "exampleTheme");
-  assert.equal(themeExportName("apotrade"), "apotradeTheme");
+  assert.equal(themeExportName("projet-pilote"), "projetPiloteTheme");
   assert.equal(themeExportName("my-brand"), "myBrandTheme");
 });
 

@@ -39,6 +39,7 @@ export {
 } from "./env.ts";
 export { hasSessionCookie } from "./session-cookie.ts";
 export { subjectFingerprint } from "./subject-fingerprint.ts";
+export { purgeStaleLoginLockouts } from "./login-lockout.ts";
 export {
   toWebAuthHandlers,
   type WebAuthHandlers,

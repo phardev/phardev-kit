@@ -64,6 +64,27 @@
       "when": 1700000000008,
       "tag": "0008_worker_audit_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1700000000009,
+      "tag": "0009_kit_roles_idempotent",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1700000000010,
+      "tag": "0010_kit_login_lockout_fingerprint",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1700000000011,
+      "tag": "0011_kit_transaction_timeout",
+      "breakpoints": true
     }
   ]
 }

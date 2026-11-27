@@ -86,6 +86,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/auth/src/load-auth-session-context.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/auth/src/load-member.ts": [
       "exports",
       "types",
@@ -105,6 +111,12 @@
       "nsTypes"
     ],
     "packages/auth/src/mint-session.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/auth/src/needs-two-factor-screen.ts": [
       "exports",
       "types",
       "nsExports",
@@ -212,6 +224,18 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/core/src/engine/action-timeout.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/boot-app-roles.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/core/src/engine/core-api.ts": [
       "exports",
       "types",
@@ -285,6 +309,12 @@
       "nsTypes"
     ],
     "packages/core/src/engine/permissions.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/core/src/engine/race-with-timeout.ts": [
       "exports",
       "types",
       "nsExports",
@@ -608,6 +638,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/db/src/rgpd/personal-columns.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/db/src/rls.ts": [
       "exports",
       "types",
@@ -789,6 +825,12 @@
       "nsTypes"
     ],
     "packages/db/src/tenant-table.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/db/src/verified-session.ts": [
       "exports",
       "types",
       "nsExports",

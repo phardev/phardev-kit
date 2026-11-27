@@ -24,3 +24,20 @@ export class NotFoundError extends Error {
     this.name = "NotFoundError";
   }
 }
+
+/**
+ * Action / route deadline exceeded — clean client error (not a 500).
+ * Does not cancel in-flight SQL; Postgres transaction_timeout is the abort net (N-03 / #96).
+ */
+export class TimeoutError extends Error {
+  readonly code = "TIMEOUT" as const;
+  readonly status = 504 as const;
+  constructor(message = "Request timed out") {
+    super(message);
+    this.name = "TimeoutError";
+  }
+}
+
+export function isTimeoutError(err: unknown): err is TimeoutError {
+  return err instanceof TimeoutError;
+}

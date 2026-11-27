@@ -4,6 +4,7 @@ import type { AuthDb } from "./create-auth-db.ts";
 import {
   clearLoginFailures,
   recordLoginFailure,
+  type LoginLockoutDeps,
 } from "./login-lockout.ts";
 import type { AuthEventSink } from "./ports.ts";
 import {
@@ -23,9 +24,7 @@ type HookCtx = {
   };
 };
 
-type Deps = {
-  authDb: AuthDb;
-  kit: AuthKitConfig;
+type Deps = LoginLockoutDeps & {
   events: AuthEventSink;
 };
 
@@ -47,7 +46,7 @@ export async function onSignInAfter(deps: Deps, ctx: HookCtx) {
   const email = bodyEmail(ctx);
   if (!email) return;
   if (ctx.context.newSession) {
-    await clearLoginFailures(deps.authDb, email);
+    await clearLoginFailures(deps, email);
     await deps.events.emit({
       type: "login_success",
       userId: ctx.context.newSession.user.id,
@@ -55,16 +54,19 @@ export async function onSignInAfter(deps: Deps, ctx: HookCtx) {
     return;
   }
   if (isTwoFactorPending(ctx.context.returned)) {
-    await clearLoginFailures(deps.authDb, email);
+    await clearLoginFailures(deps, email);
     return;
   }
   if (!isAPIError(ctx.context.returned)) return;
-  const locked = await recordLoginFailure(deps.authDb, email, deps.kit);
+  const locked = await recordLoginFailure(deps, email);
   await deps.events.emit({ type: "login_failure", email });
   if (locked) await deps.events.emit({ type: "login_lockout", email });
 }
 
-export async function onTwoFactorAfter(deps: Deps, ctx: HookCtx) {
+export async function onTwoFactorAfter(
+  deps: { authDb: AuthDb; kit: AuthKitConfig; events: AuthEventSink },
+  ctx: HookCtx,
+) {
   const bundle = ctx.context.newSession;
   if (!bundle?.session) return;
   await stampTwoFactorVerified(deps.authDb, bundle.session.id);

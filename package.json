@@ -1,7 +1,7 @@
 {
   "name": "phardev-kit",
   "private": true,
-  "version": "1.0.0-rc.7",
+  "version": "1.0.0-rc.8",
   "type": "module",
   "packageManager": "pnpm@9.15.9",
   "engines": {
@@ -24,7 +24,8 @@
     "test:ci": "node scripts/run-kit-tests.mjs 'tests/ci/**/*.test.mjs'",
     "test:core": "node scripts/run-kit-tests.mjs 'tests/core/**/*.test.mjs'",
     "test:db": "node scripts/run-kit-tests.mjs 'tests/db/**/*.test.mjs'",
-    "test:ui": "node scripts/run-kit-tests.mjs 'tests/ui/**/*.test.mjs'",
+    "test:ui": "node scripts/run-kit-tests.mjs 'tests/ui/*.test.mjs'",
+    "test:ui:browser": "node scripts/run-kit-tests.mjs 'tests/ui/browser/**/*.test.mjs'",
     "test:ui:visual": "playwright test -c playwright.ui-visual.config.ts",
     "test:ui:visual:update": "playwright test -c playwright.ui-visual.config.ts --update-snapshots",
     "test:web": "node scripts/run-kit-tests.mjs 'tests/web/**/*.test.mjs'",

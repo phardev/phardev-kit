@@ -14,6 +14,11 @@ export type CoreLimits = {
   maxInputBytes?: number;
   defaultPageSize?: number;
   maxPageSize?: number;
+  /**
+   * Max wall time for defineAction / definePublicAction `.run` (N-03 / #94).
+   * Promise.race envelope only — does not cancel SQL; see transaction_timeout (#96).
+   */
+  actionTimeoutMs?: number;
 };
 
 export type ActionContext<TRole extends string = string> = {

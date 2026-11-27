@@ -16,6 +16,7 @@ const DB_FILES = new Set([
   "tests/db/worker.privileges.test.mjs",
   "tests/core/action-audit.test.mjs",
   "tests/core/action-tenant-isolation.test.mjs",
+  "tests/core/admin-run-private-tx.test.mjs",
   "tests/core/outbox-enqueue.test.mjs",
   "tests/core/required-audit-key.test.mjs",
   "tests/integrations/dispatch.test.mjs",
@@ -59,7 +60,34 @@ export function resolveTestPatterns(repoRoot, patterns) {
   }
   return patterns.flatMap((p) => {
     if (!p.includes("*")) return [p];
-    // Scope globs to the first path segment under tests/ (e.g. tests/ui/** → tests/ui only).
+
+    // tests/<zone>/*.test.mjs — direct children only (UI unit vs browser split, #83)
+    const flatZone = p.match(/^tests\/([^/*]+)\/\*\.test\.mjs$/);
+    if (flatZone) {
+      const zone = flatZone[1];
+      const dir = join(repoRoot, "tests", zone);
+      return readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith(".test.mjs"))
+        .map((e) => `tests/${zone}/${e.name}`);
+    }
+
+    // tests/<zone>/<subdir>/**/*.test.mjs — recursive under subdir only
+    const nested = p.match(
+      /^tests\/([^/*]+)\/([^/*]+)\/\*\*\/\*\.test\.mjs$/,
+    );
+    if (nested) {
+      return listTestFiles(
+        repoRoot,
+        join(repoRoot, "tests", nested[1], nested[2]),
+      );
+    }
+
+    // tests/<zone>/**/*.test.mjs — whole zone recursive
+    const zoneAll = p.match(/^tests\/([^/*]+)\/\*\*\/\*\.test\.mjs$/);
+    if (zoneAll) {
+      return listTestFiles(repoRoot, join(repoRoot, "tests", zoneAll[1]));
+    }
+
     const scoped = p.match(/^tests\/([^/*]+)\//);
     if (scoped) {
       return listTestFiles(repoRoot, join(repoRoot, "tests", scoped[1]));

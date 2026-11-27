@@ -9,11 +9,44 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+## [1.0.0-rc.8] — 2026-11-27
+
 ### Added
+
+- **`withAdminRole`** (#91 / kit-proposal 017 / #104) : seul chemin kit qui pose `app.role=admin`. Prend une **`VerifiedSession` brandée** (même type F-02, pas d’ids en clair) et refuse tout rôle ≠ `admin` avant `begin` ; `orgId` / `userId` lus depuis cette session. `withTenant` / `withTenantFromSession` **refusent** `role === "admin"` avant toute requête. `runPrivateAction` route les sessions `admin` via `withAdminRole` et écrit l’audit **allowed** **dans la même transaction** que l’action (échec action → pas d’audit ; échec audit → pas d’action).
+- **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64, **sans doublons**) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
+- **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut **`false`** (pas de navigateur en local) ; `true` → scripts `test:e2e*` / smoke CI. Job `e2e-smoke` toujours présent (check requis, exit 0 explicite si false). Kit `ci:local` : lance `test:ui` (unit) si UI touchée ; **ne lance jamais** `test:ui:browser` (Playwright), même si `enabled=true`.
+- **`rgpdPersonalColumnsFromTables`** (#84) : liste `personnel` + `sensible` pour export RGPD et suppression de compte (ADR-0008) — `auth.session.ip_address` / `user_agent` inclus.
+- **Timeout natif `defineAction`** (#94 / kit-proposal 020) : `limits.actionTimeoutMs` (défaut 30s) + `TimeoutError` (504) sur `defineAction` / `definePublicAction` ; `kitConfig.timeouts` ; middleware Hono `createRequestTimeoutMiddleware` ; formulaire login navigateur (`AbortSignal.timeout` + catch/finally, message « Service momentanément indisponible ») ; **n’annule pas le SQL** — filet = GUCs Postgres.
+- **`transaction_timeout` PG17+** (#96 / kit-proposal 022) : migration forward-only `0011_kit_transaction_timeout` (`app`/`auth_svc` 28s, `worker` 298s) + miroir sur login disposable `kit_*` au bootstrap ; préflight `server_version_num` avec message kit explicite si &lt; 17 ; **Postgres 17+ obligatoire** — ADR-0004.
+- **`needsTwoFactorScreen` façade** (#90 / kit-proposal 016) : `createAuth().needsTwoFactorScreen(headers)` — même chemin rôle + flags 2FA serveur que `getVerifiedSession` (helper partagé) ; `true` si rôle gated et 2FA non satisfaite ; pas d’export public (pas d’`authDb` aux apps). **Call site template** : `/login` et `/login/two-factor` décident côté serveur (form / 2FA / `/demo`) — le proxy **ne** redirige **plus** ces pages sur cookie seul (F-01).
+- **`auth.totpIssuer`** (#89 / kit-proposal 015) : configurable via `kit.config` / `AuthKitConfig` (défaut `"phardev"`) ; branché sur `twoFactor({ issuer })` ; validé non-vide au boot.
+- **`bootAppRoles` / boot web** (#98 / kit-proposal 024) : le gabarit `apps/web` appelle `bootWebAppRoles(kitConfig.appRoles)` depuis `instrumentation` (Node, pas Edge) via `@repo/core` — plus de `AppRolesConfigError` post-login faute de bootstrap. Test de démarrage réel via `register()` sans `configureAppRoles` / `bootWebAppRoles` dans le test. Contrat documenté dans AGENTS-core. Un second appel (local + kit) n’élève pas : écrasement idempotent.
+- **`ci:local` apps unit** (#95 / kit-proposal 021) : en plus des `packages/<name>/`, Vitest unit reçoit les `apps/<name>/src` touchés (`*.unit.test.ts`, workers ≤ 2).
 
 ### Changed
 
+- **`auth.session.ip_address` / `user_agent` → `personnel`** (#84 / kit-proposal 006) : reclassification template (redaction logs + export RGPD) — plus `interne`.
+- **`login_lockout` fingerprint + purge + incrément atomique** (#97 / kit-proposal 023) : migration forward-only `0010_kit_login_lockout_fingerprint` (clé HMAC `subject_fingerprint`, plus d’e-mail en clair) ; UPSERT SQL atomique ; `purgeStaleLoginLockouts` exporté (TTL / rétention = `lockoutDurationSeconds`, documenté ADR-0006) ; tags kit `NNNN_kit_*` reconnus par `db:migrate`.
+- **`tokens.css` → zone projet** (#88 / kit-proposal 014) : `generate:tokens` écrit `packages/ui/src/project/generated-tokens.css` (hors `kit.lock`) ; `styles.css` / export `@repo/ui/tokens.css` pointent ici ; Copier `_skip_if_exists` pour `tokens.css` et `generated-tokens.css` (pas d’écrasement à l’update).
+- **Bootstrap rôles idempotent** (#86 / kit-proposal 012) : nouvelle migration forward-only `0009_kit_roles_idempotent` (`DO $$ … IF NOT EXISTS`) — **sans** modifier `0000` / `0001` / `0007` déjà livrés (ADR-0005).
+- **`apps/web/next-env.d.ts`** : gitignoré (artefact Next réécrit au démarrage) — retiré du suivi template.
+
 ### Fixed
+
+- **`db:migrate` forward kit** : le garde-fou baseline ne bloque plus les nouvelles migrations `NNNN_kit_*` lorsque des hash kit sont déjà présents (refus seulement si schéma kit sans aucun hash).
+- **`check-reference`** (#93 / kit-proposal 019) : ignore `.next`, `.next-web`, `dist`, `.turbo`, `node_modules`, `.git` (plus de faux positif Turbopack après build local).
+
+### Mise à jour depuis rc.7
+
+1. **`git rm --cached apps/web/next-env.d.ts`** — ajouter `apps/web/next-env.d.ts` au `.gitignore` projet, puis retirer du suivi ; Next le régénère au prochain `next dev` / `build`.
+2. **Retrait de l’appel local `configureAppRoles`** — le template boote via `instrumentation` / `bootWebAppRoles` ; un double appel ne plante pas (écrasement), mais un seul chemin reste plus clair. Vérifier le rendu Copier sur un `instrumentation.ts` déjà patché.
+3. **Retour au `distDir` par défaut** — si le projet avait déplacé le `distDir` Next hors `apps/` (contournement 019), le ramener au défaut.
+4. **`tokens.css`** — lancer `pnpm --filter @repo/ui generate:tokens` ; committer `packages/ui/src/project/generated-tokens.css` ; Copier ne réécrase pas `tokens.css` / `generated-tokens.css` (`_skip_if_exists`). Retirer les contournements `*-vars.css` qui dupliquaient le thème.
+5. **`e2e.enabled=false` par défaut** — ajouter `e2e: { enabled: false }` dans `kit.config` ; passer à `true` seulement si Playwright est voulu en CI / `test:e2e*`. Le `ci:local` kit ne lance jamais de navigateur.
+6. **PG17 requis** — vérifier la version Postgres **avant** les migrations (`server_version_num` ≥ 17). Message kit explicite si &lt; 17 ; un cluster trop vieux échoue aussi sur `ALTER ROLE … transaction_timeout`.
+7. **Migrations `0009` à `0011`** — `db:migrate` applique **`0009_kit_roles_idempotent`** → **`0010_kit_login_lockout_fingerprint`** → **`0011_kit_transaction_timeout`**. Les migrations projet suivantes démarrent **après `0011`** (ex. `0012_…`). Les `0000` / `0001` / `0007` ne changent pas. Aligner ou retirer les `transaction_timeout` / lockout locaux en doublon ; poser `timeouts` et `totpIssuer` dans `kit.config` ; retirer les enveloppes `wrapActionTimeout` / `TimeoutError` locales.
+8. **Lectures admin via `withAdminRole` avec une session vérifiée** — remplacer `withTenant(sql, session.orgId, "admin", …)` par `withAdminRole(sql, session, …)` (`VerifiedSession` brandée, pas d’ids en clair). Retirer le `set_config('app.user_id')` redondant ; garder `app.admin_read` / audit dans la même tx. Mettre à jour la garde CI (`ALLOWED_TS` → `withAdminRole`). Les `defineAction` admin kit posent déjà l’audit allowed dans le même `begin`.
 
 ## [1.0.0-rc.7] — 2026-11-21
 
@@ -25,7 +58,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Changed
 
-#### Migration projets existants (ex. apothical-trade-v2)
+#### Migration projets existants (ex. projet pilote)
 
 1. **Journal** : ne pas écraser `packages/db/migrations/meta/_journal.json` au copier update s’il contient déjà `0009_+`. Après update, lancer une fois `pnpm db:migrate` (ou `db:test:up`) — `syncJournalFromSqlFiles` **ajoute** les tags kit `0000`–`0008` manquants sans supprimer les entrées projet.
 2. **DB déjà migrée à la main** : les hash déjà présents dans `drizzle.__drizzle_migrations` sont sautés. Si le schéma kit est déjà présent (`auth.organization`) mais sans hash kit → `db:migrate` **refuse** (aucune migration appliquée) et renvoie la procédure : baseline les hash `0000`–`0008` (INSERT sans rejouer) ou recrée le disposable (`db:test:down` / `up`).
@@ -177,7 +210,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.7...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.8...HEAD
+[1.0.0-rc.8]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.7...v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.6...v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.5...v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.4...v1.0.0-rc.5

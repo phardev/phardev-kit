@@ -1,8 +1,11 @@
 export {
+  ADMIN_APP_ROLE,
+  assertAdminRoleSession,
   assertTenantContext,
   assertTenantSession,
   createDb,
   TenantContextError,
+  withAdminRole,
   withTenant,
   withTenantFromSession,
 } from "./client.ts";
@@ -11,6 +14,7 @@ export type {
   Sql,
   TenantSessionFields,
   TransactionSql,
+  VerifiedSession,
 } from "./client.ts";
 export { classify } from "./classification.ts";
 export {
@@ -87,6 +91,11 @@ export { ensureClassificationRegistry } from "./ensure-classification-registry.t
 export { createLogger } from "./logger/create-logger.ts";
 export { redactionPathsFromTables } from "./logger/redaction-paths.ts";
 export {
+  rgpdPersonalColumnsFromTables,
+  type RgpdPersonalColumn,
+  type RgpdPersonalDataClass,
+} from "./rgpd/personal-columns.ts";
+export {
   analyticsSchema,
   analyticsWorkerRun,
   appSchema,
@@ -145,6 +154,7 @@ export {
   AUDIT_RESOURCE_PATTERN,
   auditResourceSchema,
   createAuditWriter,
+  insertAuditLog,
   parseAuditMeta,
   parseAuditResource,
   type AuditEntry,

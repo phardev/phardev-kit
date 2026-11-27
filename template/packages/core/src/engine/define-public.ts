@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { assertInputSize } from "./input-size.ts";
 import { parseInput, parseOutput } from "./parse.ts";
+import { raceWithTimeout } from "./race-with-timeout.ts";
 import type { ReadyGate } from "./ready-gate.ts";
 import type { ActionRegistry } from "./registry.ts";
 import type { CoreLimits, PublicAction } from "./types.ts";
@@ -19,7 +20,7 @@ type PublicOpts<
 
 type PublicDeps = {
   publicActionNames: readonly string[];
-  limits: Required<Pick<CoreLimits, "maxInputBytes">>;
+  limits: Required<Pick<CoreLimits, "maxInputBytes" | "actionTimeoutMs">>;
   registry: ActionRegistry;
   ready: ReadyGate;
 };
@@ -44,11 +45,16 @@ export function registerPublicAction<
     name: opts.name,
     kind: "public",
     async run(rawInput: unknown) {
-      deps.ready.ensureReady();
-      assertInputSize(rawInput, deps.limits.maxInputBytes);
-      const input = parseInput(opts.input, rawInput);
-      const rawOut = await opts.handler(input);
-      return parseOutput(opts.output, rawOut);
+      return raceWithTimeout(
+        (async () => {
+          deps.ready.ensureReady();
+          assertInputSize(rawInput, deps.limits.maxInputBytes);
+          const input = parseInput(opts.input, rawInput);
+          const rawOut = await opts.handler(input);
+          return parseOutput(opts.output, rawOut);
+        })(),
+        deps.limits.actionTimeoutMs,
+      );
     },
   };
 

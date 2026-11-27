@@ -18,7 +18,8 @@ export const kitConfig = {
   /**
    * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
    * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
-   * Au démarrage : configureAppRoles(kitConfig.appRoles).
+   * Au démarrage Node : web → instrumentation → bootWebAppRoles(appRoles) ;
+   * API / worker → createCore (configureAppRoles). Pas d'import @repo/db depuis apps/*.
    *
    * Exemple commenté d'une matrice plus riche :
    * // appRoles: ["member", "admin", "auditor", "groupement"],
@@ -46,6 +47,8 @@ export const kitConfig = {
     verificationExpiresSeconds: 60 * 30,
     invitationExpiresSeconds: 60 * 60 * 48,
     twoFactorMaxFailedAttempts: 10,
+    /** Label TOTP dans les apps d’auth (#89) — nom produit, pas un secret. */
+    totpIssuer: "phardev",
     /**
      * Optional: colonne rôle lue par auth_svc (AUTH_DATABASE_URL).
      * Identifiants SQL valides uniquement ([A-Za-z_][A-Za-z0-9_]*).
@@ -76,6 +79,32 @@ export const kitConfig = {
    */
   ui: {
     activeTheme: "default",
+  },
+
+  /**
+   * Timeouts (N-03 / #94 / #96). Baisser un seuil = affaiblir un garde-fou.
+   * actionMs / apiRouteMs : enveloppe JS (TimeoutError) — n’annule pas le SQL.
+   * transaction.* : ALTER ROLE transaction_timeout (PG17+ obligatoire) — abort réel.
+   * Marge typique : transaction = actionMs − 2s (ex. 28s sous 30s).
+   */
+  timeouts: {
+    actionMs: 30_000,
+    apiRouteMs: 30_000,
+    transaction: {
+      app: "28s",
+      auth_svc: "28s",
+      worker: "298s",
+    },
+  },
+
+  /**
+   * Playwright e2e (ADR-0015 / #83). Défaut false — pas de navigateur en local.
+   * true → smoke CI / `test:e2e*` ; job `e2e-smoke` toujours présent (check requis)
+   * avec sortie explicite 0 si false. Le `ci:local` kit ne lance jamais
+   * `test:ui:browser` (Playwright), même si enabled=true.
+   */
+  e2e: {
+    enabled: false,
   },
 
   /**
