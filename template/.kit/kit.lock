@@ -13,7 +13,7 @@
     ".kit/adr/0001-repo-par-projet-client.md": "83349941d5b94e409017c4689642f3e02d5d6eb3d9cf74276faf379f3269f9bd",
     ".kit/adr/0002-stack-de-base.md": "e920133529e96a616f172040ba52eb05672dee9965b6dcd1f965ad7b4b34887f",
     ".kit/adr/0003-noyau-metier-et-portes-entree.md": "457beed7f86bc93714bcc543349da90322812afd8050bbea02351809bbe4d863",
-    ".kit/adr/0004-postgres-rds-drizzle.md": "38f11da04a116ea614a322b3ecbb7cee2b8c0a5e889572c121d9c26626bbbf52",
+    ".kit/adr/0004-postgres-rds-drizzle.md": "8fafd2906b348db9401254e6e2967a09e89080f4c64556763d27920b9ada2f0f",
     ".kit/adr/0005-conception-schema.md": "d72c682557fe2f6ac3ca3f251ba79bb5c86e180788d87d18d08612e4a9b266c7",
     ".kit/adr/0006-auth-better-auth.md": "255ab4700da8911d76f0cb10c043582c778ccbb736aee670226ecc2579fb4e66",
     ".kit/adr/0007-autorisation-trois-verrous.md": "85e3ade870a492541e187c593a07610792e1d38674a0f89e2f83226a687611a8",
