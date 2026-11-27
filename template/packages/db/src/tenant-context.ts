@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getAppRoles, isAppRole } from "./roles.ts";
+import type { VerifiedSession } from "./verified-session.ts";
 
 const orgIdSchema = z.uuid();
 const userIdSchema = z.uuid();
@@ -23,12 +24,6 @@ export type TenantSessionFields = {
   readonly userId: string;
   readonly orgId: string;
   readonly role: string;
-};
-
-/** Org + user for `withAdminRole` (no free role arg — always `admin`). */
-export type AdminRoleSessionFields = {
-  readonly userId: string;
-  readonly orgId: string;
 };
 
 /**
@@ -72,11 +67,11 @@ export function assertTenantSession(session: TenantSessionFields): void {
 }
 
 /**
- * Validate org + user for `withAdminRole` before any query.
- * Requires `admin` listed in `kit.config` `appRoles`.
+ * Validate branded session for `withAdminRole` before any query.
+ * Requires `session.role === "admin"` and `admin` in `kit.config` `appRoles`.
  * @throws {TenantContextError}
  */
-export function assertAdminRoleSession(session: AdminRoleSessionFields): void {
+export function assertAdminRoleSession(session: VerifiedSession): void {
   const orgParsed = orgIdSchema.safeParse(session.orgId);
   if (!orgParsed.success) {
     throw new TenantContextError(
@@ -87,6 +82,11 @@ export function assertAdminRoleSession(session: AdminRoleSessionFields): void {
   if (!userParsed.success) {
     throw new TenantContextError(
       "withAdminRole: userId must be a valid UUID (rejected before any database query)",
+    );
+  }
+  if (session.role !== ADMIN_APP_ROLE) {
+    throw new TenantContextError(
+      'withAdminRole: session.role must be "admin" (rejected before any database query)',
     );
   }
   if (!isAppRole(ADMIN_APP_ROLE)) {

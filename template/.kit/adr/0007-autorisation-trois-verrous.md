@@ -33,7 +33,7 @@ F-01, BDD-29, BDD-30, BDD-32, A01-2021-01, A01-2021-05.
 
 ## Historique
 
-- **2026-11-27** — `withTenant` / `withTenantFromSession` refusent `role === "admin"` ; seul `withAdminRole` pose `app.role=admin` (issue #91 / kit-proposal 017). `runPrivateAction` route les sessions `admin` via `withAdminRole`.
+- **2026-11-27** — `withTenant` / `withTenantFromSession` refusent `role === "admin"` ; seul `withAdminRole` pose `app.role=admin` (issue #91 / kit-proposal 017). `withAdminRole` exige une `VerifiedSession` brandée (`role === "admin"` vérifié avant `begin`). `runPrivateAction` route les sessions `admin` via `withAdminRole` et écrit l’audit allowed dans la même transaction que l’action.
 - **2026-11-21** — `withTenant` (système / worker) ne pose jamais `app.user_id` ; seul `withTenantFromSession` le pose à partir des champs session (`runPrivateAction`) — pas d’arg `userId` libre (issue #77 / revue PR #78). Helper `sessionUserSql`. F-02 intact.
 - **2026-11-20** — introduction `app.user_id` / `sessionUserSql` (issue #77 / kit-proposal 011) ; signature revue ensuite (chemins séparés).
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).

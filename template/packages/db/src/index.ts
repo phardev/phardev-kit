@@ -10,11 +10,11 @@ export {
   withTenantFromSession,
 } from "./client.ts";
 export type {
-  AdminRoleSessionFields,
   CreateDbOptions,
   Sql,
   TenantSessionFields,
   TransactionSql,
+  VerifiedSession,
 } from "./client.ts";
 export { classify } from "./classification.ts";
 export {
@@ -154,6 +154,7 @@ export {
   AUDIT_RESOURCE_PATTERN,
   auditResourceSchema,
   createAuditWriter,
+  insertAuditLog,
   parseAuditMeta,
   parseAuditResource,
   type AuditEntry,

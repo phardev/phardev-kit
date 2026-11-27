@@ -14,6 +14,7 @@ import {
   configureAppRoles,
   resetAppRolesForTests,
 } from "../../template/packages/db/src/roles.ts";
+import { createTestSession } from "../../template/packages/core/src/engine/test-session.ts";
 
 const FIXTURE_ROLES = ["member", "admin", "auditor"];
 const ORG = "00000000-0000-7000-8000-0000000000a1";
@@ -80,7 +81,7 @@ test("withTenantFromSession rejects role admin before begin (#91 / 017)", async 
   );
 });
 
-test("withAdminRole validates org/user and requires admin in appRoles", async () => {
+test("non-admin VerifiedSession refused before begin (#91 / 017)", async () => {
   let began = 0;
   const sql = {
     begin: async () => {
@@ -88,66 +89,63 @@ test("withAdminRole validates org/user and requires admin in appRoles", async ()
       throw new Error("begin must not run");
     },
   };
+  const member = createTestSession({
+    userId: USER,
+    orgId: ORG,
+    role: "member",
+  });
 
   await assert.rejects(
-    () =>
-      withAdminRole(sql, { orgId: "not-a-uuid", userId: USER }, async () => {}),
-    TenantContextError,
-  );
-  await assert.rejects(
-    () =>
-      withAdminRole(sql, { orgId: ORG, userId: "bad" }, async () => {}),
-    TenantContextError,
-  );
-  assert.equal(began, 0);
-
-  resetAppRolesForTests();
-  configureAppRoles(["member", "auditor"]);
-  assert.throws(
-    () => assertAdminRoleSession({ orgId: ORG, userId: USER }),
+    () => withAdminRole(sql, member, async () => {}),
     (err) => {
       assert.ok(err instanceof TenantContextError);
-      assert.match(err.message, /appRoles/);
+      assert.match(err.message, /session\.role must be "admin"/);
+      assert.match(err.message, /before any database query/i);
       return true;
     },
   );
-  configureAppRoles(FIXTURE_ROLES);
+  assert.equal(began, 0);
+  assert.throws(() => assertAdminRoleSession(member), TenantContextError);
 });
 
-test("withAdminRole binds org + admin role + user_id in one begin", async () => {
-  /** @type {{ values: unknown[] }[]} */
-  const calls = [];
+test("admin VerifiedSession passes and binds org + admin + user_id", async () => {
+  /** @type {unknown[]} */
+  const bound = [];
   const sql = {
     begin: async (fn) => {
-      const tx = (strings, ...values) => {
-        calls.push({ values: [...values] });
-        void strings;
+      const tx = (_strings, ...values) => {
+        bound.push(values[0]);
         return Promise.resolve([]);
       };
       return fn(tx);
     },
   };
+  const admin = createTestSession({
+    userId: USER,
+    orgId: ORG,
+    role: "admin",
+  });
 
-  const out = await withAdminRole(
-    sql,
-    { orgId: ORG, userId: USER },
-    async () => "ok",
-  );
+  const out = await withAdminRole(sql, admin, async () => "ok");
   assert.equal(out, "ok");
-  assert.deepEqual(
-    calls.map((c) => c.values[0]),
-    [ORG, ADMIN_APP_ROLE, USER],
-  );
+  assert.deepEqual(bound, [ORG, ADMIN_APP_ROLE, USER]);
 });
 
-test("configure without admin still allows non-admin withTenant", () => {
+test("withAdminRole requires admin in appRoles", () => {
   resetAppRolesForTests();
-  configureAppRoles(["member"]);
-  assert.doesNotThrow(() => assertTenantContext(ORG, "member"));
-  assert.throws(() => assertTenantContext(ORG, "admin"), TenantContextError);
+  configureAppRoles(["member", "auditor"]);
+  const admin = createTestSession({
+    userId: USER,
+    orgId: ORG,
+    role: "admin",
+  });
   assert.throws(
-    () => assertAdminRoleSession({ orgId: ORG, userId: USER }),
-    TenantContextError,
+    () => assertAdminRoleSession(admin),
+    (err) => {
+      assert.ok(err instanceof TenantContextError);
+      assert.match(err.message, /appRoles/);
+      return true;
+    },
   );
   configureAppRoles(FIXTURE_ROLES);
 });

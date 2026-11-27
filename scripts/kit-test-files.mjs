@@ -16,6 +16,7 @@ const DB_FILES = new Set([
   "tests/db/worker.privileges.test.mjs",
   "tests/core/action-audit.test.mjs",
   "tests/core/action-tenant-isolation.test.mjs",
+  "tests/core/admin-run-private-tx.test.mjs",
   "tests/core/outbox-enqueue.test.mjs",
   "tests/core/required-audit-key.test.mjs",
   "tests/integrations/dispatch.test.mjs",

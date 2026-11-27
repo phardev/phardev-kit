@@ -5,9 +5,9 @@ import {
   assertAdminRoleSession,
   assertTenantContext,
   assertTenantSession,
-  type AdminRoleSessionFields,
   type TenantSessionFields,
 } from "./tenant-context.ts";
+import type { VerifiedSession } from "./verified-session.ts";
 
 export {
   ADMIN_APP_ROLE,
@@ -15,9 +15,9 @@ export {
   assertTenantContext,
   assertTenantSession,
   TenantContextError,
-  type AdminRoleSessionFields,
   type TenantSessionFields,
 } from "./tenant-context.ts";
+export type { VerifiedSession } from "./verified-session.ts";
 
 /**
  * Connection options for RDS / local / CI.
@@ -99,12 +99,13 @@ export async function withTenantFromSession<T>(
 
 /**
  * Sole kit path that may bind `app.role=admin` (#91 / kit-proposal 017).
- * Also sets `app.org_id` + `app.user_id` from session fields (same F-02 rules).
+ * Requires a branded `VerifiedSession` whose `role` is `admin` (checked before begin).
+ * Sets `app.org_id` / `app.user_id` from that session (F-02 — no free ids).
  * Project helpers (ex. audited admin read) wrap this — never call `withTenant(..., "admin")`.
  */
 export async function withAdminRole<T>(
   sql: Sql,
-  session: AdminRoleSessionFields,
+  session: VerifiedSession,
   fn: WithTenantFn<T>,
 ): Promise<T> {
   assertAdminRoleSession(session);

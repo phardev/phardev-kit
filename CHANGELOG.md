@@ -11,7 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
-- **`withAdminRole`** (#91 / kit-proposal 017) : seul chemin kit qui pose `app.role=admin` (+ `app.org_id` / `app.user_id` depuis les champs session). `withTenant` / `withTenantFromSession` **refusent** `role === "admin"` avant toute requête. `runPrivateAction` route les sessions `admin` via `withAdminRole`.
+- **`withAdminRole`** (#91 / kit-proposal 017) : seul chemin kit qui pose `app.role=admin`. Prend une **`VerifiedSession` brandée** (même type F-02, pas d’ids en clair) et refuse tout rôle ≠ `admin` avant `begin` ; `orgId` / `userId` lus depuis cette session. `withTenant` / `withTenantFromSession` **refusent** `role === "admin"` avant toute requête. `runPrivateAction` route les sessions `admin` via `withAdminRole` et écrit l’audit **allowed** **dans la même transaction** que l’action (échec action → pas d’audit ; échec audit → pas d’action).
 - **`audit.meta.targetOrgIds`** (#92 / kit-proposal 018) : clé allowlist optionnelle `uuid[]` bornée (max 64, **sans doublons**) pour journaliser les orgs cibles d’une lecture admin cross-org — ids internes seulement, pas de PII.
 - **`kitConfig.e2e.enabled`** (#83 / kit-proposal 005) : défaut **`false`** (pas de navigateur en local) ; `true` → scripts `test:e2e*` / smoke CI. Job `e2e-smoke` toujours présent (check requis, exit 0 explicite si false). Kit `ci:local` : lance `test:ui` (unit) si UI touchée ; **ne lance jamais** `test:ui:browser` (Playwright), même si `enabled=true`.
 - **`rgpdPersonalColumnsFromTables`** (#84) : liste `personnel` + `sensible` pour export RGPD et suppression de compte (ADR-0008) — `auth.session.ip_address` / `user_agent` inclus.
@@ -42,11 +42,11 @@ Le schéma du **projet pilote** (`withAdminRead` → `withTenant(..., "admin")` 
 1. **Fichier** `packages/core/src/project/with-admin-read.ts` : remplacer  
    `withTenant(sql, session.orgId, "admin", async (tx) => { … })`  
    par  
-   `withAdminRole(sql, { orgId: session.orgId, userId: session.userId }, async (tx) => { … })`  
-   (import `withAdminRole` depuis `@repo/db`).
-2. **Dans le même callback** : retirer le `set_config('app.user_id', …)` redondant (`withAdminRole` le pose déjà). Garder `app.admin_read` / `app.admin_read_resources` + `audit_log` dans la même tx.
+   `withAdminRole(sql, session, async (tx) => { … })`  
+   où `session` est la **`VerifiedSession`** déjà vérifiée (import `withAdminRole` depuis `@repo/db`). **Ne pas** passer `{ orgId, userId }` en clair — le helper exige la session brandée et vérifie `role === "admin"`.
+2. **Dans le même callback** : retirer le `set_config('app.user_id', …)` redondant (`withAdminRole` le pose déjà depuis la session). Garder `app.admin_read` / `app.admin_read_resources` + `audit_log` dans la même tx.
 3. **Garde CI projet** (`admin-read-guard-scan.ts`) : retirer `withTenant(..., "admin")` de l’allowlist utile ; **ajouter** le fichier kit qui implémente `withAdminRole` (ex. `packages/db/src/client.ts`) à `ALLOWED_TS` pour que le scan `set_config('app.role','admin')` ne échoue pas.
-4. **Actions `defineAction` admin** : aucun changement projet si vous utilisez le `runPrivateAction` kit — il appelle déjà `withAdminRole` quand `session.role === "admin"` (ex. journal d’audit via `ctx.tx`).
+4. **Actions `defineAction` admin** : aucun changement projet si vous utilisez le `runPrivateAction` kit — il appelle déjà `withAdminRole(session)` et pose l’audit allowed dans le même `begin` que l’action.
 
 #### Migration projets existants (lot E — audit meta / IP personnel / e2e)
 
