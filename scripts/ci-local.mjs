@@ -301,6 +301,7 @@ function kitTestScriptsForPaths(paths) {
     if (
       n.startsWith("tests/ci/") ||
       n.startsWith("template/.kit/scripts/ci/") ||
+      n.startsWith("template/.kit/scripts/e2e/") ||
       n.startsWith("scripts/ci-local")
     ) {
       scripts.add("test:ci");
