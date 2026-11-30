@@ -143,11 +143,13 @@ export const kitConfig = {
     extraMetaKeys: {} as Readonly<
       Record<
         string,
-        | { type: "string"; max?: number }
-        | { type: "uuid" }
-        | { type: "uuid[]"; maxItems?: number }
-        | { type: "int"; min?: number; max?: number }
-        | { type: "string[]"; maxItems?: number; maxLen?: number }
+        (
+          | { type: "string"; max?: number }
+          | { type: "uuid" }
+          | { type: "uuid[]"; maxItems?: number }
+          | { type: "int"; min?: number; max?: number }
+          | { type: "string[]"; maxItems?: number; maxLen?: number }
+        ) & { dataClass: "interne" | "personnel" | "sensible" }
       >
     >,
   },

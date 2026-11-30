@@ -5,11 +5,13 @@ import {
 } from "./extra-meta.ts";
 
 export {
+  AUDIT_EXTRA_META_ALLOWED_DATA_CLASSES,
   AUDIT_EXTRA_META_KEY_RE,
   AUDIT_EXTRA_META_MAX_KEYS,
   AuditExtraMetaConfigError,
   auditExtraMetaSpecToZod,
   buildAuditExtraMetaShape,
+  type AuditExtraMetaDataClass,
   type AuditExtraMetaKeySpec,
 } from "./extra-meta.ts";
 
@@ -84,12 +86,17 @@ let effectiveAuditMetaSchema: z.ZodType = auditMetaSchema;
 /**
  * Register project-only optional meta keys (kit-proposal 026 / #107).
  * Call once at process boot (createProjectCore / bootAuditExtraMeta).
- * Pass `{}` / undefined / null to reset to kit-only allowlist.
+ * - `undefined` = no-op (keeps the current allowlist — never wipe a prior boot).
+ * - `null` or `{}` = reset to kit-only allowlist.
+ * - non-empty object = replace project extras with these specs.
  */
 export function configureAuditExtraMeta(
   specs: Readonly<Record<string, AuditExtraMetaKeySpec>> | undefined | null,
 ): void {
-  if (specs == null || Object.keys(specs).length === 0) {
+  if (specs === undefined) {
+    return;
+  }
+  if (specs === null || Object.keys(specs).length === 0) {
     effectiveAuditMetaSchema = auditMetaSchema;
     return;
   }

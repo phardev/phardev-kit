@@ -1,19 +1,30 @@
 /**
  * Project extension for audit.meta allowlist (#107 / kit-proposal 026).
  * Kit keys stay in meta.ts; projects register bounded optional keys at boot.
- * Never PII in meta (ADR-0008).
+ * Never PII in meta (ADR-0008). Config lives in kitConfig (project zone);
+ * this module is kit.lock — the extension surface is the config only.
  */
 import { z } from "zod";
 
 export const AUDIT_EXTRA_META_MAX_KEYS = 32;
 export const AUDIT_EXTRA_META_KEY_RE = /^[a-z][a-zA-Z0-9]{0,63}$/;
 
-export type AuditExtraMetaKeySpec =
+/** Declared class for an extra meta key (column meta remains `interne`). */
+export type AuditExtraMetaDataClass = "interne" | "personnel" | "sensible";
+
+/** Only `interne` is accepted for now — personnel/sensible refused at config. */
+export const AUDIT_EXTRA_META_ALLOWED_DATA_CLASSES = ["interne"] as const;
+
+type AuditExtraMetaValueSpec =
   | { type: "string"; max?: number }
   | { type: "uuid" }
   | { type: "uuid[]"; maxItems?: number }
   | { type: "int"; min?: number; max?: number }
   | { type: "string[]"; maxItems?: number; maxLen?: number };
+
+export type AuditExtraMetaKeySpec = AuditExtraMetaValueSpec & {
+  dataClass: AuditExtraMetaDataClass;
+};
 
 export class AuditExtraMetaConfigError extends Error {
   readonly code = "AUDIT_EXTRA_META_CONFIG";
@@ -24,10 +35,12 @@ export class AuditExtraMetaConfigError extends Error {
 }
 
 /**
- * @param {AuditExtraMetaKeySpec} spec
+ * @param {AuditExtraMetaValueSpec} spec
  * @returns {z.ZodTypeAny}
  */
-export function auditExtraMetaSpecToZod(spec: AuditExtraMetaKeySpec): z.ZodTypeAny {
+export function auditExtraMetaSpecToZod(
+  spec: AuditExtraMetaValueSpec,
+): z.ZodTypeAny {
   switch (spec.type) {
     case "string": {
       const max = spec.max ?? 256;
@@ -88,6 +101,26 @@ export function auditExtraMetaSpecToZod(spec: AuditExtraMetaKeySpec): z.ZodTypeA
   }
 }
 
+function assertExtraMetaDataClass(
+  key: string,
+  dataClass: unknown,
+): asserts dataClass is AuditExtraMetaDataClass {
+  if (dataClass !== "interne" && dataClass !== "personnel" && dataClass !== "sensible") {
+    throw new AuditExtraMetaConfigError(
+      `audit.extraMetaKeys.${key}: dataClass is required and must be "interne" | "personnel" | "sensible" (got ${JSON.stringify(dataClass)})`,
+    );
+  }
+  if (
+    !(AUDIT_EXTRA_META_ALLOWED_DATA_CLASSES as readonly string[]).includes(
+      dataClass,
+    )
+  ) {
+    throw new AuditExtraMetaConfigError(
+      `audit.extraMetaKeys.${key}: dataClass ${JSON.stringify(dataClass)} is not allowed — only "interne" is accepted for audit.meta extras (column meta stays interne; personnel/sensible belong in classified columns, not audit meta)`,
+    );
+  }
+}
+
 /**
  * Validate specs and build a Zod raw shape (all keys optional).
  * @param {Readonly<Record<string, AuditExtraMetaKeySpec>>} specs
@@ -122,6 +155,7 @@ export function buildAuditExtraMetaShape(
         `audit.extraMetaKeys.${key}: missing type`,
       );
     }
+    assertExtraMetaDataClass(key, (spec as { dataClass?: unknown }).dataClass);
     shape[key] = auditExtraMetaSpecToZod(spec).optional();
   }
   return shape;

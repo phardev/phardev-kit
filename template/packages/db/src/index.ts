@@ -150,6 +150,7 @@ export {
   type SensitiveReadSummary,
 } from "./crypto/index.ts";
 export {
+  AUDIT_EXTRA_META_ALLOWED_DATA_CLASSES,
   AUDIT_EXTRA_META_KEY_RE,
   AUDIT_EXTRA_META_MAX_KEYS,
   AUDIT_META_KEYS,
@@ -163,6 +164,7 @@ export {
   parseAuditResource,
   resetAuditExtraMetaForTests,
   type AuditEntry,
+  type AuditExtraMetaDataClass,
   type AuditExtraMetaKeySpec,
   type AuditResult,
   type AuditWriter,

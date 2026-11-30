@@ -114,21 +114,24 @@ export const kitConfig = {
   /**
    * Journal d'audit — clés meta projet (#107 / kit-proposal 026, ADR-0008).
    * Fusionnées dans parseAuditMeta au boot (createProjectCore / bootAuditExtraMeta).
+   * Chaque clé déclare `dataClass` (seule valeur acceptée pour l’instant : `"interne"`).
    * Jamais de PII. Types : string | uuid | uuid[] | int | string[].
    * Exemple :
-   * // previousFlag: { type: "string", max: 64 },
-   * // objectId: { type: "uuid" },
-   * // documentVersion: { type: "int", min: 0, max: 1_000_000 },
+   * // previousFlag: { type: "string", max: 64, dataClass: "interne" },
+   * // objectId: { type: "uuid", dataClass: "interne" },
+   * // documentVersion: { type: "int", min: 0, max: 1_000_000, dataClass: "interne" },
    */
   audit: {
     extraMetaKeys: {} as Readonly<
       Record<
         string,
-        | { type: "string"; max?: number }
-        | { type: "uuid" }
-        | { type: "uuid[]"; maxItems?: number }
-        | { type: "int"; min?: number; max?: number }
-        | { type: "string[]"; maxItems?: number; maxLen?: number }
+        (
+          | { type: "string"; max?: number }
+          | { type: "uuid" }
+          | { type: "uuid[]"; maxItems?: number }
+          | { type: "int"; min?: number; max?: number }
+          | { type: "string[]"; maxItems?: number; maxLen?: number }
+        ) & { dataClass: "interne" | "personnel" | "sensible" }
       >
     >,
   },
