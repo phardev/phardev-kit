@@ -9,30 +9,26 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+## [1.0.0-rc.9] — 2026-11-30
+
 ### Added
 
-- **`kitConfig.audit.extraMetaKeys`** (#107 / kit-proposal 026) : point d’extension projet pour enrichir l’allowlist `audit.audit_log.meta` (types bornés `string` | `uuid` | `uuid[]` | `int` | `string[]`, max 32 clés, chaque clé déclare `dataClass` — seule valeur acceptée : `"interne"` ; `personnel` / `sensible` refusés à la config ; pas de collision avec les clés kit, jamais de PII). `configureAuditExtraMeta` / `bootAuditExtraMeta` / `createProjectCore({ auditExtraMetaKeys })` au boot (`undefined` = no-op, ne remet pas à zéro un boot précédent). ADR-0008.
+- **`kitConfig.audit.extraMetaKeys`** (#107 / kit-proposal 026 / #112) : point d’extension projet pour enrichir l’allowlist `audit.audit_log.meta` (types bornés `string` | `uuid` | `uuid[]` | `int` | `string[]`, max 32 clés, chaque clé déclare `dataClass` — seule valeur acceptée : `"interne"` ; `personnel` / `sensible` refusés à la config ; pas de collision avec les clés kit, jamais de PII). `configureAuditExtraMeta` / `bootAuditExtraMeta` / `createProjectCore({ auditExtraMetaKeys })` au boot (`undefined` = no-op, ne remet pas à zéro un boot précédent). ADR-0008.
+- **Méthode pilotage multi-agents** (#111 / kit-proposal 029 / #114) : `docs/methode/pilotage-multi-agents.md` (worktree Desktop, cycle revue/delta, **Rôle de l’architecte**) ; puces AGENTS-core ; `start-issue` / `pr-review` (« Après la revue ») ; section **`## Consignes agent`** (issue form + sync check).
 
 ### Changed
 
-- **Base de test par projet** (#108 / kit-proposal 027) : plus de conteneur/port partagés (`phardev-project-db-test` / `54330`). Question Copier `db_test_port` (défaut = hash stable `sha256(project_name)` dans **54331–54999**, modifiable) ; conteneur `<project_name>-db-test` ; verrou `ci:local` propre au slug. Override runtime : `PHARDEV_DB_TEST_PORT`. Kit self-test reste sur `:54329` / `phardev-kit-db-test`.
-- **Login web custom** (#106 / kit-proposal 025) : Copier `_skip_if_exists` sur `apps/web/src/app/login/page.tsx` + `login-form*` ; README gabarit vs vue projet (knip / budgets). Un projet avec sa propre vue peut supprimer le form mort sans qu’un update le recrée.
-- **Tests lockout projet** (#109 / kit-proposal 028) : `packages/auth/src/login-lockout.integration.test.ts` (fingerprint, UPSERT concurrent, purge) ; `ci:local` lance les intégration `packages/auth` dès que `packages/auth` **ou** `packages/db` est touché ; `AUTH_DATABASE_URL` posé par le setup Vitest.
-- **Anonymisation docs rc.9** : ADR / PRD — retrait des noms de produits tiers identifiants (API RH, recrutement, prélèvement, SaaS métier, ESP, référentiel produits ; « rapport d’audit externe » à la place des sigles cabinet).
-- **Méthode pilotage multi-agents** (#111 / kit-proposal 029) : `docs/methode/pilotage-multi-agents.md` (worktree Desktop, cycle revue/delta, **Rôle de l’architecte**) ; puces AGENTS-core ; `start-issue` / `pr-review` (« Après la revue ») ; section **`## Consignes agent`** (issue form + sync check).
+- **Base de test par projet** (#108 / kit-proposal 027 / #110) : plus de conteneur/port partagés (`phardev-project-db-test` / `54330`). Question Copier `db_test_port` (défaut = hash stable `sha256(project_name)` dans **54331–54999**, modifiable) ; conteneur `<project_name>-db-test` ; verrou `ci:local` propre au slug. Override runtime : `PHARDEV_DB_TEST_PORT`. Kit self-test reste sur `:54329` / `phardev-kit-db-test`.
+- **Login web custom** (#106 / kit-proposal 025 / #114) : Copier `_skip_if_exists` sur `apps/web/src/app/login/page.tsx` + `login-form*` ; README gabarit vs vue projet (knip / budgets). Un projet avec sa propre vue peut supprimer le form mort sans qu’un update le recrée.
+- **Tests lockout projet** (#109 / kit-proposal 028 / #114) : `packages/auth/src/login-lockout.integration.test.ts` (fingerprint, UPSERT concurrent, purge) ; `ci:local` lance les intégration `packages/auth` dès que `packages/auth` **ou** `packages/db` est touché ; `AUTH_DATABASE_URL` posé par le setup Vitest.
+- **Anonymisation docs** : ADR / PRD — retrait des noms de produits tiers identifiants (API RH, recrutement, prélèvement, SaaS métier, ESP, référentiel produits ; « rapport d’audit externe » à la place des sigles cabinet).
 
-#### Mise à jour depuis rc.8 (projets existants)
+### Mise à jour depuis rc.8
 
-1. `pnpm db:test:down`
-2. `docker rm -f phardev-project-db-test` (s'il traîne)
-3. `copier update`, en répondant à la question `db_test_port` (le défaut proposé convient)
-4. `pnpm db:test:up`
+1. **Base de test propre au projet (027)** — `pnpm db:test:down` ; `docker rm -f phardev-project-db-test` s’il traîne ; `copier update` en répondant à `db_test_port` (le défaut proposé convient) ; `pnpm db:test:up`. Aligner scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-project-db-test` sur `getDbPort()` / `kitConfig.dbTest.port` (ou `PHARDEV_DB_TEST_PORT`).
+2. **Extension de l’audit (026)** — remplacer tout `INSERT` direct dans `audit.audit_log` (ou meta libre) par une déclaration + le writer kit.
 
-Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-project-db-test` : les aligner sur `getDbPort()` / `kitConfig.dbTest.port` (ou `PHARDEV_DB_TEST_PORT`).
-
-5. **Audit meta hors allowlist (026)** — remplacer tout `INSERT` direct dans `audit.audit_log` (ou meta libre) par une déclaration + le writer kit :
-
-   **Avant** (interdit — contourne l’allowlist / la classification) :
+   **Avant** (interdit) :
 
    ```sql
    INSERT INTO audit.audit_log (id, action, result, meta)
@@ -40,7 +36,7 @@ Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-pro
            jsonb_build_object('previousFlag', 'draft', 'objectId', $1));
    ```
 
-   **Après** — (1) déclarer dans `kit.config.ts` :
+   **Après** — déclarer dans `kit.config.ts` :
 
    ```ts
    audit: {
@@ -51,7 +47,7 @@ Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-pro
    },
    ```
 
-   (2) boot déjà câblé (`bootAuditExtraMeta` / `createProjectCore`) ; (3) écrire via le writer :
+   puis écrire via le writer (`bootAuditExtraMeta` / `createProjectCore` déjà câblés) :
 
    ```ts
    await audit.write({
@@ -62,12 +58,12 @@ Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-pro
    // ou insertAuditLog(tx, { … }) dans la même transaction que l’action
    ```
 
-   Supprimer l’INSERT brut. Ne jamais déclarer `dataClass: "personnel"` / `"sensible"` sur une clé meta (refusé) — ces classes restent sur les colonnes classifiées.
+   Supprimer l’INSERT brut. Ne jamais déclarer `dataClass: "personnel"` / `"sensible"` sur une clé meta (refusé).
+3. **Formulaire de login (025)** — si le projet a déjà une vue login (`LoginView` ou équivalent) : supprimer `apps/web/src/app/login/login-form.tsx` / `login-form-submit.ts` (+ test unitaire) s’ils ne sont plus importés ; retirer les exemptions knip / filtres budgets associés. Après update Copier, ces chemins ne sont plus réécrits (`_skip_if_exists`). Lire `apps/web/src/app/login/README.md`.
+4. **Tests lockout (028)** — après update, retirer d’éventuels tests lockout **locaux** en doublon du gabarit. Les preuves tournent via `ci:local` projet seulement si `packages/auth` ou `packages/db` change.
+5. **Méthode de pilotage (029)** — adopter `~/Desktop/<repo>-<N>` et la section **`## Consignes agent`** sur les **nouvelles** issues ; lier `docs/methode/pilotage-multi-agents.md` depuis `AGENTS.local.md` si utile. Les issues déjà ouvertes n’ont pas besoin d’être réécrites.
 
-6. **Login custom (025)** — si le projet a déjà une vue login (`LoginView` ou équivalent) : supprimer `apps/web/src/app/login/login-form.tsx` / `login-form-submit.ts` (+ test unitaire) s’ils ne sont plus importés ; retirer les exemptions knip / filtres budgets projet associés. Après update Copier, ces chemins ne sont plus réécrits (`_skip_if_exists`). Lire `apps/web/src/app/login/README.md`.
-7. **Lockout tests (028)** — après update, retirer d’éventuels tests lockout **locaux** en doublon du gabarit. Les preuves tournent via `ci:local` projet seulement si `packages/auth` ou `packages/db` change.
-8. **Anonymisation docs** — rien à faire côté code projet ; les ADR embarqués (`.kit/adr/`) se mettent à jour avec le kit. Ne pas réintroduire de noms de produits clients dans les docs kit.
-9. **Pilotage multi-agents (029)** — adopter `~/Desktop/<repo>-<N>` et la section **`## Consignes agent`** sur les **nouvelles** issues ; lier `docs/methode/pilotage-multi-agents.md` depuis `AGENTS.local.md` si utile. Les issues déjà ouvertes n’ont pas besoin d’être réécrites.
+Anonymisation docs : rien à faire côté code projet ; les ADR embarqués (`.kit/adr/`) se mettent à jour avec le kit. Ne pas réintroduire de noms de produits clients dans les docs kit.
 
 ## [1.0.0-rc.8] — 2026-11-27
 
