@@ -1,14 +1,15 @@
 # Disposable Postgres for project tests (AGENTS-core rule 2, KIT-0015).
 # Image pinned: minor + digest (.kit/scripts/db-test/postgres-image.mjs).
 # Password: PHARDEV_DB_TEST_PASSWORD (required, no default — KIT-0012).
+# Port / container: set by db:test:up from project slug (#108 / kit-proposal 027).
 # Optimisations test only: fsync / synchronous_commit / full_page_writes off + tmpfs.
 services:
   db-test:
     image: ${POSTGRES_IMAGE:-postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4}
-    container_name: phardev-project-db-test
+    container_name: ${PHARDEV_DB_TEST_CONTAINER}
     ports:
-      # Distinct from kit self-test (:54329) so local sessions can coexist.
-      - "54330:5432"
+      # Distinct per project (54331–54999); kit self-test uses :54329.
+      - "${PHARDEV_DB_TEST_PORT}:5432"
     environment:
       POSTGRES_USER: postgres
       # Value injected by db:test:up via resolveTestPassword() (env or ephemeral crypto).

@@ -26,6 +26,18 @@ project_name:
     Le nom doit être un slug kebab-case (ex. acme-app, trade-app).
     {% endif %}
 
+db_test_port:
+  type: int
+  help: >-
+    Port hôte Postgres jetable (db:test / recette:up). Défaut = hash stable
+    de project_name dans 54331–54999 ; modifiable si conflit local.
+    Override runtime : PHARDEV_DB_TEST_PORT.
+  default: "{{ 54331 + (('0x' ~ (project_name | hash('sha256'))[:8]) | int(base=16) % 669) }}"
+  validator: >-
+    {% if db_test_port < 54331 or db_test_port > 54999 %}
+    Le port doit être dans 54331–54999 (kit self-test réserve 54329).
+    {% endif %}
+
 hosting:
   type: str
   help: Mode d'hébergement AWS (ADR-0010) — obligatoire
