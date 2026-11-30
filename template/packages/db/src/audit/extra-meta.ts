@@ -104,7 +104,8 @@ export function buildAuditExtraMetaShape(
     );
   }
   const reserved = new Set(reservedKitKeys);
-  const shape: z.ZodRawShape = {};
+  // Mutable bag — ZodRawShape is Readonly in Zod 4 (index signature write forbidden).
+  const shape: Record<string, z.ZodTypeAny> = {};
   for (const [key, spec] of entries) {
     if (!AUDIT_EXTRA_META_KEY_RE.test(key)) {
       throw new AuditExtraMetaConfigError(
