@@ -12,6 +12,8 @@ export async function register(): Promise<void> {
   const { kitConfig } = await import("../../../kit.config.ts");
   const { bootWebAppRoles } = await import("./boot-app-roles.ts");
   bootWebAppRoles(kitConfig.appRoles);
+  const { bootAuditExtraMeta } = await import("@repo/core");
+  bootAuditExtraMeta(kitConfig.audit.extraMetaKeys);
   const { assertActiveThemeResolves } = await import(
     // Kit ships this .mjs without ambient types.
     // @ts-expect-error — no declaration for packages/ui/scripts/*.mjs

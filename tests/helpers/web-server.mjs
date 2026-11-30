@@ -115,12 +115,12 @@ function ensureTemplatePackageJson() {
 
 /**
  * Dogfood kit.config.ts (jinja is Copier source of truth).
- * Required so apps/web instrumentation can boot appRoles (#98).
- * gitignored — see .gitignore.
+ * Required so apps/web instrumentation can boot appRoles (#98)
+ * and audit.extraMetaKeys (#107 / 026). gitignored — see .gitignore.
+ * Always rewritten so shape stays aligned with instrumentation / createCore.
  */
 export function ensureTemplateKitConfig() {
   const configPath = join(templateRoot, "kit.config.ts");
-  if (existsSync(configPath)) return;
   writeFileSync(
     configPath,
     `/** Dogfood only — Copier renders kit.config.ts.jinja in real projects. */
@@ -139,6 +139,20 @@ export const kitConfig = {
     },
   },
   ui: { activeTheme: "default" },
+  audit: {
+    extraMetaKeys: {} as Readonly<
+      Record<
+        string,
+        (
+          | { type: "string"; max?: number }
+          | { type: "uuid" }
+          | { type: "uuid[]"; maxItems?: number }
+          | { type: "int"; min?: number; max?: number }
+          | { type: "string[]"; maxItems?: number; maxLen?: number }
+        ) & { dataClass: "interne" | "personnel" | "sensible" }
+      >
+    >,
+  },
 };
 `,
   );

@@ -1,4 +1,6 @@
+import { bootAuditExtraMeta } from "@repo/core";
 import { createWorkerRuntime } from "@repo/integrations/worker";
+import { kitConfig } from "../../../kit.config.ts";
 import { loadWorkerAppEnv } from "./env.ts";
 
 export { loadWorkerAppEnv } from "./env.ts";
@@ -9,6 +11,7 @@ export { loadWorkerAppEnv } from "./env.ts";
  */
 export async function main(env: NodeJS.ProcessEnv = process.env): Promise<void> {
   loadWorkerAppEnv(env);
+  bootAuditExtraMeta(kitConfig.audit.extraMetaKeys);
   const runtime = createWorkerRuntime({ env });
   await runtime.start();
 
