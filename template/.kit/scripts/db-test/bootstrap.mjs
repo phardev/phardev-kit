@@ -5,6 +5,7 @@ import postgres from "postgres";
 import {
   DB_NAME,
   connectionUrl,
+  getDbPort,
   resolveTestPassword,
 } from "./env.mjs";
 import { applyJournalMigrations } from "./migrate.mjs";
@@ -34,7 +35,7 @@ export async function waitReady(database, maxAttempts = 60) {
       await new Promise((r) => setTimeout(r, 500));
     }
   }
-  throw new Error(`Postgres on :54329 db=${database} not ready`);
+  throw new Error(`Postgres on :${getDbPort()} db=${database} not ready`);
 }
 
 /**
