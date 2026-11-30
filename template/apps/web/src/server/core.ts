@@ -13,6 +13,7 @@ export function getProjectCore(): ProjectCoreFacade {
     loadWebEnv();
     project = createProjectCore({
       limits: { actionTimeoutMs: kitConfig.timeouts.actionMs },
+      auditExtraMetaKeys: kitConfig.audit.extraMetaKeys,
     });
   }
   return project;

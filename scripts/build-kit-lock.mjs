@@ -37,7 +37,7 @@ const contextSrc = join(repoRoot, "CONTEXT.md");
 const glossaryKitDst = join(templateRoot, ".kit", "GLOSSARY-kit.md");
 
 /** Version du kit embarquée dans le lock. */
-const KIT_VERSION = "1.0.0-rc.8";
+const KIT_VERSION = "1.0.0-rc.9";
 
 const KNIP_IGNORE_ISSUE_KINDS = ["exports", "types", "nsExports", "nsTypes"];
 const KNIP_CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;

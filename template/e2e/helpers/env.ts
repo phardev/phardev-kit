@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { getDbPort } from "../../.kit/scripts/db-test/env.mjs";
 
 /** Dedicated e2e port — never next dev (3000) or ad-hoc servers. */
 export const E2E_PORT = 3100;
@@ -15,11 +16,6 @@ const LOGIN = {
   worker: "kit_worker",
   ingest: "kit_ingest",
 } as const;
-
-/** Generated-project disposable DB only (54330) — never kit :54329 or host Postgres. */
-function e2eDbPort() {
-  return process.env.PHARDEV_DB_TEST_PORT || "54330";
-}
 
 function resolveTestPassword() {
   const existing = process.env.PHARDEV_DB_TEST_PASSWORD;
@@ -40,7 +36,7 @@ export function resolveE2eUserPassword() {
 
 export function connectionUrl(user: string, database = "phardev_kit_test") {
   const enc = encodeURIComponent(resolveTestPassword());
-  return `postgres://${user}:${enc}@127.0.0.1:${e2eDbPort()}/${database}`;
+  return `postgres://${user}:${enc}@127.0.0.1:${getDbPort()}/${database}`;
 }
 
 export function ensureE2eSecrets() {
@@ -52,7 +48,7 @@ export function ensureE2eSecrets() {
   if (!process.env.AUTH_FIELD_ENCRYPTION_KEY) {
     process.env.AUTH_FIELD_ENCRYPTION_KEY = randomBytes(32).toString("base64");
   }
-  process.env.PHARDEV_DB_TEST_PORT = e2eDbPort();
+  process.env.PHARDEV_DB_TEST_PORT = getDbPort();
   process.env.DATABASE_URL = connectionUrl(LOGIN.app);
   process.env.AUTH_DATABASE_URL = connectionUrl(LOGIN.auth);
   process.env.WEB_APP_URL = E2E_ORIGIN;

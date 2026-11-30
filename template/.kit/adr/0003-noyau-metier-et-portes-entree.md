@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Le projet client B (mobile + API) a besoin d'une API mobile, d'une IP fixe (Tempo), de webhooks et de tâches planifiées ; le projet client A (plateforme commerciale multi-tenant) peut démarrer en Next.js seul. Dans le projet audité antérieur, un contrôle présent sur un chemin et absent sur un autre a ouvert /admin sans authentification (F-01).
+Le projet client B (mobile + API) a besoin d'une API mobile, d'une IP fixe sortante (API RH tierce sans webhooks), de webhooks et de tâches planifiées ; le projet client A (plateforme commerciale multi-tenant) peut démarrer en Next.js seul. Dans le projet audité antérieur, un contrôle présent sur un chemin et absent sur un autre a ouvert /admin sans authentification (F-01).
 
 ## Décision
 
@@ -41,3 +41,4 @@ F-01, A01-2021-01 (audit externe B).
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
 - **2026-11-26** — `limits.actionTimeoutMs` + `TimeoutError` natifs sur `defineAction` / `definePublicAction` (#94 / kit-proposal 020) ; filet SQL = `transaction_timeout` PG17+ (#96), pas le `Promise.race` (demande explicite de Victor).
+- **2026-11-30** — anonymisation rc.9 : retrait des noms de produits tiers identifiants (demande explicite de Victor).

@@ -1,6 +1,6 @@
 /**
- * Verrou exclusif : un seul `pnpm ci:local` à la fois sur la machine.
- * mkdir atomique sous os.tmpdir().
+ * Verrou exclusif : un seul `pnpm ci:local` à la fois **par projet**.
+ * mkdir atomique sous os.tmpdir() — nom dérivé du slug (#108 / kit-proposal 027).
  */
 import {
   mkdirSync,
@@ -10,9 +10,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-const LOCK_DIR = join(tmpdir(), "phardev-ci-local.lock.d");
-const PID_FILE = join(LOCK_DIR, "pid");
+import {
+  deriveCiLocalLockDirName,
+  resolveProjectSlug,
+} from "../db-test/env.mjs";
 
 /**
  * @returns {() => void} release
@@ -22,14 +23,17 @@ export function acquireCiLocalLock() {
   if (process.env.CI_LOCAL_SKIP_LOCK === "1") {
     return () => {};
   }
+  const slug = resolveProjectSlug();
+  const lockDir = join(tmpdir(), deriveCiLocalLockDirName(slug));
+  const pidFile = join(lockDir, "pid");
   try {
-    mkdirSync(LOCK_DIR);
+    mkdirSync(lockDir);
   } catch (err) {
     const code = /** @type {NodeJS.ErrnoException} */ (err).code;
     if (code !== "EEXIST") throw err;
     let holder = "?";
     try {
-      holder = readFileSync(PID_FILE, "utf8").trim() || "?";
+      holder = readFileSync(pidFile, "utf8").trim() || "?";
     } catch {
       /* ignore */
     }
@@ -45,17 +49,17 @@ export function acquireCiLocalLock() {
     }
     if (alive) {
       throw new Error(
-        `ci:local déjà en cours (pid ${holder}). Un seul agent à la fois — attendre ou tuer le processus.`,
+        `ci:local déjà en cours pour « ${slug} » (pid ${holder}). Un seul agent à la fois sur ce projet — attendre ou tuer le processus.`,
       );
     }
     // Stale lock
-    rmSync(LOCK_DIR, { recursive: true, force: true });
-    mkdirSync(LOCK_DIR);
+    rmSync(lockDir, { recursive: true, force: true });
+    mkdirSync(lockDir);
   }
-  writeFileSync(PID_FILE, String(process.pid));
+  writeFileSync(pidFile, String(process.pid));
   return () => {
     try {
-      rmSync(LOCK_DIR, { recursive: true, force: true });
+      rmSync(lockDir, { recursive: true, force: true });
     } catch {
       /* ignore */
     }

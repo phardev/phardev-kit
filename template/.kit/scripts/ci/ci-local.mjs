@@ -32,6 +32,7 @@ import {
   ciLocalHasFailure,
   formatCiLocalReport,
   appsFromPaths,
+  integrationPackageTargets,
   packagesFromPaths,
 } from "./ci-local-report.mjs";
 import { computeRisk } from "./risk.mjs";
@@ -161,7 +162,8 @@ await runStep("test:unit (packages/apps touchés)", () => {
 });
 
 await runStep("test:integration (packages touchés)", () => {
-  if (pkgs.length === 0) {
+  const targets = integrationPackageTargets(pkgs);
+  if (targets.length === 0) {
     return {
       ok: true,
       skipped: true,
@@ -171,7 +173,6 @@ await runStep("test:integration (packages touchés)", () => {
   const up = pnpm(["db:test:up"]);
   if (!up.ok) return up;
   try {
-    const targets = pkgs.map((p) => `packages/${p}/src`);
     return runCmd(
       "pnpm",
       [

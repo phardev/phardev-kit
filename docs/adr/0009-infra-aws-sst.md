@@ -12,7 +12,7 @@ Choix de tout héberger en prod sur AWS. Il faut pouvoir redéployer la même st
 
 - Infrastructure-as-code avec **SST** (Next.js via OpenNext sur Lambda + CloudFront ; Fargate pour `apps/api` et `apps/worker` quand une IP fixe ou un processus long est nécessaire).
 - Région par défaut : eu-west-3 (Paris).
-- IP fixe sortante (ex. Tempo) : NAT Gateway + IP Elastic, coût refacturé au client.
+- IP fixe sortante (ex. API RH tierce) : NAT Gateway + IP Elastic, coût refacturé au client.
 - Rien n'est créé à la main dans la console.
 
 ## Conséquences
@@ -32,3 +32,4 @@ Choix de tout héberger en prod sur AWS. Il faut pouvoir redéployer la même st
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-30** — anonymisation rc.9 : retrait des noms de produits tiers identifiants (demande explicite de Victor).

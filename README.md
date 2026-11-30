@@ -55,6 +55,7 @@ Questions Copier :
 | Question | Valeurs | Défaut |
 |---|---|---|
 | `project_name` | slug kebab-case | — (obligatoire) |
+| `db_test_port` | int 54331–54999 | hash stable de `project_name` |
 | `hosting` | `client` \| `phardev` | — (obligatoire) |
 | `apps` | multi : `web`, `api`, `worker`, `mobile` | `["web"]` |
 | `domain` | string | `example.local` |

@@ -14,9 +14,14 @@ _exclude:
   - "{% if 'mobile' not in apps %}apps/mobile{% else %}!never-exclude-mobile!{% endif %}"
 
 # Artefacts thème / CSS générés — ne jamais écraser un projet existant (#88).
+# Login web custom — ne pas recréer le gabarit si le projet a déjà sa vue (#106 / 025).
 _skip_if_exists:
   - packages/ui/src/css/tokens.css
   - packages/ui/src/project/generated-tokens.css
+  - apps/web/src/app/login/page.tsx
+  - apps/web/src/app/login/login-form.tsx
+  - apps/web/src/app/login/login-form-submit.ts
+  - apps/web/src/app/login/login-form-submit.unit.test.ts
 
 project_name:
   type: str
@@ -24,6 +29,18 @@ project_name:
   validator: >-
     {% if not (project_name | regex_search('^[a-z][a-z0-9-]*$')) %}
     Le nom doit être un slug kebab-case (ex. acme-app, trade-app).
+    {% endif %}
+
+db_test_port:
+  type: int
+  help: >-
+    Port hôte Postgres jetable (db:test / recette:up). Défaut = hash stable
+    de project_name dans 54331–54999 ; modifiable si conflit local.
+    Override runtime : PHARDEV_DB_TEST_PORT.
+  default: "{{ 54331 + (('0x' ~ (project_name | hash('sha256'))[:8]) | int(base=16) % 669) }}"
+  validator: >-
+    {% if db_test_port < 54331 or db_test_port > 54999 %}
+    Le port doit être dans 54331–54999 (kit self-test réserve 54329).
     {% endif %}
 
 hosting:
