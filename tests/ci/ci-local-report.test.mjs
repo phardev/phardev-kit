@@ -10,6 +10,7 @@ import {
   ciLocalHasFailure,
   formatCiLocalReport,
   formatStepStatus,
+  integrationPackageTargets,
   packagesFromPaths,
 } from "../../template/.kit/scripts/ci/ci-local-report.mjs";
 
@@ -32,6 +33,17 @@ test("packagesFromPaths / appsFromPaths détectent les cibles monorepo", () => {
     ["api", "web"],
   );
   assert.deepEqual(appsFromPaths(["README.md"]), []);
+});
+
+test("integrationPackageTargets pulls auth when db is touched (#109 / 028)", () => {
+  assert.deepEqual(integrationPackageTargets(["db"]), ["packages/auth/src", "packages/db/src"]);
+  assert.deepEqual(integrationPackageTargets(["auth"]), ["packages/auth/src"]);
+  assert.deepEqual(integrationPackageTargets(["auth", "db"]), [
+    "packages/auth/src",
+    "packages/db/src",
+  ]);
+  assert.deepEqual(integrationPackageTargets(["core"]), ["packages/core/src"]);
+  assert.deepEqual(integrationPackageTargets([]), []);
 });
 
 test("assertGitWorktreeClean refuse un tree dirty (SHA ≠ fichiers)", () => {

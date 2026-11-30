@@ -14,9 +14,14 @@ _exclude:
   - "{% if 'mobile' not in apps %}apps/mobile{% else %}!never-exclude-mobile!{% endif %}"
 
 # Artefacts thème / CSS générés — ne jamais écraser un projet existant (#88).
+# Login web custom — ne pas recréer le gabarit si le projet a déjà sa vue (#106 / 025).
 _skip_if_exists:
   - packages/ui/src/css/tokens.css
   - packages/ui/src/project/generated-tokens.css
+  - apps/web/src/app/login/page.tsx
+  - apps/web/src/app/login/login-form.tsx
+  - apps/web/src/app/login/login-form-submit.ts
+  - apps/web/src/app/login/login-form-submit.unit.test.ts
 
 project_name:
   type: str

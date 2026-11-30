@@ -143,6 +143,22 @@ export function packagesFromPaths(paths) {
 }
 
 /**
+ * Vitest integration targets for touched packages (#109 / 028).
+ * Touching `packages/auth` **or** `packages/db` always includes
+ * `packages/auth/src` so login-lockout proofs run (fingerprint / UPSERT / purge).
+ * @param {string[]} pkgs — from {@link packagesFromPaths}
+ * @returns {string[]}
+ */
+export function integrationPackageTargets(pkgs) {
+  /** @type {Set<string>} */
+  const set = new Set(pkgs);
+  if (set.has("auth") || set.has("db")) {
+    set.add("auth");
+  }
+  return [...set].toSorted().map((p) => `packages/${p}/src`);
+}
+
+/**
  * Apps monorepo touchées (`apps/<name>/…`) — web / api / worker (#95).
  * @param {string[]} paths
  * @returns {string[]}

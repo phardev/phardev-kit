@@ -17,7 +17,7 @@ Victor développe seul, avec des agents Cursor, des projets clients au forfait q
 - les tests e2e montent à 45 minutes ;
 - toutes les PR demandent la même attention à Victor, qui est le goulot.
 
-Deux projets démarrent : **projet client B (mobile + API)** (1er décembre 2026, mobile + cockpit + API, intégrations Tempo / Youtrust / GoCardless) et **projet client A (plateforme commerciale multi-tenant)** (1er janvier 2027, refonte d'projet-legacy pour un client multi-tenant, sera ré-audité).
+Deux projets démarrent : **projet client B (mobile + API)** (1er décembre 2026, mobile + cockpit + API, intégrations API RH / recrutement / prélèvement) et **projet client A (plateforme commerciale multi-tenant)** (1er janvier 2027, refonte d'projet-legacy pour un client multi-tenant, sera ré-audité).
 
 ## 2. Objectif
 

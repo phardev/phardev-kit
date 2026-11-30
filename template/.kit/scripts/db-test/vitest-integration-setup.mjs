@@ -13,6 +13,8 @@ beforeAll(async () => {
   resolveTestPassword();
   handle = await cloneFileDatabase("kit_f");
   process.env.DATABASE_URL = fileDbUrl("app", handle.name);
+  // auth role — login_lockout / Better Auth paths (#109 / 028)
+  process.env.AUTH_DATABASE_URL = fileDbUrl("auth", handle.name);
   process.env.PHARDEV_TEST_DB = handle.name;
   process.env.PHARDEV_TEST_CLONE_MS = String(handle.cloneMs);
   console.info(
