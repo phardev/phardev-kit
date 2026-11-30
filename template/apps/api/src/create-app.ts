@@ -1,4 +1,5 @@
 import { createAppAuth } from "@repo/auth";
+import { bootAuditExtraMeta } from "@repo/core";
 import { createProjectCore } from "@repo/core/project";
 import { createIngest, type IngestFacade } from "@repo/integrations";
 import { Hono } from "hono";
@@ -30,10 +31,12 @@ export function createApiApp(
 ): ApiApp {
   // Auth/core expect ProcessEnv (string values); ApiEnv has coerced numbers.
   const processEnv = process.env;
+  bootAuditExtraMeta(kitConfig.audit.extraMetaKeys);
   const auth = createAppAuth({ env: processEnv, kit: kitConfig.auth });
   const core = createProjectCore({
     env: processEnv,
     limits: { actionTimeoutMs: kitConfig.timeouts.actionMs },
+    auditExtraMetaKeys: kitConfig.audit.extraMetaKeys,
   });
   const ownsIngest = options.ingest === undefined && !!env.INGEST_DATABASE_URL;
   const ingest =

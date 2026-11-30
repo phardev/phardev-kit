@@ -1,6 +1,21 @@
 import { z } from "zod";
+import {
+  buildAuditExtraMetaShape,
+  type AuditExtraMetaKeySpec,
+} from "./extra-meta.ts";
 
-/** Closed allowlist — unknown keys rejected (ADR-0008). */
+export {
+  AUDIT_EXTRA_META_ALLOWED_DATA_CLASSES,
+  AUDIT_EXTRA_META_KEY_RE,
+  AUDIT_EXTRA_META_MAX_KEYS,
+  AuditExtraMetaConfigError,
+  auditExtraMetaSpecToZod,
+  buildAuditExtraMetaShape,
+  type AuditExtraMetaDataClass,
+  type AuditExtraMetaKeySpec,
+} from "./extra-meta.ts";
+
+/** Closed kit allowlist — unknown keys rejected (ADR-0008). */
 export const AUDIT_META_KEYS = [
   "eventType",
   "subjectFingerprint",
@@ -65,6 +80,35 @@ export type AuditEntry = {
   meta?: AuditMeta | undefined;
 };
 
+/** Effective schema = kit allowlist (+ optional project extras). */
+let effectiveAuditMetaSchema: z.ZodType = auditMetaSchema;
+
+/**
+ * Register project-only optional meta keys (kit-proposal 026 / #107).
+ * Call once at process boot (createProjectCore / bootAuditExtraMeta).
+ * - `undefined` = no-op (keeps the current allowlist — never wipe a prior boot).
+ * - `null` or `{}` = reset to kit-only allowlist.
+ * - non-empty object = replace project extras with these specs.
+ */
+export function configureAuditExtraMeta(
+  specs: Readonly<Record<string, AuditExtraMetaKeySpec>> | undefined | null,
+): void {
+  if (specs === undefined) {
+    return;
+  }
+  if (specs === null || Object.keys(specs).length === 0) {
+    effectiveAuditMetaSchema = auditMetaSchema;
+    return;
+  }
+  const shape = buildAuditExtraMetaShape(specs, AUDIT_META_KEYS);
+  effectiveAuditMetaSchema = auditMetaSchema.extend(shape).strict();
+}
+
+/** Reset configuration (tests only). */
+export function resetAuditExtraMetaForTests(): void {
+  effectiveAuditMetaSchema = auditMetaSchema;
+}
+
 export function parseAuditResource(
   raw: string | null | undefined,
 ): string | null {
@@ -75,5 +119,5 @@ export function parseAuditResource(
 /** Parse and strip empty meta; throws on unknown keys / bad types. */
 export function parseAuditMeta(raw: unknown): AuditMeta {
   if (raw === undefined || raw === null) return {};
-  return auditMetaSchema.parse(raw);
+  return effectiveAuditMetaSchema.parse(raw) as AuditMeta;
 }

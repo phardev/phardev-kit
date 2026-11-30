@@ -9,6 +9,10 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+- **`kitConfig.audit.extraMetaKeys`** (#107 / kit-proposal 026) : point d’extension projet pour enrichir l’allowlist `audit.audit_log.meta` (types bornés `string` | `uuid` | `uuid[]` | `int` | `string[]`, max 32 clés, chaque clé déclare `dataClass` — seule valeur acceptée : `"interne"` ; `personnel` / `sensible` refusés à la config ; pas de collision avec les clés kit, jamais de PII). `configureAuditExtraMeta` / `bootAuditExtraMeta` / `createProjectCore({ auditExtraMetaKeys })` au boot (`undefined` = no-op, ne remet pas à zéro un boot précédent). ADR-0008.
+
 ### Changed
 
 - **Base de test par projet** (#108 / kit-proposal 027) : plus de conteneur/port partagés (`phardev-project-db-test` / `54330`). Question Copier `db_test_port` (défaut = hash stable `sha256(project_name)` dans **54331–54999**, modifiable) ; conteneur `<project_name>-db-test` ; verrou `ci:local` propre au slug. Override runtime : `PHARDEV_DB_TEST_PORT`. Kit self-test reste sur `:54329` / `phardev-kit-db-test`.
@@ -26,10 +30,44 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-project-db-test` : les aligner sur `getDbPort()` / `kitConfig.dbTest.port` (ou `PHARDEV_DB_TEST_PORT`).
 
-5. **Login custom (025)** — si le projet a déjà une vue login (`LoginView` ou équivalent) : supprimer `apps/web/src/app/login/login-form.tsx` / `login-form-submit.ts` (+ test unitaire) s’ils ne sont plus importés ; retirer les exemptions knip / filtres budgets projet associés. Après update Copier, ces chemins ne sont plus réécrits (`_skip_if_exists`). Lire `apps/web/src/app/login/README.md`.
-6. **Lockout tests (028)** — après update, retirer d’éventuels tests lockout **locaux** en doublon du gabarit. Les preuves tournent via `ci:local` projet seulement si `packages/auth` ou `packages/db` change.
-7. **Anonymisation docs** — rien à faire côté code projet ; les ADR embarqués (`.kit/adr/`) se mettent à jour avec le kit. Ne pas réintroduire de noms de produits clients dans les docs kit.
-8. **Pilotage multi-agents (029)** — adopter `~/Desktop/<repo>-<N>` et la section **`## Consignes agent`** sur les **nouvelles** issues ; lier `docs/methode/pilotage-multi-agents.md` depuis `AGENTS.local.md` si utile. Les issues déjà ouvertes n’ont pas besoin d’être réécrites.
+5. **Audit meta hors allowlist (026)** — remplacer tout `INSERT` direct dans `audit.audit_log` (ou meta libre) par une déclaration + le writer kit :
+
+   **Avant** (interdit — contourne l’allowlist / la classification) :
+
+   ```sql
+   INSERT INTO audit.audit_log (id, action, result, meta)
+   VALUES (gen_random_uuid(), 'dossier.transition', 'allowed',
+           jsonb_build_object('previousFlag', 'draft', 'objectId', $1));
+   ```
+
+   **Après** — (1) déclarer dans `kit.config.ts` :
+
+   ```ts
+   audit: {
+     extraMetaKeys: {
+       previousFlag: { type: "string", max: 64, dataClass: "interne" },
+       objectId: { type: "uuid", dataClass: "interne" },
+     },
+   },
+   ```
+
+   (2) boot déjà câblé (`bootAuditExtraMeta` / `createProjectCore`) ; (3) écrire via le writer :
+
+   ```ts
+   await audit.write({
+     action: "dossier.transition",
+     result: "allowed",
+     meta: { previousFlag: "draft", objectId },
+   });
+   // ou insertAuditLog(tx, { … }) dans la même transaction que l’action
+   ```
+
+   Supprimer l’INSERT brut. Ne jamais déclarer `dataClass: "personnel"` / `"sensible"` sur une clé meta (refusé) — ces classes restent sur les colonnes classifiées.
+
+6. **Login custom (025)** — si le projet a déjà une vue login (`LoginView` ou équivalent) : supprimer `apps/web/src/app/login/login-form.tsx` / `login-form-submit.ts` (+ test unitaire) s’ils ne sont plus importés ; retirer les exemptions knip / filtres budgets projet associés. Après update Copier, ces chemins ne sont plus réécrits (`_skip_if_exists`). Lire `apps/web/src/app/login/README.md`.
+7. **Lockout tests (028)** — après update, retirer d’éventuels tests lockout **locaux** en doublon du gabarit. Les preuves tournent via `ci:local` projet seulement si `packages/auth` ou `packages/db` change.
+8. **Anonymisation docs** — rien à faire côté code projet ; les ADR embarqués (`.kit/adr/`) se mettent à jour avec le kit. Ne pas réintroduire de noms de produits clients dans les docs kit.
+9. **Pilotage multi-agents (029)** — adopter `~/Desktop/<repo>-<N>` et la section **`## Consignes agent`** sur les **nouvelles** issues ; lier `docs/methode/pilotage-multi-agents.md` depuis `AGENTS.local.md` si utile. Les issues déjà ouvertes n’ont pas besoin d’être réécrites.
 
 ## [1.0.0-rc.8] — 2026-11-27
 

@@ -236,6 +236,12 @@
       "nsExports",
       "nsTypes"
     ],
+    "packages/core/src/engine/boot-audit-extra-meta.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
     "packages/core/src/engine/core-api.ts": [
       "exports",
       "types",
@@ -363,6 +369,12 @@
       "nsTypes"
     ],
     "packages/db/src/assert-tenant-rls-catalog.ts": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes"
+    ],
+    "packages/db/src/audit/extra-meta.ts": [
       "exports",
       "types",
       "nsExports",

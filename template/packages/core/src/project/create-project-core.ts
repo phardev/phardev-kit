@@ -1,6 +1,8 @@
 import {
+  configureAuditExtraMeta,
   createAuditWriter,
   createDb,
+  type AuditExtraMetaKeySpec,
   type AuditWriter,
   type KeyProvider,
   type Sql,
@@ -23,6 +25,11 @@ export type CreateProjectCoreOptions = {
   keyProvider?: KeyProvider;
   /** Override createCore limits (ex. kitConfig.timeouts.actionMs). */
   limits?: CoreLimits;
+  /**
+   * Project audit.meta extras (kitConfig.audit.extraMetaKeys) — #107 / 026.
+   * Applied before createCore so insertAuditLog uses the merged allowlist.
+   */
+  auditExtraMetaKeys?: Readonly<Record<string, AuditExtraMetaKeySpec>>;
 };
 
 export type ProjectCoreFacade = {
@@ -42,6 +49,7 @@ export function createProjectCore(
   const env = loadProjectEnv(opts.env);
   const ownsDb = opts.db === undefined;
   const db = opts.db ?? createDb(env.DATABASE_URL);
+  configureAuditExtraMeta(opts.auditExtraMetaKeys);
   const audit = opts.audit ?? createAuditWriter(db);
   const keyProvider = opts.keyProvider ?? keyProviderFromProjectEnv(env);
 
