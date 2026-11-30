@@ -3,22 +3,19 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import {
-  POSTGRES_IMAGE,
+  composeDbTestEnv,
   getComposeFile,
   getProjectRoot,
-  resolveTestPassword,
 } from "./env.mjs";
 
 export function runDbTestDown() {
-  resolveTestPassword();
-
   const result = spawnSync(
     "docker",
     ["compose", "-f", getComposeFile(), "down", "--volumes", "--remove-orphans"],
     {
       cwd: getProjectRoot(),
       encoding: "utf8",
-      env: { ...process.env, POSTGRES_IMAGE },
+      env: composeDbTestEnv(),
     },
   );
 

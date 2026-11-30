@@ -7,15 +7,29 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { bootstrapDisposableDb } from "./bootstrap.mjs";
 import {
-  POSTGRES_IMAGE,
+  composeDbTestEnv,
   getComposeFile,
+  getDbPort,
+  getDbTestContainerName,
   getProjectRoot,
-  resolveTestPassword,
 } from "./env.mjs";
 import { ensureModelDatabase } from "./model.mjs";
+import {
+  checkDbTestPortConflict,
+  formatPortConflictMessage,
+  findContainersPublishingPort,
+} from "./port-conflict.mjs";
 
 export async function runDbTestUp() {
-  const password = resolveTestPassword();
+  const env = composeDbTestEnv();
+  const port = env.PHARDEV_DB_TEST_PORT;
+  const container = env.PHARDEV_DB_TEST_CONTAINER;
+
+  const before = checkDbTestPortConflict(port, container);
+  if (before) {
+    console.error(before);
+    process.exit(1);
+  }
 
   const up = spawnSync(
     "docker",
@@ -23,20 +37,36 @@ export async function runDbTestUp() {
     {
       cwd: getProjectRoot(),
       encoding: "utf8",
-      env: {
-        ...process.env,
-        PHARDEV_DB_TEST_PASSWORD: password,
-        POSTGRES_IMAGE,
-      },
+      env,
     },
   );
 
   if (up.status !== 0) {
+    const dockerPs = spawnSync(
+      "docker",
+      ["ps", "--format", "{{.Names}}\t{{.Ports}}"],
+      { encoding: "utf8" },
+    );
+    const holders = findContainersPublishingPort(
+      dockerPs.stdout || "",
+      port,
+    ).filter((name) => name !== container);
+    if (holders.length > 0) {
+      console.error(
+        formatPortConflictMessage({
+          port,
+          holders,
+          wantedContainer: container,
+        }),
+      );
+    }
     console.error((up.stderr || up.stdout || "compose up failed").trim());
     process.exit(up.status ?? 1);
   }
 
-  console.log("db:test:up — container ready, applying bootstrap…");
+  console.log(
+    `db:test:up — container ${getDbTestContainerName()} :${getDbPort()} ready, applying bootstrap…`,
+  );
   await bootstrapDisposableDb();
   const model = await ensureModelDatabase();
   if (model.seedApplied) {

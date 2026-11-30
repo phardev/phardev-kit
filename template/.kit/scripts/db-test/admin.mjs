@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import postgres from "postgres";
 import {
   DB_SUPERUSER,
+  composeDbTestEnv,
   connectionUrl,
   getComposeFile,
   getProjectRoot,
@@ -17,7 +18,11 @@ export function dockerDbRunning() {
   const result = spawnSync(
     "docker",
     ["compose", "-f", getComposeFile(), "ps", "-q", "db-test"],
-    { cwd: getProjectRoot(), encoding: "utf8" },
+    {
+      cwd: getProjectRoot(),
+      encoding: "utf8",
+      env: composeDbTestEnv(),
+    },
   );
   return result.status === 0 && Boolean(result.stdout?.trim());
 }
@@ -35,7 +40,7 @@ function psqlDocker(database, sqlText) {
       cwd: getProjectRoot(),
       encoding: "utf8",
       input: sqlText,
-      env: process.env,
+      env: composeDbTestEnv(),
     },
   );
   if (result.status !== 0) {

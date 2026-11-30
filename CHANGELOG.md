@@ -13,6 +13,19 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 - **`kitConfig.audit.extraMetaKeys`** (#107 / kit-proposal 026) : point d’extension projet pour enrichir l’allowlist `audit.audit_log.meta` (types bornés `string` | `uuid` | `uuid[]` | `int` | `string[]`, max 32 clés, pas de collision avec les clés kit, jamais de PII). `configureAuditExtraMeta` / `bootAuditExtraMeta` / `createProjectCore({ auditExtraMetaKeys })` au boot. ADR-0008.
 
+### Changed
+
+- **Base de test par projet** (#108 / kit-proposal 027) : plus de conteneur/port partagés (`phardev-project-db-test` / `54330`). Question Copier `db_test_port` (défaut = hash stable `sha256(project_name)` dans **54331–54999**, modifiable) ; conteneur `<project_name>-db-test` ; verrou `ci:local` propre au slug. Override runtime : `PHARDEV_DB_TEST_PORT`. Kit self-test reste sur `:54329` / `phardev-kit-db-test`.
+
+#### Mise à jour depuis rc.8 (projets existants)
+
+1. `pnpm db:test:down`
+2. `docker rm -f phardev-project-db-test` (s'il traîne)
+3. `copier update`, en répondant à la question `db_test_port` (le défaut proposé convient)
+4. `pnpm db:test:up`
+
+Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-project-db-test` : les aligner sur `getDbPort()` / `kitConfig.dbTest.port` (ou `PHARDEV_DB_TEST_PORT`).
+
 ## [1.0.0-rc.8] — 2026-11-27
 
 ### Added
