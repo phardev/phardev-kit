@@ -3,6 +3,7 @@
  * Public API only — test-session is not exported (import lint + package exports).
  */
 export { bootAppRoles } from "./engine/boot-app-roles.ts";
+export { bootAuditExtraMeta } from "./engine/boot-audit-extra-meta.ts";
 export type { CoreApi, CreateCoreOptions } from "./engine/core-api.ts";
 export { createCore } from "./engine/create-core.ts";
 export { DEFAULT_ACTION_TIMEOUT_MS } from "./engine/action-timeout.ts";

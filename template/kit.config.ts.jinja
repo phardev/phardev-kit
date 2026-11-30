@@ -108,6 +108,29 @@ export const kitConfig = {
   },
 
   /**
+   * Journal d'audit — clés meta projet (#107 / kit-proposal 026, ADR-0008).
+   * Fusionnées dans parseAuditMeta au boot (createProjectCore / bootAuditExtraMeta).
+   * Jamais de PII. Types : string | uuid | uuid[] | int | string[].
+   * Exemple :
+   * // previousFlag: { type: "string", max: 64 },
+   * // objectId: { type: "uuid" },
+   * // documentVersion: { type: "int", min: 0, max: 1_000_000 },
+   */
+  audit: {
+    extraMetaKeys: {} as Readonly<
+      Record<
+        string,
+        | { type: "string"; max?: number }
+        | { type: "uuid" }
+        | { type: "uuid[]"; maxItems?: number }
+        | { type: "int"; min?: number; max?: number }
+        | { type: "string[]"; maxItems?: number; maxLen?: number }
+      >
+    >,
+  },
+
+
+  /**
    * Perf budgets (KIT-0016). Deterministic checks (EXPLAIN, SQL count) fail PR.
    * p95 times: night only, with margin + streak before hard fail.
    */

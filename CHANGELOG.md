@@ -9,6 +9,10 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Added
+
+- **`kitConfig.audit.extraMetaKeys`** (#107 / kit-proposal 026) : point d’extension projet pour enrichir l’allowlist `audit.audit_log.meta` (types bornés `string` | `uuid` | `uuid[]` | `int` | `string[]`, max 32 clés, pas de collision avec les clés kit, jamais de PII). `configureAuditExtraMeta` / `bootAuditExtraMeta` / `createProjectCore({ auditExtraMetaKeys })` au boot. ADR-0008.
+
 ## [1.0.0-rc.8] — 2026-11-27
 
 ### Added

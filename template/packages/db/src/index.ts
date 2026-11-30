@@ -150,14 +150,20 @@ export {
   type SensitiveReadSummary,
 } from "./crypto/index.ts";
 export {
+  AUDIT_EXTRA_META_KEY_RE,
+  AUDIT_EXTRA_META_MAX_KEYS,
   AUDIT_META_KEYS,
   AUDIT_RESOURCE_PATTERN,
+  AuditExtraMetaConfigError,
   auditResourceSchema,
+  configureAuditExtraMeta,
   createAuditWriter,
   insertAuditLog,
   parseAuditMeta,
   parseAuditResource,
+  resetAuditExtraMetaForTests,
   type AuditEntry,
+  type AuditExtraMetaKeySpec,
   type AuditResult,
   type AuditWriter,
 } from "./audit/index.ts";
