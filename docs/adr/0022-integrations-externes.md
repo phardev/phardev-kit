@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Projet client B (mobile + API) : Tempo (pas de webhooks, ID inconnu = doublon, pas de PDF, IP fixe), Youtrust, GoCardless, Armado, Brevo, push. Projet client A (plateforme commerciale multi-tenant) : BCB, matrices, ventes. L’audit externe B : documentation des échanges inexistante.
+Projet client B (mobile + API) : API RH tierce (pas de webhooks, ID inconnu = doublon, pas de PDF, IP fixe), plateforme de recrutement, prestataire de prélèvement, SaaS métier, ESP e-mail, push. Projet client A (plateforme commerciale multi-tenant) : référentiel produits, matrices, ventes. L’audit externe B : documentation des échanges inexistante.
 
 ## Décision
 
@@ -29,9 +29,10 @@ Projet client B (mobile + API) : Tempo (pas de webhooks, ID inconnu = doublon, p
 
 ## Références
 
-AXO §2.3 Prise en main, BE-04, BE-10, BE-17, BE-27.
+Rapport d’audit externe B §2.3 Prise en main, BE-04, BE-10, BE-17, BE-27.
 
 ## Historique
 
 - **2026-11** — anonymisation 2026-11 (demande explicite de Victor).
+- **2026-11-30** — anonymisation rc.9 : retrait des noms de produits tiers / cabinets identifiants (demande explicite de Victor).
 - **2026-11-17** — Lot 6 : moteur outbox / inbound / worker (`@repo/integrations`), modèle `_template`, check CI des fiches, adaptateurs référence SES + HIBP, skill Phardev `integration`.

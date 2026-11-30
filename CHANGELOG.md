@@ -14,6 +14,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 - **Base de test par projet** (#108 / kit-proposal 027) : plus de conteneur/port partagés (`phardev-project-db-test` / `54330`). Question Copier `db_test_port` (défaut = hash stable `sha256(project_name)` dans **54331–54999**, modifiable) ; conteneur `<project_name>-db-test` ; verrou `ci:local` propre au slug. Override runtime : `PHARDEV_DB_TEST_PORT`. Kit self-test reste sur `:54329` / `phardev-kit-db-test`.
 - **Login web custom** (#106 / kit-proposal 025) : Copier `_skip_if_exists` sur `apps/web/src/app/login/page.tsx` + `login-form*` ; README gabarit vs vue projet (knip / budgets). Un projet avec sa propre vue peut supprimer le form mort sans qu’un update le recrée.
 - **Tests lockout projet** (#109 / kit-proposal 028) : `packages/auth/src/login-lockout.integration.test.ts` (fingerprint, UPSERT concurrent, purge) ; `ci:local` lance les intégration `packages/auth` dès que `packages/auth` **ou** `packages/db` est touché ; `AUTH_DATABASE_URL` posé par le setup Vitest.
+- **Anonymisation docs rc.9** : ADR / PRD — retrait des noms de produits tiers identifiants (API RH, recrutement, prélèvement, SaaS métier, ESP, référentiel produits ; « rapport d’audit externe » à la place des sigles cabinet).
 
 #### Mise à jour depuis rc.8 (projets existants)
 
@@ -26,6 +27,7 @@ Scripts locaux (`recette:up`, seeds, docs) qui hardcodent `54330` / `phardev-pro
 
 5. **Login custom (025)** — si le projet a déjà une vue login (`LoginView` ou équivalent) : supprimer `apps/web/src/app/login/login-form.tsx` / `login-form-submit.ts` (+ test unitaire) s’ils ne sont plus importés ; retirer les exemptions knip / filtres budgets projet associés. Après update Copier, ces chemins ne sont plus réécrits (`_skip_if_exists`). Lire `apps/web/src/app/login/README.md`.
 6. **Lockout tests (028)** — après update, retirer d’éventuels tests lockout **locaux** en doublon du gabarit. Les preuves tournent via `ci:local` projet seulement si `packages/auth` ou `packages/db` change.
+7. **Anonymisation docs** — rien à faire côté code projet ; les ADR embarqués (`.kit/adr/`) se mettent à jour avec le kit. Ne pas réintroduire de noms de produits clients dans les docs kit.
 
 ## [1.0.0-rc.8] — 2026-11-27
 
