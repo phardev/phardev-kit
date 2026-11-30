@@ -643,7 +643,7 @@
     "packages/core/src/engine/types.ts": "6c28ffa9c2ff038bbefa0c7a7fa90a41e72231b10d959d2ce74dcac3247b5c5f",
     "packages/core/src/engine/whitelist.ts": "452354fef2ef28847ade0dbf40f4ebe5296113303b8b17fbacfd06052bc596d9",
     "packages/db/src/assert-tenant-rls-catalog.ts": "1974fd9ccb94e844576cba19ae0512e6fb017099d0cc95efd8bdf6cacc39cf16",
-    "packages/db/src/audit/extra-meta.ts": "f305747fbcb22cf3b6d36fb29a9683a49063c85ab458d8aa90adf9a7dfa3ed61",
+    "packages/db/src/audit/extra-meta.ts": "adc5162fab269bdf28007868644b0f7694da17989f42f18584f8a5a1b8490bdd",
     "packages/db/src/audit/index.ts": "a307a3816df72b110e8d3a04b1d93085c9c09b12aa4f363e9c9a343c0d5a33bb",
     "packages/db/src/audit/meta.ts": "1d0c4b135ecb2f4c8a42b6eda89ff4c0106f07ee18fadddcca318690c3d0610e",
     "packages/db/src/audit/write-audit.ts": "1d973df9eb4121a0228c3640f7ba9a503d29ae03921f616d1ebf357ef16267dc",
