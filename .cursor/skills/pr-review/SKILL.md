@@ -108,6 +108,15 @@ C'est la **seule** écriture autorisée.
 - …
 ```
 
+## Après la revue
+
+La fenêtre REVUE **ne corrige pas** le code.
+
+1. **Corrections** — uniquement dans la fenêtre d’**implémentation** (`start-issue` / chat auteur).
+2. **Relecture** — quand l’auteur a poussé : relancer cette revue sur le **delta seulement** (nouveaux commits depuis le dernier commentaire), pas tout le diff initial.
+3. **`revue-ok`** — **Victor uniquement** (jamais l’agent, jamais l’auteur). Si le verdict est OK et qu’un label `revue-ok` est requis (🔴 / UI), le signaler clairement dans le commentaire.
+4. **Merge** — Victor. Puis message architecte type « `#<PR> mergée : nettoie le worktree…` » (voir `docs/methode/pilotage-multi-agents.md`).
+
 ## Pas ici
 
 - Écrire ou corriger le code → `start-issue` / chat d'implémentation

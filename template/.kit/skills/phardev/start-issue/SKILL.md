@@ -39,9 +39,11 @@ Puis **stop** et attendre son go. Pas d'implémentation ni de branche avant. (AG
 
 ## 3. Branche / worktree
 
-- Si Cursor fournit déjà un **worktree** pour cette issue → l'utiliser.
-- Sinon créer la branche `feature/<numéro>-<slug>` depuis `dev` (slug court tiré du titre).
+- Chemin fixe : **`~/Desktop/<repo>-<N>`** (N = numéro d’issue). Créer ce worktree s’il n’existe pas ; y travailler (pas dans le clone principal si d’autres fenêtres sont actives). Voir `docs/methode/pilotage-multi-agents.md`.
+- Si Cursor fournit déjà un **worktree** pour cette issue → l'utiliser (idéalement le chemin Desktop ci-dessus).
+- Sinon créer la branche `feature/<numéro>-<slug>` depuis `dev` (slug court tiré du titre) dans ce worktree.
 - Une issue = un worktree = une PR vers `dev`. (KIT-0019)
+- **Après merge** (message architecte « `#PR mergée : nettoie le worktree…` ») : supprimer le dossier Desktop et la branche locale.
 
 ## 4. Implémenter
 
@@ -61,7 +63,7 @@ Zone 🔴 non prévue, contradiction glossaire/data-model, matrice, critère amb
 
 Avant d'ouvrir **ou** de mettre à jour une PR :
 
-1. Lancer **`pnpm ci:local`** (verrou machine : **jamais** deux agents en parallèle).
+1. Lancer **`pnpm ci:local`** (verrou **par projet** ; sur petite machine : **un seul** `ci:local` lourd à la fois).
 2. Corriger tout échec jusqu'à rapport **vert**.
 3. Coller le rapport Markdown (SHA, contrôles OK/KO, risque, durée) dans la PR.
 

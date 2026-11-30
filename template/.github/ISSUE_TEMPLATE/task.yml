@@ -66,6 +66,17 @@ body:
       description: Ce que cette issue ne fait volontairement pas.
     validations:
       required: true
+  - type: textarea
+    id: consignes-agent
+    attributes:
+      label: Consignes agent
+      description: >-
+        Chemins worktree, pièges, fichiers à ne pas toucher, rappels
+        (docs/methode/pilotage-multi-agents.md). « aucune » si rien de
+        spécifique.
+      placeholder: aucune
+    validations:
+      required: true
   - type: dropdown
     id: risque
     attributes:
