@@ -40,7 +40,57 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 ### Mise à jour depuis rc.9 (PR B — audit boolean + worker jobs)
 
 1. **030 boolean** — déclarer les flags dans `kitConfig.audit.extraMetaKeys` avec `{ type: "boolean", dataClass: "interne" }` ; retirer l’encodage local `int` 0|1 si présent.
-2. **032 projectJobs** — passer `projectJobs` à `createWorkerRuntime({ … })` depuis `apps/worker` (impl métier dans `@repo/core` / package projet) ; ne rien faire si pas de file hors outbox.
+2. **032 projectJobs** — remplacer un second scheduler / `setInterval` maison (file métier hors outbox) par `projectJobs` sur le runtime kit. Cas type : file des **relances manuelles** + **finalisation des annulations**.
+
+   **Avant** (dans `apps/worker`, à côté de `createWorkerRuntime`) :
+
+   ```ts
+   // Anti-chevauchement + timeout maison — à retirer
+   let busy = false;
+   setInterval(() => {
+     if (busy) return;
+     busy = true;
+     const ac = new AbortController();
+     const timer = setTimeout(() => ac.abort(), 5_000);
+     void claimManualRelaunches(sql)
+       .then(() => finalizeCancellations(sql))
+       .finally(() => {
+         clearTimeout(timer);
+         busy = false;
+       });
+   }, 1_000);
+   ```
+
+   **Après** :
+
+   ```ts
+   import { createWorkerRuntime } from "@repo/integrations/worker";
+   import { claimManualRelaunches, finalizeCancellations } from "@repo/core";
+
+   const runtime = createWorkerRuntime({
+     env,
+     projectJobs: [
+       {
+         name: "manualRelaunches",
+         timeoutMs: 5_000,
+         run: async (sql, signal) => {
+           if (signal.aborted) return;
+           await claimManualRelaunches(sql);
+         },
+       },
+       {
+         name: "finalizeCancellations",
+         timeoutMs: 5_000,
+         run: async (sql, signal) => {
+           if (signal.aborted) return;
+           await finalizeCancellations(sql);
+         },
+       },
+     ],
+   });
+   ```
+
+   **À retirer** : le `setInterval` / second scheduler ; le flag `busy` (anti-chevauchement) — le kit sérialise déjà via `tickChain` ; le `AbortController` / `setTimeout` maison — utiliser `timeoutMs` + `signal` fournis par le runtime ; tout poll métier qui doublonne outbox/scheduled. Conserver uniquement la logique métier (`claim…` / `finalize…`) dans `@repo/core` (ou package projet), appelée depuis `run(sql, signal)`. Si aucune file hors outbox : ne rien passer (`projectJobs` omis = aucun job).
 
 ## [1.0.0-rc.9] — 2026-11-30
 

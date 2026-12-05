@@ -16,7 +16,8 @@ import { runScheduledTasks } from "./scheduled.ts";
 /** Optional project job after outbox/scheduled (#118 / kit-proposal 032). */
 export type WorkerProjectJob = {
   name: string;
-  run: (sql: Sql) => Promise<void>;
+  /** `signal` is aborted when `timeoutMs` elapses — honour it to stop work. */
+  run: (sql: Sql, signal: AbortSignal) => Promise<void>;
   timeoutMs?: number;
 };
 
@@ -65,7 +66,7 @@ export async function runWorkerTick(opts: RunTickOptions): Promise<void> {
     const name = job.name;
     const ms = job.timeoutMs ?? opts.timeoutMs;
     try {
-      await withTimeout(async (_signal) => job.run(opts.sql), { ms });
+      await withTimeout(async (signal) => job.run(opts.sql, signal), { ms });
     } catch (err) {
       const code =
         err instanceof Error && "code" in err
