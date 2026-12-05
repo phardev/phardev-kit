@@ -211,23 +211,41 @@ export function diffDirectories(a, b) {
 }
 
 /**
+ * Expose skills into `.cursor/skills` / `.claude/skills`.
+ * No-op per skill when the copy is already byte-identical (#126 / 041).
+ * Orphans (exposed dirs not in sources) are removed.
+ *
  * @param {string} projectRoot
  * @param {Map<string, string>} sources
  */
 export function exposeSkills(projectRoot, sources) {
   for (const target of EXPOSE_TARGETS) {
     const targetDir = join(projectRoot, target);
-    if (existsSync(targetDir)) {
-      rmSync(targetDir, { recursive: true, force: true });
-    }
     mkdirSync(targetDir, { recursive: true });
 
+    const existing = new Set(listImmediateSubdirs(targetDir));
+    for (const name of existing) {
+      if (!sources.has(name)) {
+        rmSync(join(targetDir, name), { recursive: true, force: true });
+      }
+    }
+
     for (const [name, src] of sources) {
-      cpSync(src, join(targetDir, name), { recursive: true });
+      const dest = join(targetDir, name);
+      if (existsSync(dest) && diffDirectories(src, dest).length === 0) {
+        continue;
+      }
+      if (existsSync(dest)) {
+        rmSync(dest, { recursive: true, force: true });
+      }
+      cpSync(src, dest, { recursive: true });
     }
 
     if (sources.size === 0) {
       writeFileSync(join(targetDir, ".gitkeep"), "", "utf8");
+    } else {
+      const keep = join(targetDir, ".gitkeep");
+      if (existsSync(keep)) rmSync(keep, { force: true });
     }
   }
 }

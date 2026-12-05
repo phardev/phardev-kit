@@ -9,6 +9,30 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+### Fixed
+
+- **Login lockout integration test** (#121 / 035) : `login-lockout.integration.test.ts` utilise `createAuthDb` / `AuthDb` (plus `{ client: sql }` nu) — débloque `typecheck` / `ci:local` jour 1.
+- **`db:test:up` port conflict** (#117 / 031) : si le conteneur demandé écoute déjà le port, plus de faux positif `lsof` — `db:test:up` idempotent.
+- **`expose-skills`** (#126 / 041) : no-op si les copies `.cursor` / `.claude` sont déjà byte-identiques à `.kit/skills` (plus de branche salie) ; `check-skills-exposure` continue d’échouer si divergence.
+
+### Added
+
+- **`env:sync-db-port`** (#117 / 031) : script kit `.kit/scripts/db-test/env-sync-db-port.mjs` — refuse d’écrire un `.env` dont le realpath sort du checkout (isolation worktree).
+- **`budgetExemptPrefixes`** (#120 / 034) : défaut `["docs/reference/"]` dans `kit.config` ; lu par `ci:budgets` (KIT-0024).
+- **Journal `when` monotones** (#124 / 037) : `syncJournalFromSqlFiles` assure / vérifie des `when` strictement croissants par `idx`.
+- **Worker `@repo/core`** (#119 / 033) : dépendance + `tsconfig` aligné (include `kit.config.ts`, plus de `rootDir`).
+- **`passWithNoTests`** (#122 / 036) : `vitest.unit.config.ts` — apps sans unit tests ne font plus échouer `ci:local`.
+
+### Mise à jour depuis rc.9 (PR A — outillage)
+
+1. **035 lockout** — `copier update` ; rien à patcher à la main (fichier kit.lock). Retirer tout contournement local du test si présent.
+2. **031 port / env** — plus besoin de `docker rm` pour re-lancer `db:test:up` sur le même conteneur. Remplacer un éventuel `env:sync-db-port` projet par `pnpm env:sync-db-port` (kit) ; supprimer les wrappers locaux qui écrivaient hors worktree.
+3. **041 skills** — garder les copies versionnées ; si `ci:local` échoue sur divergence, réaligner via `pnpm expose-skills` puis committer le résultat (source = `.kit/skills`).
+4. **037 journal** — si `db:migrate` refuse un journal non monotone, corriger uniquement les `when` (pas les SQL) ; le sync kit peut aussi bumper un `when` kit trop bas.
+5. **034 budgets** — retirer le wrapper `scripts/ci-budgets-project.mjs` si présent ; remettre `"ci:budgets": "node .kit/scripts/ci/budgets.mjs"` ; optionnel : ajuster `budgetExemptPrefixes` dans `kit.config.ts`.
+6. **033 worker** — après update, `pnpm install` ; vérifier `apps/worker` typecheck.
+7. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
+
 ## [1.0.0-rc.9] — 2026-11-30
 
 ### Added

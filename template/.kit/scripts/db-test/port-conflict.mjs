@@ -1,5 +1,6 @@
 /**
  * Detect host-port clashes for disposable db-test (#108 / kit-proposal 027).
+ * Own container already listening = OK (idempotent db:test:up) — #117 / 031.
  */
 import { spawnSync } from "node:child_process";
 
@@ -59,24 +60,31 @@ export function checkDbTestPortConflict(
     ["ps", "--format", "{{.Names}}\t{{.Ports}}"],
     { encoding: "utf8" },
   );
-  const holders = findContainersPublishingPort(result.stdout || "", port).filter(
-    (name) => name !== wantedContainer,
-  );
-  if (holders.length === 0) {
-    // Port may still be held outside Docker — best-effort via lsof (macOS/Linux).
-    const lsof = spawn(
-      "lsof",
-      ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"],
-      { encoding: "utf8" },
-    );
-    if (lsof.status === 0 && (lsof.stdout || "").trim()) {
-      return formatPortConflictMessage({
-        port,
-        holders: [],
-        wantedContainer,
-      });
-    }
+  const publishing = findContainersPublishingPort(result.stdout || "", port);
+  const foreign = publishing.filter((name) => name !== wantedContainer);
+  if (foreign.length > 0) {
+    return formatPortConflictMessage({
+      port,
+      holders: foreign,
+      wantedContainer,
+    });
+  }
+  // Wanted container already publishes this port — idempotent / ready.
+  if (publishing.includes(wantedContainer)) {
     return null;
   }
-  return formatPortConflictMessage({ port, holders, wantedContainer });
+  // No Docker holder — best-effort via lsof (macOS/Linux) for non-Docker listeners.
+  const lsof = spawn(
+    "lsof",
+    ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN"],
+    { encoding: "utf8" },
+  );
+  if (lsof.status === 0 && (lsof.stdout || "").trim()) {
+    return formatPortConflictMessage({
+      port,
+      holders: [],
+      wantedContainer,
+    });
+  }
+  return null;
 }

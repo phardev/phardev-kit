@@ -54,6 +54,54 @@ test("checkDbTestPortConflict ignores our own container", () => {
   );
 });
 
+test("checkDbTestPortConflict: own container + lsof output → still null (#031)", () => {
+  let lsofCalls = 0;
+  const spawnSyncFn = (cmd) => {
+    if (cmd === "docker") {
+      return {
+        status: 0,
+        stdout: "alpha-app-db-test\t0.0.0.0:54902->5432/tcp\n",
+        stderr: "",
+      };
+    }
+    if (cmd === "lsof") {
+      lsofCalls += 1;
+      return {
+        status: 0,
+        stdout: "COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\ndocker-proxy 1 root 4u IPv4 0 0t0 TCP *:54902 (LISTEN)\n",
+        stderr: "",
+      };
+    }
+    return { status: 1, stdout: "", stderr: "" };
+  };
+  assert.equal(
+    checkDbTestPortConflict(54902, "alpha-app-db-test", { spawnSyncFn }),
+    null,
+  );
+  assert.equal(lsofCalls, 0, "lsof must not run when wanted container holds port");
+});
+
+test("checkDbTestPortConflict: lsof-only (no docker holder) → message", () => {
+  const spawnSyncFn = (cmd) => {
+    if (cmd === "docker") {
+      return { status: 0, stdout: "", stderr: "" };
+    }
+    if (cmd === "lsof") {
+      return {
+        status: 0,
+        stdout: "node 99 user 4u IPv4 0 0t0 TCP *:54902 (LISTEN)\n",
+        stderr: "",
+      };
+    }
+    return { status: 1, stdout: "", stderr: "" };
+  };
+  const msg = checkDbTestPortConflict(54902, "alpha-app-db-test", {
+    spawnSyncFn,
+  });
+  assert.ok(msg);
+  assert.match(msg, /autre processus/);
+});
+
 test("checkDbTestPortConflict reports foreign container", () => {
   const spawnSyncFn = (cmd) => {
     if (cmd === "docker") {
