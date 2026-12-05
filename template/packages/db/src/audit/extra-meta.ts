@@ -20,7 +20,8 @@ type AuditExtraMetaValueSpec =
   | { type: "uuid" }
   | { type: "uuid[]"; maxItems?: number }
   | { type: "int"; min?: number; max?: number }
-  | { type: "string[]"; maxItems?: number; maxLen?: number };
+  | { type: "string[]"; maxItems?: number; maxLen?: number }
+  | { type: "boolean" };
 
 export type AuditExtraMetaKeySpec = AuditExtraMetaValueSpec & {
   dataClass: AuditExtraMetaDataClass;
@@ -92,6 +93,9 @@ export function auditExtraMetaSpecToZod(
       }
       return z.array(z.string().min(1).max(maxLen)).max(maxItems);
     }
+    case "boolean":
+      // #116 / kit-proposal 030 — flags métier (évite int 0|1)
+      return z.boolean();
     default: {
       const _exhaustive: never = spec;
       throw new AuditExtraMetaConfigError(

@@ -18,6 +18,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`audit.extraMetaKeys` type `boolean`** (#116 / 030) : flags métier en `z.boolean()` (`dataClass: "interne"`) — plus besoin d’encoder `int` 0|1.
+- **Worker `projectJobs`** (#118 / 032) : point d’extension optionnel sur `createWorkerRuntime` / `runWorkerTick` (après outbox/scheduled, timeout, erreurs code/nom seulement ; défaut = []).
 - **`env:sync-db-port`** (#117 / 031) : script kit `.kit/scripts/db-test/env-sync-db-port.mjs` — refuse d’écrire un `.env` dont le realpath sort du checkout (isolation worktree).
 - **`budgetExemptPrefixes`** (#120 / 034) : défaut `["docs/reference/"]` dans `kit.config` ; lu par `ci:budgets` (KIT-0024).
 - **Journal `when` monotones** (#124 / 037) : `syncJournalFromSqlFiles` **échoue** si le journal existant a des `when` non croissants (fail-closed, pas de rewrite silencieux) ; les tags SQL **nouveaux** reçoivent un `when` qui s’insère sans casser la monotone. `db:migrate` refuse donc de corriger un journal cassé.
@@ -34,6 +36,61 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 6. **033 worker** — après update, `pnpm install` ; vérifier `apps/worker` typecheck.
 7. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
 8. **OSV overrides** — projets qui ont déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire. Les autres les reçoivent via `copier update` (puis `pnpm install`).
+
+### Mise à jour depuis rc.9 (PR B — audit boolean + worker jobs)
+
+1. **030 boolean** — déclarer les flags dans `kitConfig.audit.extraMetaKeys` avec `{ type: "boolean", dataClass: "interne" }` ; retirer l’encodage local `int` 0|1 si présent.
+2. **032 projectJobs** — remplacer un second scheduler / `setInterval` maison (file métier hors outbox) par `projectJobs` sur le runtime kit. Cas type : file des **relances manuelles** + **finalisation des annulations**.
+
+   **Avant** (dans `apps/worker`, à côté de `createWorkerRuntime`) :
+
+   ```ts
+   // Anti-chevauchement + timeout maison — à retirer
+   let busy = false;
+   setInterval(() => {
+     if (busy) return;
+     busy = true;
+     const ac = new AbortController();
+     const timer = setTimeout(() => ac.abort(), 5_000);
+     void claimManualRelaunches(sql)
+       .then(() => finalizeCancellations(sql))
+       .finally(() => {
+         clearTimeout(timer);
+         busy = false;
+       });
+   }, 1_000);
+   ```
+
+   **Après** :
+
+   ```ts
+   import { createWorkerRuntime } from "@repo/integrations/worker";
+   import { claimManualRelaunches, finalizeCancellations } from "@repo/core";
+
+   const runtime = createWorkerRuntime({
+     env,
+     projectJobs: [
+       {
+         name: "manualRelaunches",
+         timeoutMs: 5_000,
+         run: async (sql, signal) => {
+           if (signal.aborted) return;
+           await claimManualRelaunches(sql);
+         },
+       },
+       {
+         name: "finalizeCancellations",
+         timeoutMs: 5_000,
+         run: async (sql, signal) => {
+           if (signal.aborted) return;
+           await finalizeCancellations(sql);
+         },
+       },
+     ],
+   });
+   ```
+
+   **À retirer** : le `setInterval` / second scheduler ; le flag `busy` (anti-chevauchement) — le kit sérialise déjà via `tickChain` ; le `AbortController` / `setTimeout` maison — utiliser `timeoutMs` + `signal` fournis par le runtime ; tout poll métier qui doublonne outbox/scheduled. Conserver uniquement la logique métier (`claim…` / `finalize…`) dans `@repo/core` (ou package projet), appelée depuis `run(sql, signal)`. Si aucune file hors outbox : ne rien passer (`projectJobs` omis = aucun job).
 
 ## [1.0.0-rc.9] — 2026-11-30
 

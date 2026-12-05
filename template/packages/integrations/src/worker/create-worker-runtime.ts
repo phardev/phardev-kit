@@ -7,7 +7,12 @@ import { mapToSafeOutboxCode, sanitizeLastError } from "../last-error.ts";
 import type { OutboundHandler } from "../outbox/dispatch.ts";
 import { loadWorkerEnv } from "./env.ts";
 import { resolveWorkerKeyProvider } from "./key-provider.ts";
-import { runWorkerTick } from "./run-tick.ts";
+import {
+  runWorkerTick,
+  type WorkerProjectJob,
+} from "./run-tick.ts";
+
+export type { WorkerProjectJob };
 
 export type CreateWorkerRuntimeOptions = {
   env?: NodeJS.ProcessEnv;
@@ -20,6 +25,8 @@ export type CreateWorkerRuntimeOptions = {
   inboundRawRetentionDays?: number;
   timeoutMs?: number;
   onDead?: (row: { id: string; service: string }, error: string) => void;
+  /** File métier projet — après outbox/scheduled (#118 / 032). Défaut = []. */
+  projectJobs?: readonly WorkerProjectJob[];
 };
 
 export type WorkerRuntime = {
@@ -45,6 +52,7 @@ export function createWorkerRuntime(
   const inboundRawRetentionDays = opts.inboundRawRetentionDays ?? 14;
   const timeoutMs = opts.timeoutMs ?? 5_000;
   const handlers = opts.handlers ?? {};
+  const projectJobs = opts.projectJobs ?? [];
   const keyProvider = resolveWorkerKeyProvider(source, opts.keyProvider);
 
   let running = false;
@@ -74,6 +82,7 @@ export function createWorkerRuntime(
       timeoutMs,
       inboundRawRetentionDays,
       onDead,
+      projectJobs,
     });
 
   function scheduleNext(): void {
