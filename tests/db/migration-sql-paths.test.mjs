@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
   assertJournalWhenStrictlyIncreasing,
-  ensureJournalWhenStrictlyIncreasing,
+  assignWhenForNewJournalTags,
   listMigrationSqlFiles,
   syncJournalFromSqlFiles,
 } from "../../template/.kit/scripts/db-test/journal.mjs";
@@ -72,18 +72,66 @@ test("assertJournalWhenStrictlyIncreasing rejects non-monotone when (#037)", () 
   );
 });
 
-test("ensureJournalWhenStrictlyIncreasing bumps forward (#037)", () => {
-  const out = ensureJournalWhenStrictlyIncreasing([
-    { idx: 0, when: 1795163148727, tag: "0009_p" },
-    { idx: 1, when: 1700000000005, tag: "0012_kit" },
-  ]);
+test("assignWhenForNewJournalTags places new tag after high project when (#037)", () => {
+  const out = assignWhenForNewJournalTags(
+    [
+      { idx: 0, when: 1795163148727, tag: "0009_p" },
+      { idx: 1, when: 1700000000012, tag: "0012_kit" },
+    ],
+    new Set(["0012_kit"]),
+  );
   assert.equal(out[0].when, 1795163148727);
   assert.equal(out[1].when, 1795163148728);
   assertJournalWhenStrictlyIncreasing(out);
 });
 
-test("syncJournalFromSqlFiles heals kit when after high project when (#037)", () => {
-  const dir = mkdtempSync(join(tmpdir(), "kit-037-journal-"));
+test("syncJournalFromSqlFiles fails closed on existing non-monotone journal (#037)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kit-037-fail-"));
+  try {
+    mkdirSync(join(dir, "meta"), { recursive: true });
+    writeFileSync(join(dir, "0009_org_profiles.sql"), "-- projet\n", "utf8");
+    writeFileSync(join(dir, "0012_kit_extra.sql"), "-- kit\n", "utf8");
+    const broken = {
+      version: "7",
+      dialect: "postgresql",
+      entries: [
+        {
+          idx: 0,
+          version: "7",
+          when: 1795163148727,
+          tag: "0009_org_profiles",
+          breakpoints: true,
+        },
+        {
+          idx: 1,
+          version: "7",
+          when: 1700000000012,
+          tag: "0012_kit_extra",
+          breakpoints: true,
+        },
+      ],
+    };
+    writeFileSync(
+      join(dir, "meta/_journal.json"),
+      JSON.stringify(broken),
+      "utf8",
+    );
+    assert.throws(
+      () => syncJournalFromSqlFiles(dir),
+      /strictly increasing|refuse/,
+    );
+    // Journal must not be silently rewritten
+    const after = JSON.parse(
+      readFileSync(join(dir, "meta/_journal.json"), "utf8"),
+    );
+    assert.equal(after.entries[1].when, 1700000000012);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("syncJournalFromSqlFiles assigns when for new tags without healing existing (#037)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kit-037-new-"));
   try {
     mkdirSync(join(dir, "meta"), { recursive: true });
     writeFileSync(join(dir, "0009_org_profiles.sql"), "-- projet\n", "utf8");
@@ -101,13 +149,6 @@ test("syncJournalFromSqlFiles heals kit when after high project when (#037)", ()
             tag: "0009_org_profiles",
             breakpoints: true,
           },
-          {
-            idx: 1,
-            version: "7",
-            when: 1700000000012,
-            tag: "0012_kit_extra",
-            breakpoints: true,
-          },
         ],
       }),
       "utf8",
@@ -116,7 +157,7 @@ test("syncJournalFromSqlFiles heals kit when after high project when (#037)", ()
     assertJournalWhenStrictlyIncreasing(journal.entries);
     assert.ok(
       journal.entries[1].when > journal.entries[0].when,
-      "kit when must be bumped above project when",
+      "new kit tag when must be above project when",
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

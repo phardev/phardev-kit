@@ -113,13 +113,15 @@ await runStep("pagination", () =>
 );
 
 await runStep("kit-guards", () => {
-  const r1 = pnpm(["expose-skills"]);
+  // check-skills-exposure BEFORE expose-skills (#126 / 041): a divergent
+  // committed copy must fail CI, not be silently healed by expose.
+  const r1 = pnpm(["check-skills-exposure"]);
   if (!r1.ok) return r1;
   const r2 = pnpm(["check-kit-lock"]);
   if (!r2.ok) return r2;
   const r3 = pnpm(["ci:reserved-checks"]);
   if (!r3.ok) return r3;
-  const r4 = pnpm(["check-skills-exposure"]);
+  const r4 = pnpm(["expose-skills"]);
   if (!r4.ok) return r4;
   const r5 = pnpm(["check-reference"], {
     KIT_REFERENCE_BASE: baseRef,

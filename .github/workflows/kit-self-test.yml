@@ -363,12 +363,13 @@ jobs:
         working-directory: ${{ runner.temp }}/generated-${{ matrix.name }}
         run: |
           set -euo pipefail
-          pnpm expose-skills
+          # check before expose (#126 / 041) — divergent copies must fail, not heal
+          pnpm check-skills-exposure
           pnpm check-kit-lock
           # Couverture explicite (aussi dans check-kit-lock) : tout chemin kit hors allowlist ∈ kit.lock
           node .kit/scripts/check-kit-lock-coverage.mjs
           pnpm ci:reserved-checks
-          pnpm check-skills-exposure
+          pnpm expose-skills
           pnpm check-issue-sections
           pnpm check-integrations-docs
           # check-reference needs a git base inside the generated project
