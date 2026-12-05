@@ -11,6 +11,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Fixed
 
+- **OSV overrides** : `fast-xml-parser` **5.12.1** (GHSA-7cfw-w2rf-f3jc) et `minimatch` **11.0.8** (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4) via `pnpm.overrides` template + kit.
 - **Login lockout integration test** (#121 / 035) : `login-lockout.integration.test.ts` utilise `createAuthDb` / `AuthDb` (plus `{ client: sql }` nu) — débloque `typecheck` / `ci:local` jour 1.
 - **`db:test:up` port conflict** (#117 / 031) : si le conteneur demandé écoute déjà le port, plus de faux positif `lsof` — `db:test:up` idempotent.
 - **`expose-skills`** (#126 / 041) : no-op si les copies `.cursor` / `.claude` sont déjà byte-identiques à `.kit/skills` (plus de branche salie) ; `check-skills-exposure` tourne **avant** `expose-skills` dans `ci:local` / CI (divergence = échec, pas de heal silencieux).
@@ -32,6 +33,7 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 5. **034 budgets** — retirer le wrapper `scripts/ci-budgets-project.mjs` si présent ; remettre `"ci:budgets": "node .kit/scripts/ci/budgets.mjs"` ; optionnel : ajuster `budgetExemptPrefixes` dans `kit.config.ts`.
 6. **033 worker** — après update, `pnpm install` ; vérifier `apps/worker` typecheck.
 7. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
+8. **OSV overrides** — projets qui ont déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire. Les autres les reçoivent via `copier update` (puis `pnpm install`).
 
 ## [1.0.0-rc.9] — 2026-11-30
 
