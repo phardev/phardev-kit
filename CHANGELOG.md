@@ -30,14 +30,14 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Mise à jour depuis rc.9
 
-1. **OSV overrides** — `copier update` puis `pnpm install`. Si le projet a déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire.
-2. **035 lockout** — rien à patcher à la main (fichier kit) ; retirer tout contournement local du test si présent.
-3. **031 port / env** — plus besoin de `docker rm` pour re-lancer `db:test:up` sur le même conteneur. Remplacer un éventuel `env:sync-db-port` projet par `pnpm env:sync-db-port` (kit) ; supprimer les wrappers locaux qui écrivaient hors worktree.
-4. **041 skills** — `check-skills-exposure` tourne **avant** `expose-skills` dans `ci:local` / CI : une copie divergente fait échouer (pas de heal silencieux). Pour réaligner : `pnpm expose-skills` puis committer (source = `.kit/skills`).
-5. **037 journal** — si `db:migrate` / sync refuse un journal non monotone, corriger **manuellement** uniquement les `when` (pas les SQL) puis relancer ; le sync **ne** bump **pas** les `when` déjà présents.
+1. **035 lockout** — rien à patcher à la main (fichier kit) ; retirer tout contournement local du test si présent.
+2. **031 port / env** — plus besoin de `docker rm` pour re-lancer `db:test:up` sur le même conteneur. Remplacer un éventuel `env:sync-db-port` projet par `pnpm env:sync-db-port` (kit) ; supprimer les wrappers locaux qui écrivaient hors worktree.
+3. **041 skills** — `check-skills-exposure` tourne **avant** `expose-skills` dans `ci:local` / CI : une copie divergente fait échouer (pas de heal silencieux). Pour réaligner : `pnpm expose-skills` puis committer (source = `.kit/skills`).
+4. **037 journal** — si `db:migrate` / sync refuse un journal non monotone, corriger **manuellement** uniquement les `when` (pas les SQL) puis relancer ; le sync **ne** bump **pas** les `when` déjà présents.
+5. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
 6. **034 budgets** — retirer le wrapper `scripts/ci-budgets-project.mjs` si présent ; remettre `"ci:budgets": "node .kit/scripts/ci/budgets.mjs"` ; optionnel : ajuster `budgetExemptPrefixes` dans `kit.config.ts`.
 7. **033 worker** — `pnpm install` ; vérifier `apps/worker` typecheck.
-8. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
+8. **Overrides fast-xml-parser et minimatch** — `copier update` puis `pnpm install`. Si le projet a déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire.
 9. **030 boolean** — déclarer les flags dans `kitConfig.audit.extraMetaKeys` avec `{ type: "boolean", dataClass: "interne" }` ; retirer l’encodage local `int` 0|1 si présent.
 10. **032 projectJobs** — remplacer un second scheduler / `setInterval` maison (file métier hors outbox) par `projectJobs` sur le runtime kit. Cas type : file des **relances manuelles** + **finalisation des annulations**.
 
