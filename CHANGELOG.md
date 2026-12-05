@@ -18,6 +18,8 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ### Added
 
+- **`audit.extraMetaKeys` type `boolean`** (#116 / 030) : flags métier en `z.boolean()` (`dataClass: "interne"`) — plus besoin d’encoder `int` 0|1.
+- **Worker `projectJobs`** (#118 / 032) : point d’extension optionnel sur `createWorkerRuntime` / `runWorkerTick` (après outbox/scheduled, timeout, erreurs code/nom seulement ; défaut = []).
 - **`env:sync-db-port`** (#117 / 031) : script kit `.kit/scripts/db-test/env-sync-db-port.mjs` — refuse d’écrire un `.env` dont le realpath sort du checkout (isolation worktree).
 - **`budgetExemptPrefixes`** (#120 / 034) : défaut `["docs/reference/"]` dans `kit.config` ; lu par `ci:budgets` (KIT-0024).
 - **Journal `when` monotones** (#124 / 037) : `syncJournalFromSqlFiles` **échoue** si le journal existant a des `when` non croissants (fail-closed, pas de rewrite silencieux) ; les tags SQL **nouveaux** reçoivent un `when` qui s’insère sans casser la monotone. `db:migrate` refuse donc de corriger un journal cassé.
@@ -34,6 +36,11 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 6. **033 worker** — après update, `pnpm install` ; vérifier `apps/worker` typecheck.
 7. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
 8. **OSV overrides** — projets qui ont déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire. Les autres les reçoivent via `copier update` (puis `pnpm install`).
+
+### Mise à jour depuis rc.9 (PR B — audit boolean + worker jobs)
+
+1. **030 boolean** — déclarer les flags dans `kitConfig.audit.extraMetaKeys` avec `{ type: "boolean", dataClass: "interne" }` ; retirer l’encodage local `int` 0|1 si présent.
+2. **032 projectJobs** — passer `projectJobs` à `createWorkerRuntime({ … })` depuis `apps/worker` (impl métier dans `@repo/core` / package projet) ; ne rien faire si pas de file hors outbox.
 
 ## [1.0.0-rc.9] — 2026-11-30
 
