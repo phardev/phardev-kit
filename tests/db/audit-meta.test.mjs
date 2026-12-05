@@ -153,6 +153,22 @@ test("createProjectCore without keys keeps a prior project allowlist (#112)", ()
   return facade.close();
 });
 
+test("extraMetaKeys boolean type (#116 / 030)", () => {
+  configureAuditExtraMeta({
+    armed: { type: "boolean", dataClass: "interne" },
+  });
+  assert.deepEqual(parseAuditMeta({ armed: true }), { armed: true });
+  assert.deepEqual(parseAuditMeta({ armed: false }), { armed: false });
+  assert.throws(
+    () => parseAuditMeta({ armed: 1 }),
+    /boolean|invalid/i,
+  );
+  assert.throws(
+    () => parseAuditMeta({ armed: "true" }),
+    /boolean|invalid/i,
+  );
+});
+
 test("extraMetaKeys require dataClass interne; refuse personnel/sensible (#112)", () => {
   assert.throws(
     () =>

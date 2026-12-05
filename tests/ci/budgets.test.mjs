@@ -6,12 +6,14 @@ import { test } from "node:test";
 import {
   checkBudgets,
   isKitBudgetExempt,
+  parseBudgetExemptPrefixes,
 } from "../../template/.kit/scripts/ci/budgets.mjs";
 
 const BUDGETS = {
   maxFileLines: 100,
   maxFunctionLines: 50,
   maxCognitiveComplexity: 15,
+  budgetExemptPrefixes: ["docs/reference/"],
 };
 
 test("exclut kit.lock + .kit/ + expositions skills (pas les préfixes packages/* hors lock)", () => {
@@ -53,6 +55,34 @@ test("exclut kit.lock + .kit/ + expositions skills (pas les préfixes packages/*
     false,
   );
   assert.equal(isKitBudgetExempt("apps/web/src/env.ts", locked), false);
+  assert.equal(
+    isKitBudgetExempt("docs/reference/proto/app.js", locked),
+    true,
+    "docs/reference/ exempt by default (#034)",
+  );
+});
+
+test("docs/reference/ 600 lignes → exempt (#034)", () => {
+  const root = mkdtempSync(join(tmpdir(), "budgets-ref-"));
+  const rel = "docs/reference/intake-2026-01-01/proto.js";
+  const abs = join(root, rel);
+  mkdirSync(join(root, "docs/reference/intake-2026-01-01"), { recursive: true });
+  writeFileSync(
+    abs,
+    Array.from({ length: 600 }, (_, i) => `export const n${i} = ${i};`).join(
+      "\n",
+    ),
+  );
+  try {
+    const violations = checkBudgets(BUDGETS, [abs], {
+      root,
+      lockedPaths: new Set(),
+      budgetExemptPrefixes: ["docs/reference/"],
+    });
+    assert.equal(violations.length, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("fichier projet 600 lignes dans packages/db/src/schema/ → échec", () => {
@@ -79,6 +109,19 @@ test("fichier projet 600 lignes dans packages/db/src/schema/ → échec", () => 
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("parseBudgetExemptPrefixes lit kit.config (#034)", () => {
+  const src = `
+export const kitConfig = {
+  maxFileLines: 100,
+  budgetExemptPrefixes: ["docs/reference/", "tmp/scratch/"],
+};
+`;
+  assert.deepEqual(parseBudgetExemptPrefixes(src), [
+    "docs/reference/",
+    "tmp/scratch/",
+  ]);
 });
 
 test("fichier listé dans kit.lock 600 lignes → exempt", () => {

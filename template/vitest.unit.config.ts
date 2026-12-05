@@ -16,5 +16,7 @@ export default defineConfig({
     ],
     environment: "node",
     pool: "forks",
+    // ci:local passes apps/<name>/src even with zero unit files (#122 / 036)
+    passWithNoTests: true,
   },
 });

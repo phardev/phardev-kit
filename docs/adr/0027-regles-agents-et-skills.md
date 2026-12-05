@@ -10,7 +10,7 @@ Skills éparpillés entre `.claude/`, `.agents/` et `.cursor/` ; deux outils (Cu
 
 ## Décision
 
-- Format neutre : `AGENTS.md` → `.kit/rules/AGENTS-core.md` → `AGENTS.local.md`. Skills dans `.kit/skills/`, exposés automatiquement dans `.cursor/skills/` et `.claude/skills/`.
+- Format neutre : `AGENTS.md` → `.kit/rules/AGENTS-core.md` → `AGENTS.local.md`. Skills dans `.kit/skills/`, exposés automatiquement dans `.cursor/skills/` et `.claude/skills/` (copies **versionnées**, byte-identiques à la source ; `expose-skills` no-op si déjà alignées ; `check-skills-exposure` échoue si divergence — #126 / 041).
 - Skills Matt Pocock intacts dans `.kit/skills/pocock/`, version figée ; adaptations = skills Phardev complémentaires.
 - Vocabulaire projet : **`GLOSSARY.md`** à la racine (lu et écrit par les skills Pocock, intacts). Alias : `CONTEXT.md` d'une ligne → `GLOSSARY.md`. Vocabulaire kit embarqué : `.kit/GLOSSARY-kit.md` (copie figée du `CONTEXT.md` du repo kit).
 - Communication concise : skill Phardev **`caveman`** (Lot 2) — ni version Pocock (retirée d'upstream), ni JuliusBrussee (éditeur non officiel, ADR-0028). Niveaux `lite` (défaut) et `full` uniquement ; concis seulement dans le chat ; **prose normale obligatoire** pour comptes rendus de session et descriptions de PR, ADR/PRD/docs, contenu client, erreurs citées, et toute étape touchant une base, un déploiement, un secret ou une action irréversible ; le code n'est jamais affecté ; adapté au français.
@@ -58,6 +58,7 @@ A06-2021-03. Harvest `docs/harvest/2026-11.md`.
 
 ## Historique
 
+- **2026-12-05** — récolte rc.10 : copies exposées versionnées et stables (`expose-skills` no-op si identiques ; check CI si divergence) — #126 / kit-proposal 041.
 - **2026-11-20** — demande Victor : go obligatoire avant tout travail sur une issue (explication simple + questions + plan) ; guide de test manuel obligatoire en fin de PR (modèle PR + `start-issue` + AGENTS-core).
 - **2026-11-11** — harvest 2026-11 : timebox ; alias `GLOSSARY.md` → `CONTEXT.md` ; caveman Phardev ; handoffs = commentaire issue/PR ; tableau des étapes de la méthode.
 - **2026-11-11** — relecture Pocock 2b : `domain-modeling` écrit `GLOSSARY.md` ; inversion — `GLOSSARY.md` = vocabulaire projet, `CONTEXT.md` = alias ; kit embarqué `.kit/GLOSSARY-kit.md` ; `setup-matt-pocock-skills` et `handoff` retirés des retenus ; `grilling` ajouté.

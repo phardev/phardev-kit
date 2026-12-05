@@ -16,6 +16,12 @@ export const kitConfig = {
   maxCognitiveComplexity: 15,
 
   /**
+   * Préfixes exclus de `ci:budgets` (KIT-0024 — docs/reference = donnée, pas code scoré).
+   * #120 / kit-proposal 034.
+   */
+  budgetExemptPrefixes: ["docs/reference/"] as readonly string[],
+
+  /**
    * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
    * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
    * Au démarrage Node : web → instrumentation → bootWebAppRoles(appRoles) ;
@@ -115,11 +121,12 @@ export const kitConfig = {
    * Journal d'audit — clés meta projet (#107 / kit-proposal 026, ADR-0008).
    * Fusionnées dans parseAuditMeta au boot (createProjectCore / bootAuditExtraMeta).
    * Chaque clé déclare `dataClass` (seule valeur acceptée pour l’instant : `"interne"`).
-   * Jamais de PII. Types : string | uuid | uuid[] | int | string[].
+   * Jamais de PII. Types : string | uuid | uuid[] | int | string[] | boolean (#116 / 030).
    * Exemple :
    * // previousFlag: { type: "string", max: 64, dataClass: "interne" },
    * // objectId: { type: "uuid", dataClass: "interne" },
    * // documentVersion: { type: "int", min: 0, max: 1_000_000, dataClass: "interne" },
+   * // armed: { type: "boolean", dataClass: "interne" },
    */
   audit: {
     extraMetaKeys: {} as Readonly<
@@ -131,6 +138,7 @@ export const kitConfig = {
           | { type: "uuid[]"; maxItems?: number }
           | { type: "int"; min?: number; max?: number }
           | { type: "string[]"; maxItems?: number; maxLen?: number }
+          | { type: "boolean" }
         ) & { dataClass: "interne" | "personnel" | "sensible" }
       >
     >,

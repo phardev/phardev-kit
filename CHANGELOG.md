@@ -9,6 +9,88 @@ Les versions du kit sont publiées comme **tags git sur `main`** (`v0.1.0`, …)
 
 ## [Unreleased]
 
+## [1.0.0-rc.10] — 2026-12-05
+
+### Fixed
+
+- **OSV overrides** (#129) : `fast-xml-parser` **5.12.1** (GHSA-7cfw-w2rf-f3jc) et `minimatch` **11.0.8** (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4) via `pnpm.overrides` template + kit.
+- **Login lockout integration test** (#121 / 035 / #129) : `login-lockout.integration.test.ts` utilise `createAuthDb` / `AuthDb` (plus `{ client: sql }` nu) — débloque `typecheck` / `ci:local` jour 1.
+- **`db:test:up` port conflict** (#117 / 031 / #129) : si le conteneur demandé écoute déjà le port, plus de faux positif `lsof` — `db:test:up` idempotent.
+- **`expose-skills`** (#126 / 041 / #129) : no-op si les copies `.cursor` / `.claude` sont déjà byte-identiques à `.kit/skills` (plus de branche salie) ; `check-skills-exposure` tourne **avant** `expose-skills` dans `ci:local` / CI (divergence = échec, pas de heal silencieux).
+
+### Added
+
+- **`audit.extraMetaKeys` type `boolean`** (#116 / 030 / #131) : flags métier en `z.boolean()` (`dataClass: "interne"`) — plus besoin d’encoder `int` 0|1.
+- **Worker `projectJobs`** (#118 / 032 / #131) : point d’extension optionnel sur `createWorkerRuntime` / `runWorkerTick` (après outbox/scheduled, timeout, erreurs code/nom seulement ; défaut = []).
+- **`env:sync-db-port`** (#117 / 031 / #129) : script kit `.kit/scripts/db-test/env-sync-db-port.mjs` — refuse d’écrire un `.env` dont le realpath sort du checkout (isolation worktree).
+- **`budgetExemptPrefixes`** (#120 / 034 / #129) : défaut `["docs/reference/"]` dans `kit.config` ; lu par `ci:budgets` (KIT-0024).
+- **Journal `when` monotones** (#124 / 037 / #129) : `syncJournalFromSqlFiles` **échoue** si le journal existant a des `when` non croissants (fail-closed, pas de rewrite silencieux) ; les tags SQL **nouveaux** reçoivent un `when` qui s’insère sans casser la monotone. `db:migrate` refuse donc de corriger un journal cassé.
+- **Worker `@repo/core`** (#119 / 033 / #129) : dépendance + `tsconfig` aligné (include `kit.config.ts`, plus de `rootDir`).
+- **`passWithNoTests`** (#122 / 036 / #129) : `vitest.unit.config.ts` — apps sans unit tests ne font plus échouer `ci:local`.
+
+### Mise à jour depuis rc.9
+
+1. **035 lockout** — rien à patcher à la main (fichier kit) ; retirer tout contournement local du test si présent.
+2. **031 port / env** — plus besoin de `docker rm` pour re-lancer `db:test:up` sur le même conteneur. Remplacer un éventuel `env:sync-db-port` projet par `pnpm env:sync-db-port` (kit) ; supprimer les wrappers locaux qui écrivaient hors worktree.
+3. **041 skills** — `check-skills-exposure` tourne **avant** `expose-skills` dans `ci:local` / CI : une copie divergente fait échouer (pas de heal silencieux). Pour réaligner : `pnpm expose-skills` puis committer (source = `.kit/skills`).
+4. **037 journal** — si `db:migrate` / sync refuse un journal non monotone, corriger **manuellement** uniquement les `when` (pas les SQL) puis relancer ; le sync **ne** bump **pas** les `when` déjà présents.
+5. **036 vitest** — retirer `passWithNoTests` local redondant dans `vitest.unit.config.ts` s’il était déjà ajouté.
+6. **034 budgets** — retirer le wrapper `scripts/ci-budgets-project.mjs` si présent ; remettre `"ci:budgets": "node .kit/scripts/ci/budgets.mjs"` ; optionnel : ajuster `budgetExemptPrefixes` dans `kit.config.ts`.
+7. **033 worker** — `pnpm install` ; vérifier `apps/worker` typecheck.
+8. **Overrides fast-xml-parser et minimatch** — `copier update` puis `pnpm install`. Si le projet a déjà `fast-xml-parser` 5.12.1 / `minimatch` 11.0.8 en overrides : rien à faire.
+9. **030 boolean** — déclarer les flags dans `kitConfig.audit.extraMetaKeys` avec `{ type: "boolean", dataClass: "interne" }` ; retirer l’encodage local `int` 0|1 si présent.
+10. **032 projectJobs** — remplacer un second scheduler / `setInterval` maison (file métier hors outbox) par `projectJobs` sur le runtime kit. Cas type : file des **relances manuelles** + **finalisation des annulations**.
+
+    **Avant** (dans `apps/worker`, à côté de `createWorkerRuntime`) :
+
+    ```ts
+    // Anti-chevauchement + timeout maison — à retirer
+    let busy = false;
+    setInterval(() => {
+      if (busy) return;
+      busy = true;
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 5_000);
+      void claimManualRelaunches(sql)
+        .then(() => finalizeCancellations(sql))
+        .finally(() => {
+          clearTimeout(timer);
+          busy = false;
+        });
+    }, 1_000);
+    ```
+
+    **Après** :
+
+    ```ts
+    import { createWorkerRuntime } from "@repo/integrations/worker";
+    import { claimManualRelaunches, finalizeCancellations } from "@repo/core";
+
+    const runtime = createWorkerRuntime({
+      env,
+      projectJobs: [
+        {
+          name: "manualRelaunches",
+          timeoutMs: 5_000,
+          run: async (sql, signal) => {
+            if (signal.aborted) return;
+            await claimManualRelaunches(sql);
+          },
+        },
+        {
+          name: "finalizeCancellations",
+          timeoutMs: 5_000,
+          run: async (sql, signal) => {
+            if (signal.aborted) return;
+            await finalizeCancellations(sql);
+          },
+        },
+      ],
+    });
+    ```
+
+    **À retirer** : le `setInterval` / second scheduler ; le flag `busy` (anti-chevauchement) — le kit sérialise déjà via `tickChain` ; le `AbortController` / `setTimeout` maison — utiliser `timeoutMs` + `signal` fournis par le runtime ; tout poll métier qui doublonne outbox/scheduled. Conserver uniquement la logique métier (`claim…` / `finalize…`) dans `@repo/core` (ou package projet), appelée depuis `run(sql, signal)`. Si aucune file hors outbox : ne rien passer (`projectJobs` omis = aucun job).
+
 ## [1.0.0-rc.9] — 2026-11-30
 
 ### Added
@@ -266,7 +348,9 @@ Anonymisation docs : rien à faire côté code projet ; les ADR embarqués (`.ki
 - Tests `node:test` du check de verrouillage (copie temporaire)
 - CI self-test (`.github/workflows/kit-self-test.yml`) : job `kit` + matrice `generate` (`web`/`client` et `web+api+worker`/`phardev`), actions épinglées par SHA, Copier `9.19.1`, test négatif de modification `.kit/`
 
-[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.8...HEAD
+[Unreleased]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.10...HEAD
+[1.0.0-rc.10]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.9...v1.0.0-rc.10
+[1.0.0-rc.9]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.8...v1.0.0-rc.9
 [1.0.0-rc.8]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.7...v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.6...v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/phardev/phardev-kit/compare/v1.0.0-rc.5...v1.0.0-rc.6

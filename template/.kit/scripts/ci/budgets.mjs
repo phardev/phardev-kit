@@ -49,23 +49,53 @@ export function loadKitLockPaths() {
   return out;
 }
 
+const DEFAULT_BUDGET_EXEMPT_PREFIXES = ["docs/reference/"];
+
 /**
  * @param {string} rel
  * @param {Set<string>} locked
+ * @param {readonly string[]} [prefixes]
  * @returns {boolean}
  */
-export function isKitBudgetExempt(rel, locked) {
+export function isKitBudgetExempt(
+  rel,
+  locked,
+  prefixes = DEFAULT_BUDGET_EXEMPT_PREFIXES,
+) {
   // Tout le dossier .kit/ (scripts, ADR, lock) — hors budgets projet.
   if (rel === ".kit" || rel.startsWith(".kit/")) return true;
   // Expositions skills (KIT-0027) — source de vérité déjà sous .kit/skills/.
   if (rel.startsWith(".claude/skills/") || rel.startsWith(".cursor/skills/")) {
     return true;
   }
+  for (const prefix of prefixes) {
+    if (prefix && (rel === prefix.replace(/\/$/, "") || rel.startsWith(prefix))) {
+      return true;
+    }
+  }
   return locked.has(rel);
 }
 
 /**
- * @returns {Promise<{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }>}
+ * @param {string} src
+ * @returns {string[]}
+ */
+export function parseBudgetExemptPrefixes(src) {
+  const m = src.match(
+    /budgetExemptPrefixes\s*:\s*\[([\s\S]*?)\]/,
+  );
+  if (!m) return [...DEFAULT_BUDGET_EXEMPT_PREFIXES];
+  const found = [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]);
+  return found.length > 0 ? found : [...DEFAULT_BUDGET_EXEMPT_PREFIXES];
+}
+
+/**
+ * @returns {Promise<{
+ *   maxFileLines: number,
+ *   maxFunctionLines: number,
+ *   maxCognitiveComplexity: number,
+ *   budgetExemptPrefixes: string[],
+ * }>}
  */
 export async function loadBudgets() {
   const candidates = [join(ROOT, "kit.config.ts"), join(ROOT, "kit.config.mjs")];
@@ -73,6 +103,7 @@ export async function loadBudgets() {
     maxFileLines: 100,
     maxFunctionLines: 30,
     maxCognitiveComplexity: 15,
+    budgetExemptPrefixes: [...DEFAULT_BUDGET_EXEMPT_PREFIXES],
   };
   for (const c of candidates) {
     if (!existsSync(c)) continue;
@@ -84,6 +115,9 @@ export async function loadBudgets() {
         maxFunctionLines: cfg.maxFunctionLines ?? defaults.maxFunctionLines,
         maxCognitiveComplexity:
           cfg.maxCognitiveComplexity ?? defaults.maxCognitiveComplexity,
+        budgetExemptPrefixes: Array.isArray(cfg.budgetExemptPrefixes)
+          ? cfg.budgetExemptPrefixes.map(String)
+          : defaults.budgetExemptPrefixes,
       };
     }
     // kit.config.ts — parse literals without executing TS.
@@ -97,6 +131,7 @@ export async function loadBudgets() {
       maxFunctionLines: num("maxFunctionLines") ?? defaults.maxFunctionLines,
       maxCognitiveComplexity:
         num("maxCognitiveComplexity") ?? defaults.maxCognitiveComplexity,
+      budgetExemptPrefixes: parseBudgetExemptPrefixes(src),
     };
   }
   return defaults;
@@ -185,22 +220,36 @@ export function measureFunctions(src) {
 }
 
 /**
- * @param {{ maxFileLines: number, maxFunctionLines: number, maxCognitiveComplexity: number }} budgets
+ * @param {{
+ *   maxFileLines: number,
+ *   maxFunctionLines: number,
+ *   maxCognitiveComplexity: number,
+ *   budgetExemptPrefixes?: string[],
+ * }} budgets
  * @param {string[]} [files]
- * @param {{ skipKitLock?: boolean, lockedPaths?: Set<string>, root?: string }} [opts]
+ * @param {{
+ *   skipKitLock?: boolean,
+ *   lockedPaths?: Set<string>,
+ *   root?: string,
+ *   budgetExemptPrefixes?: string[],
+ * }} [opts]
  */
 export function checkBudgets(budgets, files, opts = {}) {
   const root = opts.root ?? ROOT;
   const list = files ?? walk(root);
   const skipKit = opts.skipKitLock !== false && process.env.BUDGETS_INCLUDE_KIT_LOCK !== "1";
   const locked = opts.lockedPaths ?? (skipKit ? loadKitLockPaths() : new Set());
+  const prefixes =
+    opts.budgetExemptPrefixes ??
+    budgets.budgetExemptPrefixes ??
+    DEFAULT_BUDGET_EXEMPT_PREFIXES;
   /** @type {string[]} */
   const violations = [];
   for (const abs of list) {
     const rel = relative(root, abs).split("\\").join("/");
     if (rel.startsWith(".kit/skills/vendor/")) continue;
     if (rel.includes(".test.") || rel.includes(".spec.")) continue;
-    if (skipKit && isKitBudgetExempt(rel, locked)) continue;
+    if (skipKit && isKitBudgetExempt(rel, locked, prefixes)) continue;
     if (!existsSync(abs)) continue;
     if (!CODE_EXT.has(extname(abs)) && !rel.endsWith(".yml") && !rel.endsWith(".yaml") && !rel.endsWith(".json") && !rel.endsWith(".md")) {
       // non-code from BUDGETS_FILES — still count lines for yaml/json/md if requested
