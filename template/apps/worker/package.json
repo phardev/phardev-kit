@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@repo/core": "workspace:*",
     "@repo/integrations": "workspace:*",
     "zod": "4.6.7"
   },

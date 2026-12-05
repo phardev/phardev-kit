@@ -4,9 +4,9 @@
  * No PII in assertions — fingerprint / counts only.
  */
 import { randomBytes } from "node:crypto";
-import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { defaultAuthKitConfig } from "./auth-config.ts";
+import { createAuthDb, type AuthDb } from "./create-auth-db.ts";
 import {
   clearLoginFailures,
   purgeStaleLoginLockouts,
@@ -34,32 +34,32 @@ describe("login-lockout (project integration)", () => {
   /** 32-byte key as base64 — same shape as BETTER_AUTH_SECRET. */
   const hmacKey = randomBytes(32).toString("base64");
 
-  /** @type {ReturnType<typeof postgres> | null} */
-  let sql: ReturnType<typeof postgres> | null = null;
+  let authDb: AuthDb | null = null;
 
   beforeAll(() => {
     const url = process.env.AUTH_DATABASE_URL;
     if (!url) {
       throw new Error("AUTH_DATABASE_URL missing — integration setup failed");
     }
-    sql = postgres(url, { max: 1 });
+    authDb = createAuthDb(url);
   });
 
   afterAll(async () => {
-    if (sql) await sql.end({ timeout: 5 });
+    if (authDb) await authDb.client.end({ timeout: 5 });
   });
 
   function deps(overrides: Partial<typeof defaultAuthKitConfig> = {}) {
-    if (!sql) throw new Error("sql not ready");
+    if (!authDb) throw new Error("authDb not ready");
     return {
-      authDb: { client: sql },
+      authDb,
       kit: { ...defaultAuthKitConfig, ...overrides },
       subjectHmacKey: hmacKey,
     };
   }
 
   test("login_lockout stores fingerprint only — no plaintext email column", async () => {
-    if (!sql) throw new Error("sql not ready");
+    if (!authDb) throw new Error("authDb not ready");
+    const sql = authDb.client;
     await sql`DELETE FROM auth.login_lockout`;
     await recordLoginFailure(deps(), EMAIL);
 
@@ -89,13 +89,13 @@ describe("login-lockout (project integration)", () => {
   });
 
   test("two connections + barrier: concurrent UPSERT → failure_count === 2", async () => {
-    if (!sql) throw new Error("sql not ready");
+    if (!authDb) throw new Error("authDb not ready");
     const url = process.env.AUTH_DATABASE_URL;
     if (!url) throw new Error("AUTH_DATABASE_URL missing");
-    await sql`DELETE FROM auth.login_lockout`;
+    await authDb.client`DELETE FROM auth.login_lockout`;
 
-    const c1 = postgres(url, { max: 1 });
-    const c2 = postgres(url, { max: 1 });
+    const authDb1 = createAuthDb(url);
+    const authDb2 = createAuthDb(url);
     const arrive = createBarrier(2);
     const kit = { ...defaultAuthKitConfig, maxLoginFailures: 10 };
     try {
@@ -103,24 +103,27 @@ describe("login-lockout (project integration)", () => {
         (async () => {
           await arrive();
           await recordLoginFailure(
-            { authDb: { client: c1 }, kit, subjectHmacKey: hmacKey },
+            { authDb: authDb1, kit, subjectHmacKey: hmacKey },
             EMAIL,
           );
         })(),
         (async () => {
           await arrive();
           await recordLoginFailure(
-            { authDb: { client: c2 }, kit, subjectHmacKey: hmacKey },
+            { authDb: authDb2, kit, subjectHmacKey: hmacKey },
             EMAIL,
           );
         })(),
       ]);
     } finally {
-      await Promise.all([c1.end({ timeout: 5 }), c2.end({ timeout: 5 })]);
+      await Promise.all([
+        authDb1.client.end({ timeout: 5 }),
+        authDb2.client.end({ timeout: 5 }),
+      ]);
     }
 
     const fp = subjectFingerprint(hmacKey, EMAIL.trim().toLowerCase());
-    const rows = await sql<{ failure_count: number }[]>`
+    const rows = await authDb.client<{ failure_count: number }[]>`
       SELECT failure_count FROM auth.login_lockout
       WHERE subject_fingerprint = ${fp}
     `;
@@ -128,7 +131,8 @@ describe("login-lockout (project integration)", () => {
   });
 
   test("purgeStaleLoginLockouts removes expired unlocked rows", async () => {
-    if (!sql) throw new Error("sql not ready");
+    if (!authDb) throw new Error("authDb not ready");
+    const sql = authDb.client;
     await sql`DELETE FROM auth.login_lockout`;
     const d = deps({ lockoutDurationSeconds: 60 });
     await recordLoginFailure(d, "stale-purge@test.local");

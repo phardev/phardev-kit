@@ -22,6 +22,7 @@
     "db:migrate": "node .kit/scripts/db-test/migrate.mjs",
     "db:test:up": "node .kit/scripts/db-test/up.mjs",
     "db:test:down": "node .kit/scripts/db-test/down.mjs",
+    "env:sync-db-port": "node .kit/scripts/db-test/env-sync-db-port.mjs",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:perf": "node .kit/scripts/perf/run-perf.mjs",
@@ -56,8 +57,10 @@
   "pnpm": {
     "overrides": {
       "esbuild": "0.25.12",
-      "fast-xml-parser": "5.12.0",
-      "minimatch": "11.0.1"
+      {# GHSA-7cfw-w2rf-f3jc — ReDoS XMLValidator ; patch 5.12.1 (latest) #}
+      "fast-xml-parser": "5.12.1",
+      {# GHSA-cf2h-pxjq-68xw (≤11.0.6→11.0.7) + GHSA-c859-jr93-m5j4 (≤11.0.7→11.0.8) #}
+      "minimatch": "11.0.8"
     }
   }
 }

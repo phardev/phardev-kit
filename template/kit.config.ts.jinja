@@ -16,6 +16,12 @@ export const kitConfig = {
   maxCognitiveComplexity: 15,
 
   /**
+   * Préfixes exclus de `ci:budgets` (KIT-0024 — docs/reference = donnée, pas code scoré).
+   * #120 / kit-proposal 034.
+   */
+  budgetExemptPrefixes: ["docs/reference/"] as readonly string[],
+
+  /**
    * Rôles applicatifs pour withTenant / app.role (ADR-0007, KIT-0020).
    * Obligatoire et non vide — packages/db n'a aucune liste par défaut.
    * Au démarrage Node : web → instrumentation → bootWebAppRoles(appRoles) ;

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  assertJournalWhenStrictlyIncreasing,
+  assignWhenForNewJournalTags,
   listMigrationSqlFiles,
   syncJournalFromSqlFiles,
 } from "../../template/.kit/scripts/db-test/journal.mjs";
@@ -53,6 +55,110 @@ test("syncJournalFromSqlFiles adds kit tags without dropping project 0009", () =
       1795163148727,
     );
     assert.equal(listMigrationSqlFiles(dir).length, 2);
+    assertJournalWhenStrictlyIncreasing(journal.entries);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("assertJournalWhenStrictlyIncreasing rejects non-monotone when (#037)", () => {
+  assert.throws(
+    () =>
+      assertJournalWhenStrictlyIncreasing([
+        { idx: 0, when: 100, tag: "a" },
+        { idx: 1, when: 100, tag: "b" },
+      ]),
+    /strictly increasing/,
+  );
+});
+
+test("assignWhenForNewJournalTags places new tag after high project when (#037)", () => {
+  const out = assignWhenForNewJournalTags(
+    [
+      { idx: 0, when: 1795163148727, tag: "0009_p" },
+      { idx: 1, when: 1700000000012, tag: "0012_kit" },
+    ],
+    new Set(["0012_kit"]),
+  );
+  assert.equal(out[0].when, 1795163148727);
+  assert.equal(out[1].when, 1795163148728);
+  assertJournalWhenStrictlyIncreasing(out);
+});
+
+test("syncJournalFromSqlFiles fails closed on existing non-monotone journal (#037)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kit-037-fail-"));
+  try {
+    mkdirSync(join(dir, "meta"), { recursive: true });
+    writeFileSync(join(dir, "0009_org_profiles.sql"), "-- projet\n", "utf8");
+    writeFileSync(join(dir, "0012_kit_extra.sql"), "-- kit\n", "utf8");
+    const broken = {
+      version: "7",
+      dialect: "postgresql",
+      entries: [
+        {
+          idx: 0,
+          version: "7",
+          when: 1795163148727,
+          tag: "0009_org_profiles",
+          breakpoints: true,
+        },
+        {
+          idx: 1,
+          version: "7",
+          when: 1700000000012,
+          tag: "0012_kit_extra",
+          breakpoints: true,
+        },
+      ],
+    };
+    writeFileSync(
+      join(dir, "meta/_journal.json"),
+      JSON.stringify(broken),
+      "utf8",
+    );
+    assert.throws(
+      () => syncJournalFromSqlFiles(dir),
+      /strictly increasing|refuse/,
+    );
+    // Journal must not be silently rewritten
+    const after = JSON.parse(
+      readFileSync(join(dir, "meta/_journal.json"), "utf8"),
+    );
+    assert.equal(after.entries[1].when, 1700000000012);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("syncJournalFromSqlFiles assigns when for new tags without healing existing (#037)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kit-037-new-"));
+  try {
+    mkdirSync(join(dir, "meta"), { recursive: true });
+    writeFileSync(join(dir, "0009_org_profiles.sql"), "-- projet\n", "utf8");
+    writeFileSync(join(dir, "0012_kit_extra.sql"), "-- kit\n", "utf8");
+    writeFileSync(
+      join(dir, "meta/_journal.json"),
+      JSON.stringify({
+        version: "7",
+        dialect: "postgresql",
+        entries: [
+          {
+            idx: 0,
+            version: "7",
+            when: 1795163148727,
+            tag: "0009_org_profiles",
+            breakpoints: true,
+          },
+        ],
+      }),
+      "utf8",
+    );
+    const journal = syncJournalFromSqlFiles(dir);
+    assertJournalWhenStrictlyIncreasing(journal.entries);
+    assert.ok(
+      journal.entries[1].when > journal.entries[0].when,
+      "new kit tag when must be above project when",
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
